@@ -56,3 +56,9 @@ O comando `python -B tools/studio/vault.py --write` reconstrói somente o Painel
 
 - **Bilheteria.** tour::sete::Preview é descartada ao sair da consulta. A confirmação financeira em estudo aceita apenas uma cópia dos canhotos de career::sete::Gate e um comprovante de conclusão. O cliente de carreira ainda não emite esse comprovante.
 - **Festival.** A sessão de Divinópolis em src/career/festival_session.h associa a origem a uma escolha. tour::festival::Menu cuida da revisão. O caminho de saída descarta o ensaio. A preparação de Sabará existe em teste e exige a lembrança para reconhecer uma passagem com Lia.
+
+### Encerramento do ataque e dos cortes musicais
+
+Duel::advance confere uma vez a passagem pelo instante do roubo. A mesma função de cálculo em src/battle/charge_rules.h atende à projeção de custo e à resolução. O painel mostra só valores públicos. Testes separados verificam o posicionamento em duas e quatro rodadas, com o roubo habilitado explicitamente no cliente curto.
+
+A verificação de contrato usa os dois instrumentais do jogo. tools/charts/betim.py concentra os metadados da faixa para que o teste de mapas rode sem o sintetizador. O teste isolado de C19 recebe somente os mapas. Ele não consulta a pasta do jogador nem exporta gravações. Para comparar os cortes à instalação local, os executáveis contract_arrangement_maps_test e contract_playthrough_timing_test também aceitam o caminho de Musicas.

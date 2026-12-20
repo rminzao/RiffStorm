@@ -255,3 +255,21 @@ Na devolução, o aviso lateral segue o alvo confirmado e a resposta fica visív
 Nas 30 chamadas dos dois arranjos, as 120 palhetadas dos compassos 10 e 11 são simples e não têm cauda. Cobrar notas duplas inventaria um segundo ataque simultâneo. Travar uma alavanca que o jogador só pode usar em sustentações gastaria carga sem mudar a frase. Mantemos as medições de pares e o observador do gesto como testes para uma faixa compatível.
 
 Para o protótipo de roubo, uma devolução perfeita pode encontrar o atacante sem carga depois do custo de armar. Cobrar pela defesa que não transferiu nada puniria o jogador por acertar. Nesse cancelamento devolvemos cada custo a quem o pagou até o teto de duas cargas. Um bloqueio normal continua consumindo o ataque. O efeito só deve chegar ao jogo quando o aviso de risco e os saldos de ambos concordarem com o relógio do duelo.
+
+## D043 · Arriscar a última carga em Betim
+2026-12-20 · B12, continuação da D042
+
+O aviso mostra quanto sobra depois de armar e quanto a rival tem em risco. Ele só aparece enquanto o jogador pode escolher. A resposta de Jô continua em segredo até o fim da defesa. O placar de cargas pertence ao duelo. O poder normal da guitarra continua no Quadrado.
+
+O protótipo previa as duas defesas com cópias do saldo. Em 60 casos, trocar a preferência de devolução depois da consulta mudou o desfecho. A partida usa a preferência vigente no fechamento da defesa. Uma única regra calcula tanto essa projeção quanto a transferência. Só o relógio do duelo pode baixar as cargas. Desenhar a tela, pausar e receber um quadro atrasado não repetem a cobrança.
+
+O novo item fica entre o desafio de riff e a palhetada. Para quem parte do tremor, duas direitas agora escolhem o roubo e três escolhem a palhetada. Duas esquerdas conservam a corda rompida nas faixas com guitarra isolada. No ensaio curto o roubo acontece aos 66 s, tarde demais para financiar um terceiro ataque. O efeito é visível nos saldos, sem alterar pontos ou desempenho. Para testar a vantagem em outra rodada é preciso o duelo longo.
+
+## D044 · Cumprir a duração contratada sem trocar as gravações
+2026-12-20 · C19, repertório em teste
+
+As duas músicas curtas de BH usam o primeiro refrão de Asfalto e o trecho de Deixa o três vazio anterior ao primeiro solo. Em Divinópolis, a banda ataca o refrão de Asfalto depois de dois segundos de preparação. Os cortes acompanham as amostras de ambos os canais e da guitarra. A gravação original e os mapas do jogador permanecem intactos. Sete Lagoas pode receber Asfalto inteiro, mas ainda falta uma fonte de canhotos. Zero pagantes conferidos e ausência de conferência têm consequências diferentes.
+
+Descobrimos que terminar junto com o último trecho audível em BH podia antecipar o resultado. Com atraso de +300 ms, o relógio de Betim ainda marcava 33.700 ms quando a última nota do Insano pedia 33.750 ms. Acrescentamos 200 ms de silêncio ao fim dos dois cortes de BH. O volume continua descendo nos últimos 50 ms de música. Essa folga deixa o jogador tocar dentro da janela e permite ao juiz registrar um erro. A leitura simultânea de atividade e posição do áudio ainda precisa de verificação no cliente.
+
+A apresentação exige uma tentativa própria por faixa. Uma resposta atrasada da primeira execução não vale na segunda. Em BH, perder a saideira permite retomá-la mantendo a primeira concluída. A última faixa válida libera a revisão do pagamento. A confirmação do jogador é que registra a entrada no caixa de ensaio. A ligação das novas apresentações ao cliente segue pendente.

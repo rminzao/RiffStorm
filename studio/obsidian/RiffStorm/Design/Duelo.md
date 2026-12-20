@@ -170,3 +170,9 @@ A composição de quatro rodadas em estudo termina aos 152 s. Nos oito segundos 
 No segundo ataque do duelo, selecione **Corda rompida** antes dos 58 s se a gravação incluir a guitarra separada. O alvo final aparece aos 62 s. Quando Jô devolver, o efeito começa aos 66 s. Toque os dois primeiros ataques como de costume. No Fácil, o segundo cai aos 67,5 s. Nos demais níveis, aos 66,5 s. A cor representa uma corda da guitarra virtual. A posição dos botões é a mesma.
 
 Errar mantém o timbre abafado até os 70 s. O erro de ritmo já conta, sem outra penalidade do reparo. Quando o alvo é Jô, o painel acompanha os ataques dela. A gravação tem apenas a guitarra do jogador isolada. O efeito em Jô é visual.
+
+### Roubo de carga na prévia
+
+Do tremor, vá duas vezes para a direita e confira os saldos. Triângulo ou P arma o ataque entre 56 e 58 segundos. Jô termina a defesa aos 62 s. A troca vale aos 66 s e o recibo fica até os 70 s. Se ela devolver o ataque contra quem já gastou a última carga, as duas pessoas recuperam o custo. Se ela apenas bloquear, o jogador perde o que gastou para armar.
+
+A versão curta só tem duas rodadas. A carga que sobra no fim do segundo ataque não vira ponto nem muda o vencedor. A duração longa continua como teste musical.

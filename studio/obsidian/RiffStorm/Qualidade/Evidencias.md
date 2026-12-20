@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 108 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 124 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -85,7 +85,7 @@ O teste de navegação percorreu 9.276 estados e 20.870 transições a partir de
 
 ## A nota devolvida por Jô
 
-O duelo com a faixa local produziu 21 capturas. No Insano, com a semente 2019, a partida armou **Palhetada extra** aos 56.500 ms e Jô devolveu aos 62.000 ms. O aviso de quatro segundos antecedeu a frase dos 66 s. A nota de L1 aos 67.500 ms sobreviveu à pausa. No teste do acerto, o toque virtual levou o combo de 17 a 18. No teste sem o toque, o combo caiu a zero e o desempenho de 100 a 93. A pontuação da música permaneceu em 71.600 no instante do julgamento nos dois casos.
+O duelo com a faixa local produziu 26 capturas. No Insano, com a semente 2019, a partida armou **Palhetada extra** aos 56.500 ms e Jô devolveu aos 62.000 ms. O aviso de quatro segundos antecedeu a frase dos 66 s. A nota de L1 aos 67.500 ms sobreviveu à pausa. No teste do acerto, o toque virtual levou o combo de 17 a 18. No teste sem o toque, o combo caiu a zero e o desempenho de 100 a 93. A pontuação da música permaneceu em 71.600 no instante do julgamento nos dois casos.
 
 ![[Qualidade/Quadros/Palhetada.png]]
 
@@ -108,7 +108,23 @@ No Insano com a semente 2019, duas setas para a esquerda a partir do tremor sele
 ![[Qualidade/Quadros/Corda.png]]
 ![[Qualidade/Quadros/Reparo.png]]
 
-A investigação do roubo cobriu 864 combinações sintéticas e 810 cenários de cobrança. Outros 2.400 caminhos nos mapas de duas e quatro rodadas deram 600 turnos sem ataque, 1.170 bloqueios, 360 transferências, 90 devoluções de um custo e 180 de dois custos. A simulação usou a corda como substituta apenas para pagar o ataque e testar a defesa. O roubo ainda está fora da seleção.
+A investigação do roubo cobriu 864 combinações sintéticas e 810 cenários de cobrança. Outros 2.400 caminhos nos mapas de duas e quatro rodadas deram 600 turnos sem ataque, 1.170 bloqueios, 360 transferências, 90 devoluções de um custo e 180 de dois custos. A simulação usou a corda como substituta apenas para pagar o ataque e testar a defesa. A integração seguinte usou o próprio roubo.
+
+## O que acontece quando Jô devolve o roubo
+
+A consulta de saldos passou por 108 combinações. Nos 1.755 cenários com mapas, os 810 recibos com entradas comparáveis coincidiram com a previsão. A integração verificou 195 partidas, 30 saltos de relógio e 40 variações da seleção. A captura local usou o instrumental de 82 segundos com saída simulada, controle virtual e semente 2019.
+
+![[Qualidade/Quadros/Roubo.png]]
+
+Com duas cargas, armar gastou uma e a devolução entregou a última a Jô. Com apenas uma, a devolução não encontrou carga livre. Os dois músicos recuperaram o custo. O recibo sumiu na pausa e reapareceu na volta. Repetir a leitura até 69.999 ms não repetiu a transferência. Aos 70.000 ms o quadro desapareceu.
+
+![[Qualidade/Quadros/Reembolso.png]]
+
+## Repertório de contrato em teste isolado
+
+Nos cinco níveis, os quatro cortes somaram 2.729 notas. A abertura do festival começa aos 2.000 ms e não corta uma sustentação no meio. A checagem de 42.108 finais variou o atraso de −300 a +300 ms, com e sem ajuda. A menor folga foi de 39 ms na segunda faixa de BH no Insano. Restaram 6 ms com o último quadro antecipado em 33 ms.
+
+Das 36 origens simuladas saíram 68 acertos, 68 saídas sem receber e 36 recomeços da segunda faixa. Em Divinópolis houve 12 passagens extras e duas montagens com Jô. Os 18 cenários de portaria usaram números de teste. Seis tentativas sem portaria foram recusadas. As 36 voltas à garagem mantiveram a fita pendente. Esses percursos ainda não podem ser jogados até o acerto no cliente.
 
 ## Betim em memória
 

@@ -45,10 +45,10 @@ Planejar pelo menos dois recortes independentes por agente antes de iniciar o pr
 
 | Frente | Primeiro recorte | Próxima entrega independente | Reposição |
 | --- | --- | --- | --- |
-| Música | Conferir a carga em risco e a devolução no roubo | Reproduzir os saldos com a fita de Jô e seleção do jogador | Testar a janela musical do próximo poder antes de anunciar a opção |
-| Núcleo | Validar a conclusão de um contrato em cópias descartáveis | Separar venda, cortesia e repetição na reabertura | Conferir se o recebimento preserva a passagem extra de Lia |
-| Palco e vistoria | Medir o recibo com valores negativos, comissão e lotação | Preparar as lembranças da banda na chegada a Sabará | Conferir as rotas que ainda não permitem afirmar o que aconteceu |
-| Integração | Ligar a escolha em Divinópolis e a projeção de Sete Lagoas ao cliente | Conferir o áudio e o painel de corda com o relógio da partida | Definir repertório e resultado das apresentações depois da viagem |
+| Música | Conferir a última nota nos limites de calibração | Provar leitura única do relógio de áudio | Conferir cortes e sustentações ao repetir a música |
+| Núcleo | Vínculo entre canhotos e história do show | Reabertura em duas bandas de teste | Verificar os dois horários possíveis da ajuda a Jô |
+| Palco e vistoria | Conferir a fala de cada entrada | Medir o resultado entre as duas músicas | Verificar a lembrança na chegada a Sabará |
+| Integração | Ligar os contratos de BH e Divinópolis ao cliente | Tocar, recomeçar e sair sem duplicar caixa | Verificar o acerto e o reencontro em ensaio isolado |
 
 ### Como retomar uma entrega
 

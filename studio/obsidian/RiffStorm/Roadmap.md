@@ -50,7 +50,7 @@
 - [x] C18 · Economia. Permitir que o jogador simule a porta de Sete Lagoas antes de assinar e conferir canhotos em teste separado.
 - [x] B11 · Ritmo. Verificar no arranjo onde cabem notas duplas e alavanca e testar o reembolso de cargas do roubo em memória.
 - [ ] C19 · Carreira. Tocar o primeiro contrato depois da viagem. Confirmar o resultado da apresentação e o acerto uma única vez, com bilheteria independente do nível.
-- [ ] B12 · Duelo. Mostrar a carga em risco e validar o roubo, inclusive cancelamento após uma devolução perfeita, no cliente.
+- [x] B12 · Duelo. Mostrar a carga em risco e validar o roubo, inclusive cancelamento após uma devolução perfeita, no cliente.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 
