@@ -28,14 +28,14 @@ namespace betimui {
     switch (menu.page()) {
     case Page::Offer:
         p.title = "A OUTRA ALÇA";
-        p.context = scene.consequence;
+        p.context = "Ajudar quita o favor. Adiar mantém a pendência.";
         route::choice(p, 0, "REVISAR AJUDA A JÔ");
         route::choice(p, 1, "ADIAR E SAIR DO ENSAIO");
         break;
     case Page::Review: {
         p.title = "AJUDAR JÔ?";
         p.role = "FITA ISOLANTE   /   MONTAGEM";
-        p.speech = "Carregar a caixa quita o favor e abre a bancada.";
+        p.speech = "Carregar a caixa quita o favor com Jô.";
         p.continuation = "O caixa da banda fica igual.";
         // Lia's written agreement is independent of the favour. Preserve
         // her voice even if Nina has brought the contract from BH.
@@ -55,7 +55,7 @@ namespace betimui {
     }
     case Page::Done:
         p.title = "FAVOR PAGO";
-        p.context = "A bancada de Jô está aberta.";
+        p.context = "Nesta visita a Sabará não há compras.";
         route::choice(p, 0, "SAIR DO ENSAIO");
         break;
     case Page::Exit:

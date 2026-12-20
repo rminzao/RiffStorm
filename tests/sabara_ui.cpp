@@ -222,6 +222,18 @@ void path(const History &h, const std::optional<Record> &memory = std::nullopt) 
                                              money(net < 0 ? -net : net)),
               "Door or travel");
     }
+    const auto trust = band.ninaTrustDelta();
+    check((end.context.find("Confiança da Nina em Betim") != end.context.npos) == (trust != 0) &&
+              (!trust || end.context.ends_with((trust > 0 ? "+" : "") + std::to_string(trust))),
+          "Missing signed change or invented trust");
+    check((end.context.find("favor pendente") != end.context.npos) == band.owesJo() &&
+              (end.context.find("favor pago") != end.context.npos) ==
+                  (band.amp() == Amp::Jo && !band.owesJo()) &&
+              (end.context.find("própria") != end.context.npos) == (band.amp() == Amp::Own),
+          "Summary lost the loan or its repayment");
+    check((end.detail.find("montagem em Divinópolis") != end.detail.npos) ==
+              (s.afternoon == Afternoon::HelpedJo),
+          "Trust changed Jo's part in the setup");
     check((end.detail.find("possível bis") != end.detail.npos) == (s.afternoon == Afternoon::ExtraLia) &&
               (end.detail.find("por escrito") != end.detail.npos) == band.liaWantsWrittenDeal(),
           "Invented participation or signature");

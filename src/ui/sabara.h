@@ -49,11 +49,17 @@ inline void summary(Panel &p, const Visit &v, const Scene &s) {
         p.continuation += money(net < 0 ? -net : net);
     }
     if (v.owesJo())
-        p.context = "Falta ajudar Jô. A bancada continua fechada.";
+        p.context = "Caixa de Jô, favor pendente.";
     else if (v.amp() == career::betim::Amp::Jo)
-        p.context = "Favor pago. Jô liberou a bancada.";
+        p.context = "Caixa de Jô, favor pago.";
     else
-        p.context = "A banda usou a própria caixa em Betim.";
+        p.context = "Caixa própria em Betim.";
+    if (const int delta = v.ninaTrustDelta()) {
+        p.context += " / Confiança da Nina em Betim ";
+        if (delta > 0)
+            p.context += "+";
+        p.context += std::to_string(delta);
+    }
     if (s.promise)
         p.detail = "Lia pediu o próximo acordo por escrito.";
     else if (s.afternoon == Afternoon::ExtraLia)

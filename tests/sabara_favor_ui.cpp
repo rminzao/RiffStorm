@@ -112,20 +112,25 @@ int main() {
         const auto paid = arrived.record({Id::Settlement});
         Menu menu(paid);
         const auto offer = inspect(menu, Page::Offer, 2);
-        check(offer.context == menu.scene().consequence && offer.buttons[0].text == "REVISAR AJUDA A JÔ" &&
+        check(offer.context.find("Adiar") != offer.context.npos &&
+                  offer.context.find("bancada") == offer.context.npos &&
+                  offer.buttons[0].text == "REVISAR AJUDA A JÔ" &&
                   offer.buttons[1].text == "ADIAR E SAIR DO ENSAIO",
               "Offer order");
         check(!menu.choose(Panel::noHit) && !menu.choose(2) && menu.choose(offer.hit(96, 577)),
               "Open review");
         const auto confirm = inspect(menu, Page::Review, 2);
         check(confirm.buttons[0].text == "VOLTAR" && confirm.command(0) == Command::Back &&
-                  confirm.buttons[1].text == "CONFIRMAR AJUDA A JÔ" && confirm.context.starts_with("LIA"),
+                  confirm.buttons[1].text == "CONFIRMAR AJUDA A JÔ" && confirm.context.starts_with("LIA") &&
+                  confirm.speech.find("quita o favor") != confirm.speech.npos &&
+                  confirm.speech.find("bancada") == confirm.speech.npos,
               "Review order or promise");
         check(menu.choose(confirm.hit(96, 577)) && menu.history().visit()->owesJo(), "Back committed");
         inspect(menu, Page::Offer, 2);
         check(menu.choose(0) && menu.choose(confirm.hit(96, 668)) && !menu.choose(1), "Confirm twice");
         const auto done = inspect(menu, Page::Done, 1);
-        check(done.buttons[0].text == "SAIR DO ENSAIO" && done.detail == offer.detail && menu.choose(0),
+        check(done.buttons[0].text == "SAIR DO ENSAIO" && done.detail == offer.detail &&
+                  done.context.find("não há compras") != done.context.npos && menu.choose(0),
               "Paid exit erased Lia");
         inspect(menu, Page::Exit, 0);
         inspect(Menu(menu.history()), Page::Exit, 0);
