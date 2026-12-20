@@ -125,3 +125,9 @@ Ao conferir um salvamento, somar os eventos na ordem em [[Tecnica/Migracao]]. O 
 - Comparar os R$ 80 da viagem, a comissão de 10% e os cachês com a manutenção da guitarra nas próximas cidades. Avaliar se o solo cortado em BH pesa tanto quanto o risco da bilheteria.
 - Definir o custo e o acerto da abertura de Sabará, a divisão entre músicos e a reserva de caixa. Provar que a banda com pouco dinheiro consegue seguir pelo caminho da fita.
 - Repetir a passagem de som com e sem pedal, o reencontro com dívida, a conversa de Lia e as duas lembranças de Contagem. Conferir que a confiança de Nina só muda quando houver uma decisão nova que justifique isso.
+
+### Volta à garagem de Contagem
+
+Em **Ensaiar a fita**, Nina comenta a duração escolhida. O músico pode testar o corte sem solo ou deixar a gravação seguir até o fim. O selo durante a partida indica qual versão está tocando. Uma derrota oferece nova tentativa. A decisão de enviar a fita para a seleção de Sabará continua em aberto. A visita termina com a saída do jogador.
+
+A simulação financeira de Sete Lagoas confirma que 32 pagantes cobrem a viagem. Com 133, o saldo supera o de BH por R$ 0,50 nas mesmas condições iniciais. São comparações para orientar a decisão antes de assinar. O ensaio não cria uma venda nem paga o valor projetado.

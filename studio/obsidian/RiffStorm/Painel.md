@@ -4,10 +4,15 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**39 de 50 tarefas concluídas** · 47 decisões registradas
+**41 de 52 tarefas concluídas** · 52 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D052 · Testar o corte antes de ativar o poder|D052 · Testar o corte antes de ativar o poder]]
+- [[Decisoes/Registro#D051 · Separar o calendário do número de eventos|D051 · Separar o calendário do número de eventos]]
+- [[Decisoes/Registro#D050 · Recusar um diário pendente antes da abertura|D050 · Recusar um diário pendente antes da abertura]]
+- [[Decisoes/Registro#D049 · Vincular o resultado à partida|D049 · Vincular o resultado à partida]]
+- [[Decisoes/Registro#D048 · Dar um destino à recusa dos contratos|D048 · Dar um destino à recusa dos contratos]]
 - [[Decisoes/Registro#D047 · Distinguir o público da previsão de renda|D047 · Distinguir o público da previsão de renda]]
 - [[Decisoes/Registro#D046 · Tocar o contrato antes de cobrar|D046 · Tocar o contrato antes de cobrar]]
 - [[Decisoes/Registro#D045 · Julgar e encerrar com a mesma leitura do áudio|D045 · Julgar e encerrar com a mesma leitura do áudio]]
@@ -62,7 +67,7 @@ Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 - **C07 · Dados** — Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 - **C05 · Economia** — Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
 - **C19 · Carreira** — Tocar o primeiro contrato depois da viagem. Confirmar o resultado da apresentação e o acerto uma única vez, com bilheteria independente do nível.
-- **C22 · Carreira** — Depois de recusar todas as ofertas, ensaiar a fita da garagem, alternar entre as duas versões e poder repetir sem gerar cachê ou aprovação.
+- **B13 · Duelo** — Reservar uma carga para Curto-circuito, cortar com as duas palhetadas e manter só o bloqueio em caso de falha.
 - **B01 · Duelo** — Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - **P03 · Direção** — Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 - **C06 · Roteiro** — Rotas internacionais, avião, conflitos, reencontros e finais. Medir horas de campanha, custo de cada rota e efeitos persistentes.

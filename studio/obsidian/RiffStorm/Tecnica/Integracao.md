@@ -68,3 +68,9 @@ A verificação de contrato usa os dois instrumentais do jogo. tools/charts/beti
 O controlador tour::contract::Visit recebe o histórico depois de viajar. Em Divinópolis leva ainda o Record da decisão. Prepare o áudio de cada faixa com arrangement::prepare e conserve o identificador da tentativa até o resultado. Reiniciar invalida o identificador antigo. O seletor confere os IDs de ambas as músicas em BH antes da primeira nota.
 
 O acerto em tour::settlement::Controller separa revisão de confirmação. O roteiro de Sabará usa Visit::history depois de receber. A tela seguinte usa sabara::Menu::history depois de ajudar Jô. A missão da fita começa na volta a Contagem e não usa esse acerto. Os cortes usam em memória as versões originais de Asfalto e Deixa o três vazio. Arquivos incompatíveis continuam disponíveis para revisão no editor.
+
+### Tomadas de Asfalto
+
+Em betim_preview.h, o caminho Declined abre Tape e depois Take. Cada tentativa refaz o catálogo e usa play com o corte escolhido. Só após bind a ficha chega ao HUD. Ao trocar, cancelar ou falhar na leitura, tapeCard restaura a seleção e reconstrói o catálogo. Se a faixa estiver ausente, a única linha sai da visita.
+
+Em jogo.cpp, processe treino antes da entrega da tomada. O término da fita passa por garage::Controller::report antes de qualquer gravação de recorde ou acerto. Para repetir, use uma ficha nova e uma nova geração da Session. A geração não muda ao tocar, pausar ou retomar. As provas ficam em garage_take_edges, garage_take_maps e career.visit_smoke.

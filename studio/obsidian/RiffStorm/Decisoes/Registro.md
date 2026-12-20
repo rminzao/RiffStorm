@@ -298,3 +298,32 @@ Para comparar a trajetória em testes, o cliente só permite bifurcar cenários 
 O mesmo total pode corresponder a duas listas de canhotos. Guardar apenas a renda apagaria essa diferença. A lembrança de ensaio distingue ausência de conferência, conferência vazia, cortesias e ingressos pagos. Guarda também o registro opcional do festival e compara a origem da carreira. O teste a reconstrói de um texto JSON versionado em memória.
 
 O texto isolado não prova que os ingressos foram usados. A comparação de duas listas com o mesmo total depende de uma referência confirmada fora da cópia recebida. Por isso a versão de ensaio não grava esse formato em nenhum perfil e não transforma uma estimativa em confirmação. A migração ainda exige uma transação comum, retorno seguro depois de interrupção e verificação da identidade da banda.
+
+## D048 · Dar um destino à recusa dos contratos
+2026-12-20 · C22
+
+Antes, devolver o talão levava direto à saída. Agora a banda pode testar uma ideia de Nina na garagem de Contagem. A primeira gravação curta mostra o que BH cortaria. A integral deixa o solo inteiro. A seleção de Sabará continua pendente. Para manter a escolha honesta, o ensaio não gera cachê, aprovação, passagem, bis ou show para a revanche.
+
+O áudio e os mapas são os mesmos das versões de palco. Só mudam os limites em memória. A saída da portaria de Sete Lagoas ficou como estava. Para não confundir as decisões narrativas com as da apresentação, a cena usa explicitamente Result e Reply de career::betim. A ambiguidade só apareceu ao compilar o cliente inteiro.
+
+## D049 · Vincular o resultado à partida
+2026-12-20 · C22
+
+Uma ficha nova sozinha não bastava. O mesmo objeto podia conservar as notas de uma tomada anterior. A falha apareceu nos quatro pares de versões. Cada reset da sessão recebe uma geração. O jogo vincula a ficha à partida depois de preparar o áudio e antes de aceitar as teclas. Recomeçar substitui a ficha. O treino pode repetir trechos, mas não entregar um resultado.
+
+A posição e o fim vêm da mesma leitura do dispositivo. Se a reprodução parar um milissegundo antes do fim, a banda volta às versões. Se o desempenho cair a zero, o resultado mostra a falha e oferece nova tentativa. Somente uma tomada com todas as notas resolvidas e o áudio encerrado pode aparecer como concluída.
+
+## D050 · Recusar um diário pendente antes da abertura
+2026-12-20 · C07
+
+Uma cópia com transação interrompida podia ser alterada pela própria verificação. Ao abrir a base em leitura e escrita, o SQLite podia fazer a recuperação antes de a aplicação detectar o diário. Por isso a verificação comum a run e reopen procura journal, WAL e memória compartilhada antes de abrir a cópia existente. Uma cópia com arquivos auxiliares permanece intocada para diagnóstico. A prova usa um processo que termina de propósito durante a transação. Não representa queda de energia.
+
+## D051 · Separar o calendário do número de eventos
+2026-12-20 · C07 e C05
+
+A cronologia combina as decisões confirmadas com o registro da passagem de som. Lia só entra quando há prova da passagem. Uma cena extra não desloca a revisão do banco nem conta como show. A montagem em Sabará preserva a passagem anterior. Sem data conhecida, o calendário continua sem data. Uma projeção de portaria tampouco cria pagantes. A partida de Sete Lagoas continua dependente de uma origem confiável para a bilheteria.
+
+## D052 · Testar o corte antes de ativar o poder
+2026-12-20 · B01
+
+As duas palhetadas de corte já existem nos mapas. Um quadro atrasado pode saltar as duas e chegar à defesa com o resultado da reserva ainda pendente. Para evitar essa inversão, o teste separa os instantes de ataque e expiração e compara os eventos com a execução em passos de 5 ms. A reserva pertence à tentativa, enquanto o saldo pertence ao duelo. O cartão só pode dizer que a carga foi gasta depois que o núcleo efetuar o débito. A ativação no cliente fica para a integração seguinte.

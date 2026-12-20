@@ -114,4 +114,10 @@ O ensaio de acerto compartilha um comprovante de conclusão entre as instâncias
 
 contract_memory.h compara a vaga, a identidade da banda e da viagem e os eventos da origem até a partida. contract_archive.h testa uma representação em memória das lembranças. A versão desse texto é independente da versão do banco de carreira. Na carga, o relatório e a história vêm de fontes verificadas pelo chamador. Para julgar reenvios de mesma receita, compare também com a evidência de portaria já confirmada.
 
-O ensaio ainda começa em um Plan da v1. Não aplique a migração ao perfil. Ainda faltam transação comum entre história e evidência, cópia restaurável e ensaio de interrupção com diário ativo. A trava do comprovante em memória cobre concorrência dentro de um mesmo processo.
+O ensaio ainda começa em um Plan da v1. Não aplique a migração ao perfil. Ainda faltam transação comum entre história e evidência e cópia restaurável. A trava do comprovante em memória cobre concorrência dentro de um mesmo processo.
+
+### Interrupção e cronologia em cópias de teste
+
+Em contract_trial_interruption, um processo auxiliar abre uma transação em slot-1.trial de uma pasta de teste isolada e termina antes da confirmação. A prova exige que a cópia e o diário conservem seus bytes e que o outro slot continue íntegro. É proibido apagar o diário para forçar a reabertura.
+
+contract_timeline projeta o plano da primeira etapa ou o histórico de Betim com um registro opcional do festival. O local de uma ajuda só aparece se estiver documentado. Depois de reabrir a cópia, uma passagem independente precisa ser fornecida de novo. Mesmas escolhas e mesmo caixa não identificam uma banda. Compare os identificadores da banda, da pessoa e da viagem no arquivo antes de usar a evidência.

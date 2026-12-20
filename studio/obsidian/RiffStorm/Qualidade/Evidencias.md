@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 139 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 161 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -71,7 +71,7 @@ O histórico descartável percorreu 45 pontos de retomada. A montagem do resumo 
 
 ## Bancada, contrato e partida
 
-O ensaio completo de interface produziu 48 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
+O ensaio completo de interface produziu 56 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
 
 ![[Qualidade/Quadros/Pedal.png]]
 
@@ -172,3 +172,17 @@ A segunda banda escolheu divulgação. O cartão da cópia mostrou reputação 1
 ![[Qualidade/Quadros/Recuperacao.png]]
 
 Falta ouvir a mixagem em caixas e fone, jogar com DualSense físico por cabo e Bluetooth, medir o conforto do dedilhado e avaliar a resposta do controle. A inspeção de quadros e os testes automáticos não substituem essas verificações.
+
+### A fita da garagem
+
+A saída da mesa levou a banda de volta a Contagem com R$ 674. Em Difícil, o teste tocou 106 de 106 notas em 36.866 ms na versão curta e 212 de 212 em 73.333 ms na integral, com 43.800 e 96.200 pontos. A prova também passou por falha de desempenho, pausa, treino, troca, repetição, cancelamento, áudio ausente, arquivo ilegível e interrupção a 1 ms do final. O caixa, o arquivo v1 e os recordes ficaram intactos. O controle é virtual e a saída de áudio é simulada.
+
+![[Qualidade/Quadros/FitaVersoes.png]]
+![[Qualidade/Quadros/FitaCurta.png]]
+![[Qualidade/Quadros/FitaSolo.png]]
+
+### Provas independentes do cliente
+
+- A cronologia passou por 32 reaberturas e quatro reversões de transação em seis bases descartáveis. O calendário aceitou 24 pares coerentes e recusou 264 cruzamentos entre origens e ordens de escolhas diferentes.
+- O levantamento de Sete Lagoas varreu 33.229 origens da primeira etapa. Seis amostras renderam 50.652 cenários de bilheteria e 1.272 caminhos de volta à garagem. Esses números descrevem simulações.
+- A prova de Curto-circuito comparou 300 execuções da versão curta e 600 da longa nos cinco níveis. Em 60 controles sem subdivisão de tempo, a defesa já tinha encerrado antes da entrega do corte. A longa permanece em estudo.
