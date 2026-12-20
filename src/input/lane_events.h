@@ -33,6 +33,7 @@ struct LaneEvents {
     struct Change {
         Uint32 stamp;
         rhythm::Keys snapshot;
+        bool press = false; // A replay snapshot without a known edge is a boundary.
     };
     std::vector<Change> pending;
     rhythm::Keys keyboardHeld{}, padHeld{};
@@ -81,8 +82,20 @@ struct LaneEvents {
                 break;
             }
         }
-        if (before != merged())
-            pending.push_back({e.common.timestamp, merged()});
+        const auto after = merged();
+        // One SDL event changes at most one logical lane. Only adjacent
+        // presses may form a chord. A release must reach the legato judge.
+        for (int lane = 0; lane < rhythm::laneCount; ++lane) {
+            if (before[lane] == after[lane])
+                continue;
+            const bool press = after[lane];
+            if (press && !pending.empty() && pending.back().press &&
+                pending.back().stamp == e.common.timestamp && pending.back().snapshot == before)
+                pending.back().snapshot = after;
+            else
+                pending.push_back({e.common.timestamp, after, press});
+            break;
+        }
     }
 
     template <class Game>
