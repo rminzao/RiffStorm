@@ -61,7 +61,46 @@ using enum career::v1::Event;
 using betimui::garageTakeResult;
 using events::Id;
 const std::array<std::string, 1> catalog{"Asfalto"};
-int chips = 0, results = 0;
+int chips = 0, results = 0, shortcuts = 0, longestShortcut = 0;
+
+void shortcut(const Controller &room, bool pad, bool canReview) {
+    const auto old = garageTakeResult(room, pad);
+    const auto current = garageTakeResult(room, pad, canReview);
+    const bool visible = canReview && room.phase() == Phase::Finished;
+    check(old.label.empty() && !old.labelHit(800, 760) && current.line == old.line &&
+              current.primary == old.primary && current.secondary == old.secondary,
+          "Shortcut changed a result action");
+    check(!current.label.empty() == visible && current.labelHit(800, 760) == visible,
+          "Hidden chip is clickable or missing");
+    int draws = 0;
+    current.drawLabel([&](int x, int y, int w, int h, const std::string &text, bool active, int size) {
+        ++draws;
+        check(!active && text == (pad ? "TRIÂNGULO    ETIQUETAR TOMADA" : "P    ETIQUETAR TOMADA"),
+              "Shortcut took focus or changed command");
+        check(x == 570 && y == 740 && w == 460 && h == 40 && size == 23, "Result layout");
+        check(current.labelHit(x, y) && current.labelHit(x + w - 1, y + h - 1) &&
+                  !current.labelHit(x - 1, y) && !current.labelHit(x + w, y) &&
+                  !current.labelHit(x, y - 1) && !current.labelHit(x, y + h),
+              "Mouse boundary");
+        const auto label = measure(text, size, true);
+        longestShortcut = std::max(longestShortcut, label.w);
+        for (int width : {1600, 1280}) {
+            ++shortcuts;
+            auto px = [&](int v) { return (v * width + 800) / 1600; };
+            auto hit = [&](int u, int v) { return current.labelHit(u * 1600 / width, v * 1600 / width); };
+            check(px(size) >= 18 && px(label.w) <= px(w - 12) && px(label.h) < px(h),
+                  "Scaled label does not fit");
+            check(px(660 + 72) < px(y) && px(y + h) < px(97 + 690) && px(y + h) < px(809),
+                  "Chip overlaps actions, panel edge or toast");
+            check(hit(px(x), px(y)) && hit(px(x + w) - 1, px(y + h) - 1) &&
+                      !hit(px(x) - 1, px(y)) && !hit(px(x), px(y) - 1) &&
+                      !hit(px(x + w), px(y)) && !hit(px(x), px(y + h)) &&
+                      !hit(px(600), px(696)) && !hit(px(1000), px(696)),
+                  "Mouse geometry differed after scaling");
+        }
+    });
+    check(draws == int(visible), "Wrong number of shortcut chips");
+}
 
 void inspect(const Controller &room, Phase expected) {
     const auto before = room.history();
@@ -69,6 +108,8 @@ void inspect(const Controller &room, Phase expected) {
     const auto attempt = room.current();
     check(room.phase() == expected, "Wrong controller phase");
     for (bool pad : {false, true}) {
+        shortcut(room, pad, false);
+        shortcut(room, pad, true);
         const auto text = garageTakeResult(room, pad);
         if (expected != Phase::Finished && expected != Phase::Failed) {
             check(!text.visible() && text.primary.empty() && text.secondary.empty(), "Stale result");
@@ -182,7 +223,8 @@ int main() {
             for (bool failed : {false, true})
                 exercise(home, cut, failed);
         std::cout << "Garage results OK: " << results << " layouts, " << cache.size() << " metrics, max "
-                  << longest << " line, " << chips << " chip, " << checks << " checks\n";
+                  << longest << " line, " << chips << " chip, " << shortcuts << " shortcuts, "
+                  << longestShortcut << "/448 shortcut, " << checks << " checks\n";
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';
         return 1;
