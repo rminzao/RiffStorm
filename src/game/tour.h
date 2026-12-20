@@ -119,7 +119,13 @@ void leave() {
     playing = pending = discardArmed = offerRestore = false;
 }
 
+} // namespace tour
+#include "betim_preview.h"
+
+namespace tour {
 void handle(Action action, int direction) {
+    if (preview::run)
+        return preview::handlePanel(action, direction);
     if (action == Back) {
         leave();
         return;
@@ -148,17 +154,20 @@ void handle(Action action, int direction) {
     }
     const bool decision = band.stage == Stage::Decision;
     const bool done = band.stage == Stage::Complete;
-    if (!decision && !done && (action == Left || action == Right || action == LB || action == RB)) {
+    if (!decision && (!done || preview::available()) && (action == Left || action == Right || action == LB || action == RB)) {
         diff = (diff + levels + direction) % levels;
         persist();
         return;
     }
-    if (direction && (decision || canUpgrade(band)))
+    if (direction && (decision || canUpgrade(band) || (done && preview::available())))
         row = 1 - row;
     if (action != OK)
         return;
     if (done) {
-        leave();
+        if (!row && preview::available())
+            preview::begin();
+        else
+            leave();
     } else if (decision) {
         band = career::Store(savePath()).choose(row ? Choice::Promote : Choice::Rehearse);
         checkpoint();
@@ -178,6 +187,8 @@ void handle(Action action, int direction) {
 }
 
 void click(bool move) {
+    if (preview::run)
+        return preview::mouse(move);
     if (over(1082, 350, 468, 64)) {
         if (!move)
             nextBand();
@@ -193,11 +204,13 @@ void click(bool move) {
             handle(OK, 0);
         return;
     }
-    if (!move && band.stage != Stage::Decision && band.stage != Stage::Complete && over(94, 490, 772, 68)) {
+    if (!move && band.stage != Stage::Decision &&
+        (band.stage != Stage::Complete || preview::available()) && over(94, 490, 772, 68)) {
         handle(mx < 478 ? Left : Right, mx < 478 ? -1 : 1);
         return;
     }
-    const bool two = band.stage == Stage::Decision || canUpgrade(band);
+    const bool two = band.stage == Stage::Decision || canUpgrade(band) ||
+                     (band.stage == Stage::Complete && preview::available());
     for (int i = 0; i < (two ? 2 : 1); ++i)
         if (over(96, 577 + 91 * i, 758, 76)) {
             row = i;

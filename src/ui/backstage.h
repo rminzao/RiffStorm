@@ -1,6 +1,8 @@
 #pragma once
 namespace tour {
 void draw() {
+    if (preview::run)
+        return preview::drawPanel();
     const bool decision = band.stage == Stage::Decision;
     const bool garage = band.stage == Stage::Garage;
     const bool done = band.stage == Stage::Complete;
@@ -65,11 +67,19 @@ void draw() {
         line(band.guitar == 2 ? "“E o captador novo fez o teto tremer, porra!”"
                               : "“Essa guitarra velha ainda vai pegar estrada.”",
              383);
-        line("Último cachê   R$ " + to_string(band.lastPay) + "     /     Acertos   " +
+        line("Cap. 1 salvo     /     Último cachê   R$ " + to_string(band.lastPay) + "     /     Acertos   " +
                  to_string(band.lastAccuracy) + "%",
              461, yellow);
-        line("Fim do primeiro capítulo. O progresso está salvo.", 516);
-        choice(0, "VOLTAR AO MENU");
+        if (preview::available()) {
+            chip(96, 500, 758, 57,
+                 string(pad ? "L1      " : "<      ") + diffName[diff] + (pad ? "      R1" : "      >"),
+                 false, 29);
+            choice(0, "ENSAIAR BETIM    /    CAPÍTULO 02 SEM SALVAR");
+            choice(1, "VOLTAR AO MENU");
+        } else {
+            line("Fim do primeiro capítulo. O progresso está salvo.", 516);
+            choice(0, "VOLTAR AO MENU");
+        }
     } else {
         line(garage ? "NINA   /   O PORTÃO VAI ABRIR" : "BETO   /   DONO DO BAR", 272, cyan);
         line(garage ? (rehearsed ? "“Conta até quatro e entra comigo. Igual no ensaio.”"

@@ -163,7 +163,8 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
 
 // The existing results scene draws its dimmed stage before this panel.
 inline void drawDuelResult(bool won, bool tied, int playerHp, int rivalHp, int playerHits = -1,
-                           int rivalHits = -1, int playerPerfect = -1, int rivalPerfect = -1) {
+                           int rivalHits = -1, int playerPerfect = -1, int rivalPerfect = -1,
+                           bool visiting = false) {
     box(358, 97, 884, 690, alpha(black, 236));
     tape(489, 140, 622, 85);
     txt(tied ? "EMPATE" : won ? "VOCÊ VENCEU" : "JÔ VENCEU", 800, 181, 56, black, true, 558);
@@ -204,6 +205,16 @@ inline void drawDuelResult(bool won, bool tied, int playerHp, int rivalHp, int p
              playerPerfect == rivalPerfect)
         reason = "Mesmo desempenho, ataques completos e perfeitos";
     small(reason, 800, 565, 22, byHits || byPerfect ? yellow : white, true, 760);
+    if (visiting) {
+        small(tied ? "Repita a disputa. A banda mantém o acordo do camarim."
+                   : won ? "Você decide quem abre o sábado. O cachê vem depois do show."
+                         : "Jô ficou com o sábado. A Fita Isolante toca domingo às 16h.",
+              800, 610, 22, cyan, true, 760);
+        chip(417, 660, 365, 72, string(pad ? "X    " : "ENTER    ") + (tied ? "REVANCHE" : "CONTINUAR"),
+             true, 30);
+        chip(818, 660, 365, 72, pad ? "CÍRCULO    SAIR DO ENSAIO" : "ESC    SAIR DO ENSAIO", false, 27);
+        return;
+    }
     small("O ensaio não altera seus recordes nem a carreira.", 800, 610, 22, cyan, true, 760);
     chip(417, 660, 365, 72, pad ? "X    REVANCHE" : "ENTER    REVANCHE", true, 30);
     chip(818, 660, 365, 72, pad ? "CÍRCULO    SETLIST" : "ESC    SETLIST", false, 30);

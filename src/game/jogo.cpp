@@ -91,11 +91,13 @@ void play(bool duelMode = false) {
             break;
         }
     }
-    sound.set(decode(song().audio.c_str()), move(stem));
-    check(chart.back().t < sound.duration(), "Há notas após o fim da música.");
+    auto audio = decode(song().audio.c_str());
+    const int duration = int(audio.size() / 88.2);
+    check(chart.back().t < duration, "Há notas após o fim da música.");
     if (duelMode)
-        check(hasDuel() && sound.duration() >= 80000 && chart.back().t < 80000,
+        check(hasDuel() && duration >= 80000 && chart.back().t < 80000,
               "O duelo requer a versão de ensaio de Betim.");
+    sound.set(move(audio), move(stem));
     rehearsal.reset();
     game.reset(move(chart), diff, scrollSpeed(), false, rhythmAssist);
     if (duelMode)
@@ -122,6 +124,9 @@ void pauseRound(int eventAge = 0) {
         laneEvents.advance(*rehearsal, sound.now() - offset - eventAge, SDL_GetTicks() - eventAge,
                            laneEvents.keyboardHeld, laneEvents.padHeld);
         rehearsal->pause();
+    } else {
+        laneEvents.advance(game, sound.now() - offset - eventAge, SDL_GetTicks() - eventAge,
+                           laneEvents.keyboardHeld, laneEvents.padHeld);
     }
     screen = Paused;
     pick = 0;
@@ -167,6 +172,7 @@ void calibrationInput(Action a, int age = 0) {
     }
 }
 #include "tour.h"
+#include "../ui/betim_cues.h"
 void handle(Action a, int eventAge = 0) {
     if (a == None)
         return;
@@ -298,8 +304,11 @@ void handle(Action a, int eventAge = 0) {
             startPractice(practiceStart + dir * 8000);
             return;
         }
-        if (a == Restart)
+        if (a == Restart) {
+            if (tour::preview::run)
+                return tour::preview::restart();
             play(bool(rehearsal));
+        }
         if (a == Triangle && canSkipIntro(sound.now() - offset)) {
             sound.seek(introTarget() + offset);
             game.held = laneEvents.reset(pad);
@@ -319,15 +328,19 @@ void handle(Action a, int eventAge = 0) {
         }
         if (dir)
             pick = (pick + dir + 4) % 4;
-        if (a == Restart || (a == OK && pick == 1))
+        if (a == Restart || (a == OK && pick == 1)) {
+            if (tour::preview::run)
+                return tour::preview::restart();
             play(bool(rehearsal));
-        else if (a == OK && pick == 2) {
+        } else if (a == OK && pick == 2) {
             if (!game.practice) {
                 practiceNotes = game.notes;
                 startPractice(sound.now() - 5000);
             } else
                 startPractice(practiceStart);
         } else if (a == OK && pick == 3) {
+            if (tour::preview::run)
+                return tour::preview::exitPreview();
             if (tour::playing)
                 tour::enter();
             else
@@ -340,6 +353,8 @@ void handle(Action a, int eventAge = 0) {
             sound.run(true);
         }
     } else if (screen == Results) {
+        if (tour::preview::run)
+            return tour::preview::result(a);
         if (rehearsal) {
             if (a == OK || a == Restart)
                 play(true);
@@ -434,6 +449,23 @@ void click(bool move) {
             handle(Back);
     }
 }
+// Render the newly opened career question before accepting another
+// confirmation. Never suppress the first note after entering Play.
+void dispatch(const SDL_Event &e, input::Focus &focus) {
+    if (focus.suppressed())
+        return;
+    const auto active = screen;
+    const bool visit = tour::preview::run.has_value();
+    const bool pressed = e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT;
+    if (pressed || e.type == SDL_MOUSEMOTION)
+        click(e.type == SDL_MOUSEMOTION);
+    const auto command = action(e);
+    handle(command, input::age(SDL_GetTicks(), e.common.timestamp));
+    if ((active == Play && screen == Paused) ||
+        (screen == Tour && (visit || tour::preview::run) && (pressed || command == OK || command == Back)))
+        focus.ignoreBatch = true;
+}
+
 void title() {
     blit(menuArt);
     for (int i = 0; i < 5; i++) {
@@ -645,6 +677,12 @@ void draw() {
     if (screen == Play && rehearsal)
         showduel::drawDuelHud(rehearsal->duel, rehearsal->selected, game.hp, rehearsal->opponent().hp,
                               returnPower);
+    if (screen == Play && rehearsal && tour::preview::run) {
+        const auto &sequence = tour::preview::run->sequence->sequence();
+        const int ms = sound.now() - offset;
+        if (ms >= 0 && ms < tour::preview::sc::Sequence::trackEnd)
+            betimui::drawCue(betimui::highwayCue(sequence, show::animated));
+    }
     if (screen == Play && performance::options[ds::Showman] && pad && !game.practice) {
         const auto &s = performance::show;
         bool fresh = sound.now() - offset - s.last < 800;
@@ -663,7 +701,7 @@ void draw() {
         txt("PAUSA", 800, 291, 97, yellow, true);
         string opts[] = {"CONTINUAR", game.practice ? "JOGAR FAIXA INTEIRA" : "REINICIAR",
                          game.practice ? "REPETIR TRECHO" : "TREINAR TRECHO",
-                         tour::playing ? "VOLTAR À CARREIRA" : "VOLTAR À SETLIST"};
+                         tour::playing || tour::preview::run ? "VOLTAR À CARREIRA" : "VOLTAR À SETLIST"};
         if (rehearsal) {
             opts[2] = "TREMOR    < " + to_string(shakeStrength) + "% >";
             small(string(pad ? "Triângulo" : "P") + "    /    " +
@@ -683,7 +721,7 @@ void draw() {
                 rehearsal->result() == battle::Outcome::Win, rehearsal->result() == battle::Outcome::Tie,
                 game.hp, rehearsal->opponent().hp, rehearsal->attacks(battle::Side::Player),
                 rehearsal->attacks(battle::Side::Rival), rehearsal->perfectAttacks(battle::Side::Player),
-                rehearsal->perfectAttacks(battle::Side::Rival));
+                rehearsal->perfectAttacks(battle::Side::Rival), tour::preview::run.has_value());
             return;
         }
         box(358, 97, 884, 690, alpha(black, 236));
@@ -693,7 +731,11 @@ void draw() {
                 " NOTAS",
             800, 268, 30, white, true);
         txt(to_string(game.score), 800, 371, 111, white, true);
-        if (tour::playing)
+        if (tour::preview::run)
+            small(game.failed ? "Sem cachê. O horário da abertura continua reservado."
+                              : "Show concluído. Confira o acerto do ensaio.",
+                  800, 618, 22, yellow, true);
+        else if (tour::playing)
             small(tour::discardArmed
                       ? "O cachê ainda não foi salvo. Volte de novo para sair sem este resultado."
                   : tour::offerRestore
@@ -724,6 +766,12 @@ void draw() {
         small("Acerto   " + to_string(game.pct()) + "%        Perfeitas   " + to_string(game.perfect) +
                   "        Maior combo   " + to_string(game.best),
               800, 576, 26, cyan, true);
+        if (tour::preview::run) {
+            chip(417, 660, 365, 72, string(pad ? "X    " : "ENTER    ") +
+                                         (game.failed ? "TENTAR DE NOVO" : "CONTINUAR"), true, 29);
+            chip(818, 660, 365, 72, pad ? "CÍRCULO    SAIR DO ENSAIO" : "ESC    SAIR DO ENSAIO", false, 27);
+            return;
+        }
         if (tour::playing) {
             chip(417, 660, 365, 72,
                  string(pad ? "X    " : "ENTER    ") + (tour::offerRestore             ? "RESTAURAR"
@@ -755,10 +803,19 @@ void update() {
     performance::update(t, before, song().bpm, vibration);
     sound.presence(game.combo, game.boost > t);
     if (rehearsal) {
+        if (tour::preview::run && !sound.active() && sound.now() + 1 < sound.duration() &&
+            !game.failed && !rehearsal->opponent().failed) {
+            pauseRound();
+            toast("Áudio interrompido. Retome ou reinicie o duelo.");
+            return;
+        }
         if (!sound.active())
             rehearsal->step(rehearsal->duel.end(), game.held);
-        if (rehearsal->result() != battle::Outcome::Playing &&
-            (game.failed || rehearsal->opponent().failed || !sound.active())) {
+        const bool finished = rehearsal->result() != battle::Outcome::Playing &&
+                              (game.failed || rehearsal->opponent().failed || !sound.active());
+        if (tour::preview::run)
+            tour::preview::track(t, finished);
+        if (finished) {
             sound.run(false);
             if (game.failed)
                 sound.boo();
@@ -780,6 +837,14 @@ void update() {
     }
     if (!sound.active()) {
         screen = Results;
+        if (tour::preview::run) {
+            if (sound.now() + 1 < sound.duration()) {
+                game.failed = true;
+                return;
+            }
+            check(tour::preview::run->sequence->finishOpening(), "A abertura não pôde ser confirmada.");
+            return;
+        }
         tour::result();
         prefs[recordID(game.assist)] = max(game.score, prefs.value(recordID(game.assist), 0));
         persist();
@@ -787,6 +852,7 @@ void update() {
 }
 #ifdef RIFF_DUEL_TEST
 #include "duel_smoke.h"
+#include "visit_smoke.h"
 #endif
 void test() {
     ofstream report("teste-jogo.txt");
@@ -817,6 +883,11 @@ void test() {
     input(-1);
     report << "L2 L1 R1 R2 X OK\n";
 #ifdef RIFF_DUEL_TEST
+    if (wcsstr(GetCommandLineW(), L"--teste-visita")) {
+        testVisit();
+        report << "Visita OK\n";
+        return;
+    }
     if (wcsstr(GetCommandLineW(), L"--teste-duelo")) {
         testDuel();
         report << "Duelo OK\n";
@@ -1112,6 +1183,8 @@ void test() {
     check(tour::profile == 2 && !fs::exists(tour::savePath()), "Terceira vaga");
     handle(Triangle);
     check(tour::profile == 0 && tour::band.cash == 675, "Isolamento das bandas");
+    if (tour::preview::available())
+        handle(Down);
     handle(OK);
     check(screen == Menu, "Voltar");
     report << "Carreira OK\n";
@@ -1187,14 +1260,10 @@ void run() {
                 if (screen == Setlist && e.type == SDL_WINDOWEVENT &&
                     e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)
                     loadList();
-                if ((e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT) ||
-                    e.type == SDL_MOUSEMOTION)
-                    click(e.type == SDL_MOUSEMOTION);
-                const auto active = screen;
-                handle(action(e), input::age(SDL_GetTicks(), e.common.timestamp));
-                if (active == Play && screen == Paused)
-                    focus.ignoreBatch = true;
+                dispatch(e, focus);
             }
+            if (!quit && screen == Tour && tour::preview::run)
+                tour::preview::tick(!focus.suppressed());
             if (!quit)
                 update();
             if (screen != Play || quit)

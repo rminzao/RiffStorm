@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "charts")
 import betim
 
 
-def run(src, root, song):
+def run(src, root, song, visit=False):
     for name in ("RiffStorm.exe", "SDL2.dll"):
         shutil.copy2(src / name, root / name)
     shutil.copytree(src / "Arte", root / "Arte")
@@ -30,15 +30,23 @@ def run(src, root, song):
         with wave.open(str(dest / "silencio.wav"), "wb") as wav:
             wav.setparams((1, 2, 44100, 0, "NONE", ""))
             wav.writeframes(bytes(82 * 44100 * 2))
-    result = subprocess.run([str(root / "RiffStorm.exe"), "--teste-duelo"], cwd=root, timeout=65)
+    if visit:
+        shutil.copytree(src / "Musicas" / "Asfalto", root / "Musicas" / "Asfalto")
+    flag = "--teste-visita" if visit else "--teste-duelo"
+    result = subprocess.run([str(root / "RiffStorm.exe"), flag], cwd=root, timeout=80)
     for file in ("erro-teste.txt", "teste-jogo.txt"):
         if (root / file).exists():
             print((root / file).read_text(encoding="utf8"))
     result.check_returncode()
-    if not (root / "teste-jogo.txt").read_text(encoding="utf8").endswith("Duelo OK\n"):
+    expected = "Visita OK" if visit else "Duelo OK"
+    if not (root / "teste-jogo.txt").read_text(encoding="utf8").strip().endswith(expected):
         raise RuntimeError("Teste incompleto")
-    for name in ("duelo-lista", "duelo-intro", "duelo-pausa", "duelo-defesa", "duelo-aviso",
-                 "duelo-espelho", "duelo-inversao", "duelo-escolha", "duelo-final", "duelo-derrota"):
+    names = ("duelo-lista", "duelo-intro", "duelo-pausa", "duelo-defesa", "duelo-aviso",
+                 "duelo-espelho", "duelo-inversao", "duelo-escolha", "duelo-final", "duelo-derrota")
+    if visit:
+        names = tuple("visita-" + label for label in ("capitulo", "perua", "caixa", "camarim",
+                      "contagem", "lia", "vitoria", "horario", "nina", "abertura", "acerto"))
+    for name in names:
         if (root / (name + ".bmp")).stat().st_size < 1600 * 900 * 3:
             raise RuntimeError("Captura incompleta " + name)
     if (root / "perfil.json").exists() or (root / "Perfil").exists():
@@ -50,10 +58,11 @@ if __name__ == "__main__":
     parser.add_argument("src", type=Path)
     parser.add_argument("--keep", type=Path)
     parser.add_argument("--song", type=Path)
+    parser.add_argument("--visit", action="store_true")
     args = parser.parse_args()
     if args.keep:
         args.keep.mkdir(exist_ok=False)
-        run(args.src.resolve(), args.keep.resolve(), args.song)
+        run(args.src.resolve(), args.keep.resolve(), args.song, args.visit)
     else:
         with tempfile.TemporaryDirectory(prefix="riff-duel-") as tmp:
-            run(args.src.resolve(), Path(tmp), args.song)
+            run(args.src.resolve(), Path(tmp), args.song, args.visit)
