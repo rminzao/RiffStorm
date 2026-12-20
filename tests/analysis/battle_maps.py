@@ -15,6 +15,13 @@ def run(exe):
         for level, name in enumerate(names):
             path = Path(tmp) / (name + ".json")
             path.write_text(json.dumps(betim.chart(level)), encoding="utf-8")
+        if exe.stem == "battle_chart_test":
+            # Exercise strict loading without ever rewriting a library map.
+            bad = Path(tmp) / "incomplete"
+            bad.mkdir()
+            (bad / "especialista.json").write_text(json.dumps(betim.chart(3)), encoding="utf8")
+            (bad / "facil.json").write_text("[[1000,0,0],[1200,1,0,2]]", encoding="utf8")
+            (bad / "medio.json").write_text("[[1000.5,0,0]]", encoding="utf8")
         subprocess.run([str(exe)], cwd=tmp, check=True, timeout=20)
 
 

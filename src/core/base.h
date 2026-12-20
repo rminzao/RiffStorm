@@ -134,7 +134,10 @@ struct Song {
     fs::path dir, audio;
     string title, artist;
     int bpm = 120;
-    Chart load(int diff) const {
+    Chart load(int diff, bool requireExact = false) const {
+        if (requireExact)
+            check(fs::is_regular_file(dir / diffFile[diff]),
+                  "Falta o mapa original deste nível para o duelo.");
         if (diff == 4 && !fs::exists(dir / diffFile[4]))
             return extendedExpert(load(3));
         Chart v;
@@ -142,6 +145,11 @@ struct Song {
         check(j.is_array() && j.size() < 50000, "Mapa inválido");
         for (const auto &a : j) {
             check(a.is_array() && (a.size() == 3 || a.size() == 4), "Formato de nota inválido.");
+            if (requireExact) {
+                for (const auto &value : a)
+                    check(value.is_number_integer() && value >= 0 && value <= 900000,
+                          "O mapa de duelo precisa de números inteiros válidos.");
+            }
             Note n{a.at(0), a.at(1), a.at(2)};
             if (a.size() == 4) {
                 check(a[3].is_number_integer() && (a[3] == 0 || a[3] == 1 || a[3] == 2),
@@ -150,9 +158,12 @@ struct Song {
             }
             if (n.l >= 0 && n.l < 5 && n.t >= 0 && n.t < 900000 && n.d >= 0 && n.d <= 900000)
                 v.push_back(n);
+            else if (requireExact)
+                throw std::invalid_argument("Nota fora do intervalo do duelo.");
         }
         sort(v.begin(), v.end());
-        rhythm::normalizeTechniques(v);
+        const int corrected = rhythm::normalizeTechniques(v);
+        check(!requireExact || !corrected, "Revise os ligados deste mapa antes do duelo.");
         return v;
     }
     void save(int diff, Chart v) const {
