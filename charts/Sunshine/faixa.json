@@ -1,1 +1,12 @@
-{"titulo": "Sunshine of Your Love", "artista": "Cream", "bpm": 115, "audio": "musica.mp3"}
+{
+  "titulo": "Sunshine of Your Love",
+  "artista": "Cream",
+  "bpm": 115,
+  "audio": "musica.flac",
+  "solos": [
+    [
+      117500,
+      169500
+    ]
+  ]
+}
