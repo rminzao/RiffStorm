@@ -162,12 +162,34 @@ def map_level(events, keep, duration, level):
     return chart
 
 
-def generate(stem: Path, dest: Path, solos=()):
+def intro_thunder(level, chart):
+    """Anchors measured on the supplied studio recording, after gapless decoding."""
+    anchors = [870, 2644, 4448, 6241, 8030, 9839, 11648, 13432, 15240, 17029,
+               18823, 20618, 22421, 24209, 26003, 27807, 29597]
+    hand = [4, 3, 2, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1]
+    notes = []
+    for step in range(0, 256, [8, 4, 2, 2, 1][level]):
+        t = int(round(np.interp(step, np.arange(17)*16, anchors)))
+        if level == 4 and step % 2 == 0:
+            lane = 0
+        elif step < 128:
+            lane = 1 + (step//32)%2 + 2*((step//(4 if level < 2 else 2))%2)
+        else:
+            lane = hand[(step//2)%16]
+        if level < 2:
+            lane = round((lane-1)*(LANES[level]-1)/3)
+        notes.append([t, lane, 0])
+    return notes + [n for n in chart if n[0] >= notes[-1][0]+GAPS[level]]
+
+
+def generate(stem: Path, dest: Path, solos=(), intro=False):
     events, duration = detect(stem, solos)
     dest.mkdir(parents=True, exist_ok=True)
     counts = []
     for level, keep in enumerate(choose(events)):
         chart = map_level(events, keep, duration, level)
+        if intro:
+            chart = intro_thunder(level, chart)
         if not chart:
             raise ValueError("Mapa vazio. Confira a pista de guitarra.")
         (dest/(FILES[level]+".json")).write_text(json.dumps(chart, separators=(",", ":")), encoding="utf8")
@@ -183,5 +205,6 @@ if __name__ == "__main__":
     for folder in args.folders:
         meta = args.out / folder.name / "faixa.json"
         details = json.loads(meta.read_text(encoding="utf8"))
-        generate(folder/"guitarra.flac", meta.parent, details.get("solos", []))
+        generate(folder/"guitarra.flac", meta.parent, details.get("solos", []),
+                 intro=folder.name == "Thunderstruck")
 

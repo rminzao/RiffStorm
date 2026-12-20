@@ -1,1 +1,12 @@
-{"titulo": "Thunderstruck", "artista": "AC/DC", "bpm": 134, "audio": "musica.mp3"}
+{
+  "titulo": "Thunderstruck",
+  "artista": "AC/DC",
+  "bpm": 134,
+  "audio": "musica.flac",
+  "solos": [
+    [
+      0,
+      29600
+    ]
+  ]
+}
