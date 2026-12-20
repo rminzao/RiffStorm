@@ -137,3 +137,11 @@ A simulação financeira de Sete Lagoas confirma que 32 pagantes cobrem a viagem
 Na revisão do pedal ou do conector, compare os saldos nas cidades. Com R$ 789 antes da compra, o pedal de R$ 90 deixa R$ 699. Se a indicação for Divinópolis, a banda chegaria com R$ 619. Ao comprar também o conector de R$ 25, restam R$ 674 para BH ou R$ 594 depois de pagar o transporte para Divinópolis. Voltar da revisão descarta só essa intenção de compra.
 
 Ao ensaiar o baixo com Lia em Divinópolis, a fala sobre o pedal depende da compra. A entrada combinada é para o bis em Sabará. O refrão que a banda toca em Divinópolis continua intacto.
+
+## A fita vermelha e o som do baixo
+
+No resumo da viagem, o primeiro botão mantém a próxima conversa. Se a banda vier com o cabo reformado, o guitarrista de outra banda pede ajuda. A resposta abre uma revisão com o cursor em Voltar. É preciso avançar e confirmar a entrega ou a recusa. Se o cabo foi emprestado, Nina só o identifica quando o jogador pede para procurar a fita vermelha.
+
+Quem fez a passagem extra com Lia ganha um segundo botão no resumo. Ouvir a passagem usa o relógio da gravação e volta ao mesmo lugar. A entrada da banda no quarto tempo é uma lembrança, sem julgamento de nota ou cachê. É possível escutar de novo, conversar com Jô ou responder sobre o cabo em seguida. O ensaio extra não libera o convite de revanche ou uma nova apresentação.
+
+O programa da viagem informa de quem é o amplificador contratado. A bancada informa o que a banda comprou e a quem ainda deve ajuda. Ver [[Decisoes/Registro]] D061 a D063.

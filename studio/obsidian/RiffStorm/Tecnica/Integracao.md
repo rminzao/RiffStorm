@@ -87,3 +87,11 @@ Para reproduzir a falha de foco, dispare a pausa com idade de 1.250 ms quando o 
 - Em battle/match.h, a opção de Improviso exige planos válidos de recuperação e corte. O plano usa os grupos existentes na música. A ordem do seletor preserva os atalhos de Roubo, Palhetada extra e Corda rompida.
 - A IA usa improv_choice.h na confirmação. A intenção de corte de Jô permanece privada até os dois julgamentos. O cartão de corte consulta a presença da tentativa mesmo se a interrupção já limpou o poder ativo.
 - A partida aplica o ganho em 74.000 ms. A interface lê o resultado e sai 1,6 s depois. Os testes também carregam a formação longa de laboratório. A lista pública continua usando a gravação curta.
+
+## Passagem opcional de Sabará
+
+A tela de resumo recebe a mesma visita e o registro de Divinópolis que já foram aceitos para a conversa. A consulta de sabara_entry.h separa o pedido de acordo, a presença do pedal e a origem da lembrança. Com passagem confirmada, o cliente procura Producao/Betim/baixo.flac e usa a mixagem original da faixa Betim. Arquivos ausentes ou incompatíveis preservam o restante da conversa.
+
+O cliente lê 154.350 quadros de baixo e 110.250 da mixagem por busca em FLAC estéreo PCM24 a 44.100 Hz. Confere o identificador do áudio em STREAMINFO e SHA-256 das duas janelas decodificadas. O comando de produção tools/analysis/lia_entry.py recebe a faixa, cinco mapas, mixagem, guitarra, baixo e bateria. Use o Python de áudio configurado em RIFF_AUDIO_PYTHON. Nenhum desses FLAC é carregado no repositório.
+
+O teste público audio.lia_reprise usa uma música incompatível e arquivos ausentes. Para comparar com a produção, execute lia_reprise_audio_test com os caminhos do baixo, mixagem e Asfalto nessa ordem. No teste de visita isolada, os parâmetros --visit, --song e --bass de tests/analysis/duel_smoke.py aceitam a pasta de Betim e o arquivo de baixo. O diretório descartável recebe as cópias. A saída da escuta devolve o cursor ao segundo botão do resumo. O teste sem baixo continua cobrindo a instalação mínima.

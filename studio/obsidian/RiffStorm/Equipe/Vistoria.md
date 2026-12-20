@@ -43,3 +43,10 @@ Anotar a primeira divergência com tempo, tecla, lado afetado e saída de som. C
 3. Em Deixa o três vazio, ouvir a pausa do terceiro tempo enquanto Nina conta. Conferir o texto de Lia ao término normal, sem esconder notas ou prolongar uma eliminação. Comparar a nitidez com F8 ligado e desligado.
 4. Em Asfalto, tocar uma nota e pausar imediatamente. Conferir que o acerto anterior à pausa permanece. Perder, tentar de novo e verificar um único cachê. A saída pela pausa deve encerrar a prévia sem gravar um resultado de carreira ou da lista de músicas.
 5. Voltar ao capítulo 1 e comparar a banda, o saldo e a guitarra. Registrar separadamente as verificações de USB e Bluetooth.
+
+## Sabará e o fim do duelo
+
+1. Em Betim, compare o fim de uma vitória com F8 ligado e desligado aos 80.500 ms. Mantenha as mãos da guitarrista, o aviso de Lia e os botões visíveis. O último acorde termina antes do placar.
+2. Com pedal e conector comprados, siga para Divinópolis, ensaie com Lia e termine o show. No resumo, confira a escuta de seis segundos. Verifique o baixo, o espaço no três e a entrada da guitarra no quatro. Repita, pare, troque de janela e desconecte o controle em execuções separadas.
+3. Volte para a primeira linha e fale com a outra banda. Confira a opção de guardar, cancele e empreste. Não aceite a devolução até usar a ação de conferir a marca. Sair durante o empréstimo mantém a devolução sem confirmação.
+4. Faça outra visita com ajuda devida a Jô e passagem extra com Lia. Verifique que a conversa com Jô continua disponível. Se faltar o áudio, mantenha visível que houve ensaio.

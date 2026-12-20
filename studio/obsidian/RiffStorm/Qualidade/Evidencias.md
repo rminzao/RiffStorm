@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 191 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 204 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -71,7 +71,7 @@ O histórico descartável percorreu 45 pontos de retomada. A montagem do resumo 
 
 ## Bancada, contrato e partida
 
-O ensaio completo de interface produziu 60 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
+O ensaio completo de interface produziu 70 capturas de carreira com o baixo local de Betim. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
 
 ![[Qualidade/Quadros/Pedal.png]]
 
@@ -218,3 +218,25 @@ Os testes de partida compararam 180 percursos no ensaio e 360 na formação long
 ![[Qualidade/Quadros/Improviso.png]]
 ![[Qualidade/Quadros/ImprovisoSeis.png]]
 ![[Qualidade/Quadros/ImprovisoDez.png]]
+
+### Último acorde e camarim de Sabará
+
+No Difícil, os 144 ataques da execução de Betim passaram pelos dois julgadores. A cena no instante de 80.500 ms manteve a mensagem de Lia nas duas apresentações. A mão repousa na ponte quando o palco está animado.
+
+![[Qualidade/Quadros/AcordeFinal.png]]
+![[Qualidade/Quadros/AcordeEstatico.png]]
+
+No percurso de Divinópolis a banda chegou ao resumo com R$ 944, uma passagem com Lia, o pedal e o cabo. As ações de ouvir, parar, interromper e repetir preservaram o saldo, a linha principal e o estado da visita. A comparação da passagem com as fontes originais confirmou 529.200 valores idênticos. O teste do leitor reproduziu a leitura parcial da mixagem em memória. A checagem do tamanho na função pública foi revisada no código.
+
+![[Qualidade/Quadros/OuvirLia.png]]
+![[Qualidade/Quadros/BaixoLia.png]]
+![[Qualidade/Quadros/TresLia.png]]
+![[Qualidade/Quadros/QuatroLia.png]]
+
+O teste de caminhos percorreu 300 acertos de viagem e 140 pedidos de cabo. A prova de interface em SDL verificou a revisão de guardar, o empréstimo, a proteção de eventos repetidos e o reconhecimento por Nina. A leitura de 7.800 composições conferiu os estados de equipamento das viagens. A montagem e a dívida não foram usadas como prova do ensaio com Lia.
+
+![[Qualidade/Quadros/CaboPedido.png]]
+![[Qualidade/Quadros/CaboBusca.png]]
+![[Qualidade/Quadros/CaboVolta.png]]
+
+Em Sete Lagoas, duas simulações de público com zero e 200 pessoas terminaram com o mesmo repasse de R$ 5 no teste isolado com dois ingressos pagos e uma cortesia. Esses canhotos só existem na prova. A prévia continua na portaria. As avaliações de controle físico e de som pelos alto-falantes continuam abertas.

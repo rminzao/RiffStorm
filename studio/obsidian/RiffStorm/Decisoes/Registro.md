@@ -379,3 +379,31 @@ O comando do jogador continua válido até o fim do compasso de escolha. A reser
 2026-12-20 · B14
 
 Improviso custa uma carga e substitui o ataque. Ele não tem alvo para escudo, reversão ou roubo. Só o corte do compasso 6 pode interromper a frase. O julgamento normal de cada grupo continua valendo. No fim do compasso 13 a partida aplica uma única diferença de desempenho ao titular vivo, com teto de 100. Três grupos recuperam até 6 e quatro até 10. A pausa congela o acompanhamento. Não há nota extra, segunda cura de Riff, variação livre ou alteração da música.
+
+## D061 · Levar as peças de Betim até o camarim
+2026-12-20 · C04, C05 e C25
+
+O recibo de abertura identifica a caixa efetivamente usada. A mesa mostra a dívida ou as peças adquiridas. A ficha de viagem e o programa lembram quem precisa fornecer o amplificador para a próxima data. A casa fornece em BH e a banda leva em Divinópolis e Sete Lagoas. Após o acerto, o equipamento de palco fica em aberto. Manter o campo vazio quando não há uma peça ou um favor evita prometer o mesmo amplificador em Sabará.
+
+O conserto de R$ 25 abre uma conversa. Depois do resumo o guitarrista da outra banda pede o cabo. O jogador pode guardar, emprestar e, em uma ação posterior, procurar a fita vermelha com Nina. A resposta pertence ao ensaio em andamento. A marca precisa ser reconhecida para afirmar que o cabo voltou. Sair não comprova devolução. Nenhum desses gestos altera dinheiro, confiança, histórico ou aprovação.
+
+O primeiro teste do empréstimo confundiu o lote de entradas usado ao pausar a garagem com um novo gesto no camarim. O cliente já descartava os próximos eventos daquele lote. Corrigimos o ensaio para iniciar o próximo lote na hora certa. Agora uma sequência de Enter, X e Enter confirma o empréstimo uma vez. Repetir uma tecla ou clicar na posição da segunda linha que sumiu ainda mantém o cabo com a outra banda.
+
+## D062 · Ouvir a passagem de som que de fato aconteceu
+2026-12-20 · P03 e C04
+
+Lia relembra seis segundos da passagem quando há recibo de viagem e registro compatível de que a banda ensaiou com ela em Divinópolis. A dívida e a passagem podem coexistir. A lembrança fica disponível no resumo antes da conversa com Jô ou da escolha sobre o cabo. Uma tarde passada na montagem de Jô não conta como ensaio com Lia. A passagem sozinha não decide se haverá bis.
+
+O recorte de dois segundos cortava cedo demais. O fim de Deixa o três vazio tem cinco entradas de baixo, silêncio no terceiro tempo, o retorno comum aos cinco níveis e uma cauda completa. O baixo toca sozinho de 76 a 79,5 s da fonte. A mixagem original toca daí até 82 s. A guitarra já cresce na gravação. Comprar o pedal muda a fala, sem adicionar uma segunda rampa no ataque.
+
+## D063 · Validar a leitura mesmo quando o decodificador aceita o arquivo
+2026-12-20 · P03
+
+Ao esconder em memória os últimos 4.096 bytes da mixagem, o decodificador ainda declarou 3.616.200 quadros e indicou sucesso. Só entregou 102.626 dos 110.250 quadros finais pedidos. O leitor agora exige a extensão exata de cada intervalo e confere as amostras decodificadas. A validação de produção em Python confere as quatro pistas completas, os cinco mapas e o encaixe dos compassos. O Python básico do jogo não tem NumPy. O teste usa o ambiente científico de áudio já instalado.
+
+Uma parada em seco durante o ataque da banda criava um salto de amplitude na simulação. Ao voltar da escuta, a saída decresce por até 256 quadros, cerca de 5,8 ms. Na perda de foco ou desconexão do controle ativo a interrupção é imediata. A pausa de uma partida continua imediata. A próxima faixa descarta o estado da escuta e mantém a preferência de volume.
+
+## D064 · Deixar o último acorde respirar
+2026-12-20 · P03 e BET-07
+
+Nos dois segundos entre o último acorde e o placar, a guitarrista repetia uma sequência de palhetadas. Agora encerra o movimento uma vez e repousa a mão na ponte aos 80,25 s. O relógio é o da cena da carreira. Empate, eliminação antes do fim, palco estático e duelo avulso ficam fora dessa atuação. A mensagem de Lia permanece em cena. A atuação específica de Lia ainda depende de arte própria.
