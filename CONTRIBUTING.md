@@ -1,0 +1,55 @@
+# Como contribuir com o RiffStorm
+
+O desenvolvimento está em pausa e não há prazo para análise de contribuições. Você pode estudar a implementação, testar uma correção em um fork ou descrever um problema reproduzível.
+
+## Escolha a versão
+
+- [main](https://github.com/rminzao/RiffStorm/tree/main) contém o jogo e o editor 1.3.
+- [codex/riffstorm-2](https://github.com/rminzao/RiffStorm/tree/codex/riffstorm-2) contém a prévia da carreira, a ajuda de ritmo e os duelos.
+
+Trabalhe a partir da branch em que o problema aparece. Mantenha as bibliotecas e os perfis separados entre versões. Confira o [mapa dos módulos](docs/arquitetura.md) antes de mudar o comportamento compartilhado entre jogo e editor.
+
+## Reproduza em uma cópia limpa
+
+Instale o Visual Studio 2022 com o conjunto de ferramentas C++ para desktop, Windows SDK e CMake 3.22 ou superior. Use um diretório gravável no Windows x64. Os comandos abaixo partem da raiz do repositório no PowerShell.
+
+```powershell
+.\compilar.cmd
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar.' }
+ctest --test-dir build -C Release --output-on-failure
+```
+
+O script usa o gerador `Visual Studio 17 2022` com arquitetura `x64`. Se o CMake apontar para outra cópia do código ou outro gerador, configure um diretório de compilação novo e ajuste o caminho nos comandos seguintes. Faça backup da biblioteca e do perfil antes de remover uma pasta de compilação.
+
+A suíte da 1.3 verifica a inicialização do jogo e do editor em diretórios isolados, gestos, mistura das pistas e reprodução dos mapas. Os dois testes de inicialização usam áudio simulado.
+
+Para verificar uma biblioteca preparada, passe a pasta que contém `Musicas` ao validador. A demo [Asfalto](assets/Asfalto) inclui cinco mapas. Do Fácil ao Insano, eles têm 85, 153, 212, 287 e 458 notas.
+
+```powershell
+.\build\bin\Release\library_test.exe .\build\bin\Release
+```
+
+O teste percorre os mapas. Para avaliar timbre, sincronia e resposta física do controle, faça uma partida manual. Use sempre a mesma gravação e anote dificuldade, tempo do trecho e dispositivo de saída.
+
+## Monte um pacote para teste local
+
+Use uma pasta nova a cada instalação. A instalação copia a demo de `assets`, os aplicativos, a arte, os scripts de análise, SDL2 e os avisos das bibliotecas. A licença da raiz precisa ser copiada à parte.
+
+```powershell
+$destino = Join-Path $PWD 'dist\RiffStorm'
+if (Test-Path -LiteralPath $destino) { throw 'Escolha uma pasta nova para o pacote.' }
+cmake --install build --config Release --prefix $destino
+if ($LASTEXITCODE -ne 0) { throw 'Falha na instalação.' }
+Copy-Item -LiteralPath .\LICENSE -Destination $destino
+.\build\bin\Release\library_test.exe $destino
+```
+
+Abra o jogo a partir do novo destino e teste a demo. Para redistribuir, confira o [escopo da MIT e os direitos sobre o conteúdo](docs/LICENCAS.md).
+
+## Antes de enviar
+
+- Descreva a versão, os passos para reproduzir, o comportamento esperado e o observado. Para falhas de entrada, indique teclado ou controle, conexão e configurações relevantes.
+- Isole a correção e adicione um teste de regressão quando possível. Atualize a documentação junto com mudanças em atalhos, formatos e procedimentos.
+- Use a demo ou áudio sintético para reproduzir problemas. Evite anexar gravações de terceiros, bibliotecas pessoais, dados de perfil, saves, backups, caches de modelos, chaves, tokens e binários de compilação.
+- Revise `git status --short`, `git diff --cached` e `git diff --cached --check` antes do commit. Inclua somente arquivos que você pode compartilhar e informe a origem e a licença de qualquer nova dependência.
+- No pedido de revisão, indique a branch de destino, os testes que passaram e o que ainda depende de equipamento físico.

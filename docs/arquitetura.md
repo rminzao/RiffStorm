@@ -37,6 +37,6 @@ O sinal original permanece inalterado fora dos efeitos. Durante um erro, o jogo 
 
 ## Testes e plataforma
 
-O CTest usa diretórios isolados nos testes de interface, exercita sessões completas e verifica movimento, acordes, tempo, mistura e canais hápticos. Para avaliar uma biblioteca já preparada, execute `build/bin/Release/library_test.exe "C:\Jogos\RiffStorm"`. O argumento é a pasta que contém `Musicas`. O teste valida a jogabilidade, sem aferir fidelidade por ouvido.
+O CTest usa diretórios isolados nos testes de interface, exercita sessões completas e verifica movimento, acordes, tempo, mistura e canais hápticos. Para avaliar uma biblioteca já preparada, execute `build/bin/Release/library_test.exe "E:\Jogos\RiffStorm"`. O argumento é a pasta que contém `Musicas`. O teste valida a jogabilidade, sem aferir fidelidade por ouvido.
 
 Os gestos usam acelerômetro e giroscópio da SDL2. Os relatórios específicos para controle Sony PS5 seguem os formatos do [driver SDL2](https://github.com/libsdl-org/SDL/blob/SDL2/src/joystick/hidapi/SDL_hidapi_ps5.c) e do [exemplo da SDL](https://github.com/libsdl-org/SDL/blob/SDL2/test/testgamecontroller.c). A saída tátil USB é experimental e exige quatro canais. Os dois canais dianteiros ficam silenciosos nesse fluxo. O microfone é opcional e usa somente a amplitude local, sem armazenamento.
