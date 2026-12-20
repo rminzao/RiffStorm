@@ -116,7 +116,7 @@ void testVisit() {
     check(pv::run->sequence->frame().count != sc::Count::Rest, "Nina não voltou no quatro");
     capture("visita-quatro");
     // Feed every real chord through both judges. No forced outcome.
-    auto winDuel = [] {
+    auto winDuel = [&capture](bool showChord = false) {
         for (size_t i = 0; i < game.notes.size();) {
             const int t = game.notes[i].t;
             rehearsal->step(t - 20, {});
@@ -124,11 +124,38 @@ void testVisit() {
             do {
                 keys[game.button(game.notes[i++].l, t)] = true;
             } while (i < game.notes.size() && game.notes[i].t == t);
+            if (showChord) {
+                showChord = false;
+                check(i == 2 && t == 2000 && keys[1] && keys[3] && game.level == 2,
+                      "A abertura de Betim mudou de acorde");
+                auto finger = [&](int at, rhythm::Keys held) {
+                    rehearsal->step(at, held);
+                    rehearsal->step(at + 20, held);
+                    sound.seek(at + 20);
+                    pv::track(at + 20, false);
+                    check(sound.now() - offset == rehearsal->duel.time() && !videoOffset,
+                          "Relógios do acorde divergentes");
+                };
+                auto l1 = keys;
+                l1[3] = false;
+                finger(t, l1);
+                const auto partial = game.partialChord(rehearsal->duel.time());
+                check(partial && partial->stamp == t && partial->hit == 1 && partial->total == 2 &&
+                          game.msg == "PERFEITO!" && game.hits == 1,
+                      "L1 ainda precisa de R2");
+                capture("visita-acorde-parcial");
+                finger(t + 40, keys);
+                check(!game.partialChord(rehearsal->duel.time()) && game.msg == "PERFEITO!" &&
+                          game.hits == 2 && game.perfect == 2 && game.combo == 2 && !game.mistakes,
+                      "R2 não completou o primeiro acorde de Betim");
+                capture("visita-acorde-completo");
+                continue;
+            }
             rehearsal->step(t, keys);
         }
         rehearsal->step(80000, {});
     };
-    winDuel();
+    winDuel(true);
     sound.seek(80500);
     pv::track(80500, false);
     check(betimui::highwayCue(pv::run->sequence->sequence(), true).visible(), "Cadê o respiro da Lia?");

@@ -18,6 +18,7 @@ float atY(float ms) {
 }
 
 #include "guard_marks.h"
+#include "chord_hint.h"
 
 void gem(float x, float y, float r, C c, float visibility = 1,
          rhythm::Technique technique = rhythm::Technique::Pick) {
@@ -213,10 +214,7 @@ void highway(int t, Song &s, int visualLead = 0, float bend = 0, std::optional<N
     }
     if (game.last <= t && t - game.last < 245 && game.tint.r == red.r && game.tint.g == red.g)
         glow(800, 757, 645, 80, alpha(red, 195 * (1 - (t - game.last) / 245.f)));
-    if (game.last <= t && t - game.last < 470) {
-        box(14, 533, 278, 54, alpha(black, 215));
-        txt(game.msg, 153, 560, 32, game.tint, true, 256);
-    }
+    highwayui::drawHitFeedback(game, t, game.msg, game.tint);
     if (canSkipIntro(t)) {
         box(555, 424, 490, 73, alpha(black, 224));
         txt(pad ? "TRIÂNGULO   PULAR INTRO" : "P   PULAR INTRO", 800, 460, 34, yellow, true);

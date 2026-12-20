@@ -65,7 +65,8 @@ def run(src, root, song, visit=False, stem=False, bass=None):
                  "duelo-riff-tres", "duelo-riff-atingida", "duelo-riff-perdida", "duelo-tremor-perdido")
     if visit:
         names = tuple("visita-" + label for label in ("capitulo", "perua", "caixa", "camarim",
-                      "contagem", "estatico", "quatro", "lia", "lia-estatico", "vitoria", "horario", "nina", "abertura", "acerto",
+                      "contagem", "estatico", "quatro", "acorde-parcial", "acorde-completo",
+                      "lia", "lia-estatico", "vitoria", "horario", "nina", "abertura", "acerto",
                       "bancada", "sinuca", "contrato", "aceite", "pedal", "custo-cabo", "conector", "acerto-pecas",
                       "recusa", "garagem", "coxia", "fita", "estrada", "viagem", "festival",
                       "passagem", "lia-pedal", "conflito", "montagem",
