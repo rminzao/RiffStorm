@@ -36,6 +36,33 @@ descarta esse resultado. O jogo preserva um arquivo danificado.
 Para uma cópia externa, feche o jogo e guarde Perfil e perfil.json.
 A carreira desta prévia inclui dois shows e uma escolha permanente.
 
+DUELO DE BETIM   /   ENSAIO COM JÔ
+
+Em Jogar, selecione Deixa o três vazio e aperte Espaço ou Options.
+Enter ou X toca a faixa normalmente. A Ajuda de ritmo configurada
+também vale no duelo. Os primeiros 16 s são de aquecimento.
+
+Jô ataca primeiro. Quando vir o escudo, acerte 2 de 3 para bloquear.
+Com a devolução ligada, acerte os 3 com um PERFEITO no último para
+devolver o ataque por 1 carga. Na inversão, siga os botões nas notas.
+
+Entre 16 e 24 s e entre 48 e 56 s, acerte 75% da frase para ganhar
+1 carga. Quatro ataques completos seguidos dão mais 1. Limite de 2.
+Use esquerda e direita para escolher inversão, tremor ou desafio de
+riff. Aos 56 s, aperte P ou Triângulo antes dos 58 s para atacar
+com 1 carga. Quadrado ou E continua ativando o poder da guitarra.
+
+Pause com Espaço ou Options. Em Tremor, use esquerda e direita para
+ajustar de 0 a 100% em passos de 25%. Em 0%, as bordas ficam fixas.
+Na pausa, P ou Triângulo alterna entre devolução e só bloqueio.
+Esses dois ajustes duram até fechar o jogo. Para abandonar o ensaio,
+escolha Voltar à setlist.
+
+Quem zerar o desempenho perde. Ao final, vence o maior desempenho.
+Para desempatar, contam os ataques completos e depois os perfeitos.
+X ou Enter dá revanche. Círculo ou Esc volta à lista. O ensaio
+preserva a carreira e os recordes.
+
 CONECTAR O DUALSENSE
 
 USB   Use um cabo USB-C com transmissão de dados. Se o som mudar para o
@@ -207,9 +234,12 @@ tocando, reinicie a partida. Nenhuma recompilação é necessária.
 
 FAIXAS
 
-Asfalto é uma composição instrumental original sintetizada para o MVP.
+O pacote básico inclui Asfalto, uma composição instrumental original.
 Duração 1min13s, 144 BPM. Os mapas seguem os eventos da composição.
 Fácil 85 notas, Normal 153, Difícil 212, Expert 287, Insano 458.
+
+O ensaio opcional de Betim inclui Deixa o três vazio, instrumental
+original a 120 BPM. A faixa dura 1min22s. O duelo com Jô dura 1min20s.
 
 As outras músicas dependem das gravações do jogador. Nos mapas com
 guitarra isolada, um erro reduz o instrumento por até 400 ms. O próximo
