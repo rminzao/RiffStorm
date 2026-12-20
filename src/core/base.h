@@ -302,6 +302,20 @@ struct Sound {
         speed = 1;
     }
     int duration() const { return (int)(data.size() / 88.2); }
+    struct Snapshot {
+        int now, duration;
+        bool active;
+
+        bool interrupted() const { return !active && now + 1 < duration; }
+    };
+
+    // A callback can finish the track while the game processes input.
+    // Advance the chart and test for completion using the same audio frame.
+    Snapshot snapshot() {
+        Lock l(id);
+        return {int(round(pos / 44.1)), duration(), playing};
+    }
+
     int now() {
         Lock l(id);
         return (int)round(pos / 44.1);

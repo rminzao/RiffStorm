@@ -844,7 +844,8 @@ void update() {
         performance::stop();
         return;
     }
-    int t = sound.now() - offset;
+    const auto audio = sound.snapshot();
+    const int t = audio.now - offset;
     int before = game.hits;
     bool extraHit = false;
     if (rehearsal) {
@@ -856,16 +857,16 @@ void update() {
     performance::update(t, before, song().bpm, vibration, extraHit);
     sound.presence(game.combo, game.boost > t);
     if (rehearsal) {
-        if (tour::preview::run && !sound.active() && sound.now() + 1 < sound.duration() &&
+        if (tour::preview::run && audio.interrupted() &&
             !game.failed && !rehearsal->opponent().failed) {
             pauseRound();
             toast("Áudio interrompido. Retome ou reinicie o duelo.");
             return;
         }
-        if (!sound.active())
+        if (!audio.active)
             rehearsal->step(rehearsal->duel.end(), game.held);
         const bool finished = rehearsal->result() != battle::Outcome::Playing &&
-                              (game.failed || rehearsal->opponent().failed || !sound.active());
+                              (game.failed || rehearsal->opponent().failed || !audio.active);
         if (tour::preview::run)
             tour::preview::track(t, finished);
         if (finished) {
@@ -877,7 +878,7 @@ void update() {
         return;
     }
     if (game.practice) {
-        if (t >= practiceStop || !sound.active())
+        if (t >= practiceStop || !audio.active)
             startPractice(practiceStart);
         return;
     }
@@ -888,10 +889,10 @@ void update() {
         tour::result();
         return;
     }
-    if (!sound.active()) {
+    if (!audio.active) {
         screen = Results;
         if (tour::preview::run) {
-            if (sound.now() + 1 < sound.duration()) {
+            if (audio.interrupted()) {
                 game.failed = true;
                 return;
             }
