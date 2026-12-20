@@ -4,7 +4,17 @@
 
 namespace battle {
 enum class Device { DualSense, Keyboard };
-enum class CueIcon { None, CrossedArrows, CrackedSpeaker, Riff, Shield, Return, ExtraPick, BrokenString };
+enum class CueIcon {
+    None,
+    CrossedArrows,
+    CrackedSpeaker,
+    Riff,
+    Shield,
+    Return,
+    ExtraPick,
+    BrokenString,
+    Steal
+};
 
 // The banner belongs to the player's highway. Keep the source view for round,
 // charges, hit counters and accessibility. All text refers to static literals.
@@ -32,7 +42,8 @@ inline std::string_view buttonLabel(const Duel &duel, Side side, int lane, int n
     return device == Device::DualSense ? pad[button] : keys[button];
 }
 
-inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, bool stringAvailable = false) {
+inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, bool stringAvailable = false,
+               bool stealAvailable = false) {
     Cue c;
     c.view = duel.view(Side::Player);
     const auto &v = c.view;
@@ -46,9 +57,9 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, b
     if (v.target != Side::None)
         c.target = incoming ? "VOCÊ" : "JÔ";
 
-    // Match opts in only for a phrase with two verified repair attacks.
-    // A stale cursor must never advertise an unavailable power.
-    if (selected == Power::String && !stringAvailable)
+    // Match exposes each optional power independently. A stale cursor must
+    // never advertise one, but the opponent's committed attack still matters.
+    if ((selected == Power::String && !stringAvailable) || (selected == Power::Steal && !stealAvailable))
         selected = Power::None;
     const auto shown = choosing && mine && v.charges ? selected : v.power;
     switch (shown) {
@@ -71,6 +82,10 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, b
     case Power::String:
         c.name = "CORDA ROMPIDA";
         c.icon = CueIcon::BrokenString;
+        break;
+    case Power::Steal:
+        c.name = "ROUBO DE CARGA";
+        c.icon = CueIcon::Steal;
         break;
     case Power::None:
         break;
@@ -143,6 +158,19 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, b
             c.instruction = incoming ? "JÔ MIRA SUA GUITARRA" : "VOCÊ MIRA A GUITARRA DE JÔ";
         else if (v.warning || v.active)
             c.instruction = incoming ? "OS BOTÕES CONTINUAM IGUAIS" : "JÔ SEGUE O RIFF DELA";
+    }
+    // No transfer is guaranteed. Defense is private until the preview,
+    // and only the side receipt knows the final balances at impact.
+    if (shown == Power::Steal) {
+        if (c.canArm)
+            c.instruction = device == Device::DualSense ? "TRIÂNGULO   /   ARMAR POR 1 CARGA"
+                                                        : "P   /   ARMAR POR 1 CARGA";
+        else if (v.phase == Phase::Guard)
+            c.instruction = incoming ? "2 DE 3 BLOQUEIAM" : "JÔ BLOQUEIA COM 2 DE 3";
+        else if (v.phase == Phase::Arm)
+            c.instruction = incoming ? "JÔ MIRA SUAS CARGAS" : "VOCÊ MIRA AS CARGAS DE JÔ";
+        else if (v.warning)
+            c.instruction = "SÓ VALE CARGA LIVRE";
     }
     if (v.paused) {
         c.title = "PAUSA";

@@ -131,13 +131,13 @@ Cue at(Duel &d, int ms) {
 }
 
 // First four groups of the authored charging phrase earn one charge per side.
-Duel charged(int level, int shift = 0, int intensity = 100) {
+Duel charged(int level, int shift = 0, int intensity = 100, bool canReturn = true) {
     constexpr int stamps[][4] = {{16000, 16500, 17500, 18000},
                                  {16000, 16250, 16500, 17500},
                                  {16000, 16250, 16500, 17500},
                                  {16000, 16250, 16500, 16750},
                                  {16000, 16250, 16500, 16750}};
-    Options options{level, intensity, true};
+    Options options{level, intensity, canReturn};
     Duel d(options, options, shift >= 64000 ? 4 : 2);
     for (int t : stamps[level])
         for (auto side : {player, rival})
@@ -264,22 +264,39 @@ bool visible(std::string_view word) {
 }
 
 void inspect(const Duel &duel, bool available = true, Power selected = Power::Difficulty,
-             bool stringAvailable = false) {
+             bool stringAvailable = false, bool stealAvailable = false) {
     for (bool controller : {false, true}) {
         pad = controller;
         drawn.clear();
         ++overlays;
-        const auto state = cue(duel, controller ? dualSense : keyboard, selected, stringAvailable);
-        showduel::drawDuelHud(duel, selected, 100, 17, true, available, stringAvailable);
+        const auto state =
+            cue(duel, controller ? dualSense : keyboard, selected, stringAvailable, stealAvailable);
+        showduel::drawDuelHud(duel, selected, 100, 17, true, available, stringAvailable, stealAvailable);
         if (state.view.paused) {
-            check(!visible("PALHETADA") && !visible("CORDA ROMPIDA"), "Cue drawn over pause");
+            check(!visible("PALHETADA") && !visible("CORDA ROMPIDA") && !visible("ROUBO DE CARGA"),
+                  "Cue drawn over pause");
         } else if (state.view.phase == Phase::Intro) {
             check(visible("PALHETADA EXTRA") == available && visible("CORDA ROMPIDA") == stringAvailable &&
-                      visible("DESAFIO DE RIFF"),
+                      visible("DESAFIO DE RIFF") && visible("ROUBO DE CARGA") == stealAvailable,
                   "Wrong intro");
+            if (stealAvailable) {
+                string order;
+                for (const auto &line : drawn)
+                    order += line.text;
+                const auto steal = order.find("ROUBO DE CARGA");
+                check(order.find("INVERSÃO") < order.find("TREMOR") &&
+                          order.find("TREMOR") < order.find("DESAFIO DE RIFF") &&
+                          order.find("DESAFIO DE RIFF") < steal &&
+                          (!available || steal < order.find("PALHETADA EXTRA")) &&
+                          (!stringAvailable || (available ? order.find("PALHETADA EXTRA") : steal) <
+                                                   order.find("CORDA ROMPIDA")) &&
+                          visible(pad ? "Triângulo" : "P para armar"),
+                      "Intro power order or control");
+            }
         } else {
             check(visible("PALHETADA EXTRA") == (state.name == "PALHETADA EXTRA") &&
-                      visible("CORDA ROMPIDA") == (state.name == "CORDA ROMPIDA"),
+                      visible("CORDA ROMPIDA") == (state.name == "CORDA ROMPIDA") &&
+                      visible("ROUBO DE CARGA") == (state.name == "ROUBO DE CARGA"),
                   "Power availability");
             if (state.view.power == Power::String)
                 check(!visible("SOM") && !visible("TIMBRE") && !visible("SILÊNCIO") && !visible("ATAQUES"),
@@ -456,6 +473,95 @@ void brokenString(int level, int shift) {
     }
 }
 
+void steal(int level, int shift) {
+    const auto from = (shift / Duel::roundMs) % 2 ? player : rival;
+    const auto to = from == player ? rival : player;
+    constexpr auto power = Power::Steal;
+    const int preview = 30000 + shift, impact = 34000 + shift;
+    auto d = charged(level, shift);
+    auto draw = [](const Duel &duel) { inspect(duel, true, Power::Steal, true, true); };
+    for (bool strings : {false, true}) {
+        inspect(d, true, power, strings);
+        for (auto device : {dualSense, keyboard}) {
+            const auto stale = cue(d, device, power, strings);
+            check(!stale.canArm && stale.name.empty(), "Steal allowed without opt-in");
+            const auto selected = cue(d, device, power, strings, true);
+            check(selected.canArm == (from == player), "Steal advertised on the wrong turn");
+            if (from == player)
+                check(selected.name == "ROUBO DE CARGA" && selected.icon == CueIcon::Steal &&
+                          selected.instruction.starts_with(device == dualSense ? "TRIÂNGULO" : "P   /") &&
+                          selected.instruction.ends_with("1 CARGA"),
+                      "Steal shortcut or price");
+        }
+        inspect(d, true, power, strings, true);
+    }
+    auto noReturn = charged(level, shift, 100, false);
+    auto identical = [&](const Duel &a, const Duel &b) {
+        draw(a);
+        const auto first = drawn;
+        draw(b);
+        check(std::ranges::equal(first, drawn, {}, &Bounds::text, &Bounds::text), "Early defense leak");
+    };
+    identical(d, noReturn);
+    check(d.attack(from, power) && noReturn.attack(from, power), "Steal attack");
+    const auto armed = at(d, 25999 + shift);
+    check(armed.icon == CueIcon::Steal && armed.title == "PODER ARMADO" && armed.remainingMs == 1 &&
+              armed.target == (to == player ? "VOCÊ" : "JÔ"),
+          "Committed steal");
+    draw(d);
+    const auto guard = at(d, 26000 + shift);
+    check(guard.remainingMs == 4000 && guard.icon == CueIcon::Shield && !guard.confirmed &&
+              guard.instruction.find("2 DE 3") != string::npos,
+          "Defense");
+    draw(d);
+    auto returned = d;
+    for (auto *test : {&returned, &noReturn}) {
+        check(test->judge(to, (level ? 28000 : 27500) + shift, J::Assisted) &&
+                  test->judge(to, 28500 + shift, J::Good) && test->advance(preview - 440) &&
+                  test->judge(to, preview - 500, J::Perfect),
+              "Late steal defense");
+        const auto final = at(*test, preview - 1);
+        check(!final.confirmed && final.view.defense == Defense::None && final.remainingMs == 1 &&
+                  final.target == armed.target,
+              "Premature reversal");
+    }
+    identical(returned, noReturn);
+    const auto block = at(noReturn, preview);
+    check(block.title == (to == player ? "VOCÊ BLOQUEOU" : "JÔ BLOQUEOU") && block.name.empty() &&
+              block.target.empty() && block.instruction.empty() && !block.confirmed,
+          "Blocked steal remained");
+    draw(noReturn);
+    check(at(noReturn, impact).title.empty() && noReturn.lastSteal() &&
+              noReturn.lastSteal()->result == TransferResult::Blocked,
+          "Block receipt timing");
+    for (bool reverse : {false, true}) {
+        auto test = reverse ? returned : d;
+        const auto target = reverse ? from : to;
+        const auto warning = at(test, preview);
+        check(warning.confirmed && warning.remainingMs == 4000 && warning.name == "ROUBO DE CARGA" &&
+                  warning.instruction == "SÓ VALE CARGA LIVRE" && warning.view.target == target &&
+                  warning.icon == (reverse ? CueIcon::Return : CueIcon::Steal),
+              "Conditional transfer warning");
+        draw(test);
+        test.pause();
+        check(!test.advance(impact) && !test.lastSteal(), "Paused steal settled");
+        draw(test);
+        test.resume();
+        check(at(test, impact - 1).remainingMs == 1 && !test.lastSteal(), "Early transfer");
+        auto failed = test;
+        check(failed.fail(to) && cue(failed, dualSense).title.empty() && !failed.lastSteal(), "Stale steal");
+        draw(failed);
+        const auto closed = at(test, impact);
+        check(closed.title.empty() && closed.name.empty() && closed.target.empty() && !closed.confirmed &&
+                  !closed.view.active && test.lastSteal() && test.lastSteal()->at == impact &&
+                  test.lastSteal()->result ==
+                      (reverse ? TransferResult::NoFreeCharge : TransferResult::Moved),
+              "Receipt and banner overlapped or announced wrong result");
+        draw(test);
+        labels(test, level, target, impact, false);
+    }
+}
+
 void accessibility() {
     for (int intensity : {0, 50, 100}) {
         auto d = charged(2, 0, intensity);
@@ -492,10 +598,14 @@ int main() {
         inspect(intro, false);
         inspect(intro, true, Power::String, true);
         inspect(intro, false, Power::String, true);
+        for (bool extra : {false, true})
+            for (bool strings : {false, true})
+                inspect(intro, extra, Power::Steal, strings, true);
         for (int level = 0; level < rhythm::levels; ++level)
             for (int shift : {0, 32000, 64000, 96000}) {
                 extraPick(level, shift);
                 brokenString(level, shift);
+                steal(level, shift);
             }
         choiceAndPause();
         accessibility();

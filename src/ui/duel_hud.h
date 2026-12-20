@@ -55,6 +55,12 @@ inline void symbol(battle::CueIcon icon, float x, float y, C tint) {
         line(3, 10, 9, 0);
         line(9, 0, 17, 0);
         break;
+    case CueIcon::Steal:
+        oval(x + 11, y, 6, 6, tint);
+        line(1, 0, -16, 0);
+        line(-16, 0, -6, -10);
+        line(-16, 0, -6, 10);
+        break;
     case CueIcon::Shield:
         for (float sign : {-1.f, 1.f}) {
             line(0, -16, sign * 14, -10);
@@ -92,10 +98,11 @@ inline void edges(const battle::Cue &c, int now) {
 // The host calls this after highway() and before its pause menu. The 1600x900
 // canvas leaves x446..1272 above the skyline free of metadata and artwork.
 inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int playerHp, int rivalHp,
-                        bool returnPower = true, bool extraAvailable = true, bool stringAvailable = false) {
+                        bool returnPower = true, bool extraAvailable = true, bool stringAvailable = false,
+                        bool stealAvailable = false) {
     using namespace battle;
     const Device device = pad ? Device::DualSense : Device::Keyboard;
-    const Cue c = cue(duel, device, selected, stringAvailable);
+    const Cue c = cue(duel, device, selected, stringAvailable, stealAvailable);
     const auto &v = c.view;
     box(464, 12, 672, 64, alpha(black, 230));
     musician(478, "VOCÊ", playerHp, v.charges, cyan);
@@ -114,7 +121,17 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
                               : "Devolução desligada. Ative com P na pausa.",
                   800, 158, 20, white, true, 636);
         } else {
-            if (stringAvailable && extraAvailable)
+            if (stealAvailable) {
+                // Read left to right in Match selector order. Keep the two
+                // optional endings in the same order when either is absent.
+                txt("INVERSÃO   /   TREMOR   /   DESAFIO DE RIFF", 800, 99, 21, yellow, true, 636);
+                string rest = "ROUBO DE CARGA";
+                if (extraAvailable)
+                    rest += "   /   PALHETADA EXTRA";
+                if (stringAvailable)
+                    rest += "   /   CORDA ROMPIDA";
+                txt(rest, 800, 128, 21, yellow, true, 636);
+            } else if (stringAvailable && extraAvailable)
                 txt("INVERSÃO / TREMOR / DESAFIO DE RIFF / PALHETADA EXTRA / CORDA ROMPIDA", 800, 111, 19,
                     yellow, true, 636);
             else if (stringAvailable)
@@ -127,7 +144,7 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
                 txt("INVERSÃO    /    TREMOR    /    DESAFIO DE RIFF", 800, 111, 28, yellow, true, 636);
             small(pad ? "Escolha com esquerda ou direita e arme com Triângulo."
                       : "Use as setas para escolher e P para armar.",
-                  800, 158, 20, white, true, 636);
+                  800, stealAvailable ? 162 : 158, 20, white, true, 636);
         }
         return;
     }
@@ -145,7 +162,8 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
     box(464, 80, 672, 106, alpha(black, 234));
     symbol(c.icon, 498, 111, tint);
     const Power shown = c.canArm ? selected : v.power;
-    txt(string(c.name), 685, 111, shown == Power::Difficulty ? 30 : 34, tint, true, 251);
+    txt(string(c.name), 685, 111, shown == Power::Difficulty || shown == Power::Steal ? 30 : 34, tint, true,
+        251);
     if (c.canArm) {
         for (float side : {-1.f, 1.f}) {
             const float x = 685 + side * 149;
