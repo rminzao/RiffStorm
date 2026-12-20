@@ -53,7 +53,15 @@ void loadList() {
 void play() {
     auto chart = song().load(diff);
     check(!chart.empty(), "Abra o editor e adicione notas nesta dificuldade.");
-    sound.set(decode(song().audio.c_str()));
+    vector<float> stem;
+    for (auto ext : {"flac", "wav", "mp3"}) {
+        auto file = song().dir / ("guitarra." + string(ext));
+        if (fs::is_regular_file(file)) {
+            stem = decode(file.c_str());
+            break;
+        }
+    }
+    sound.set(decode(song().audio.c_str()), move(stem));
     check(chart.back().t < sound.duration(), "Há notas após o fim da música.");
     game.reset(move(chart), diff, scrollSpeed());
     screen = Play;

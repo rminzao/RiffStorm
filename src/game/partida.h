@@ -45,6 +45,7 @@ struct Round {
         if (power >= 50 && t >= boost) {
             boost = t + power * 80;
             power = 0;
+            sound.cheer();
         }
     }
     void press(int l, int t) {
@@ -66,6 +67,7 @@ struct Round {
         state[j] = 1;
         hits++;
         combo++;
+        sound.hit(combo);
         best = max(combo, best);
         hp = min(100, hp + 2);
         bool clean = gap <= rules[level].perfect;

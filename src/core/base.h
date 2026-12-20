@@ -14,6 +14,7 @@
 #include <cmath>
 #include <algorithm>
 #include <json.hpp>
+#include "guitar.h"
 namespace fs = std::filesystem;
 using namespace std;
 using J = nlohmann::json;
@@ -182,6 +183,17 @@ vector<Song> library() {
 }
 vector<float> decode(const wchar_t *path);
 struct Sound {
+    GuitarBus guitar;
+    void hit(int combo) {
+        Lock l(id);
+        guitar.duck = 0;
+        if (combo > 0 && combo % 40 == 0) guitar.cheer = 39690;
+    }
+    void cheer() { Lock l(id); guitar.cheer = 39690; }
+    void whammy(float amount) {
+        Lock l(id);
+        guitar.bend = exp2f(clamp(amount, -1.f, 1.f) * 2.f / 12.f) - 1.f;
+    }
     SDL_AudioDeviceID id = 0;
     vector<float> data;
     double pos = 0, speed = 1;
@@ -216,7 +228,13 @@ struct Sound {
             if (pos >= data.size() / 2)
                 playing = false;
             int k = (int)pos;
-            float fx = effect > 0 ? .105f * sin(effect * .017f + sin(effect * .056f)) * effect / 4900 : 0;
+            if (playing) guitar.tick();
+            float fx = playing ? guitar.audience() : 0.f;
+            if (effect > 0) {
+                float time = 1 - effect/6500.f;
+                float a = time * (126.f - 52.f*time);
+                fx += .077f * (sin(a)+.42f*sin(2.09f*a)+.34f*sin(5.11f*a)) * (1-time);
+            }
             if (effect > 0)
                 --effect;
             if (crowdFrames > 0) {
@@ -236,6 +254,7 @@ struct Sound {
                     v = data[2 * k + c];
                     if (2 * k + 3 < data.size())
                         v += float(pos - k) * (data[2 * k + 2 + c] - v);
+                    v = guitar.mix(v, pos, c);
                 }
                 *dst++ = clamp((v + fx) * volume, -1.f, 1.f);
             }
@@ -243,9 +262,15 @@ struct Sound {
                 pos += speed;
         }
     }
-    void set(vector<float> buf) {
+    void set(vector<float> buf, vector<float> stem = {}) {
+        if (!stem.empty() && stem.size() != buf.size()) {
+            check(abs(int(stem.size())-int(buf.size())) <= 8820, "Duração da guitarra incompatível.");
+            stem.resize(buf.size());
+        }
         Lock l(id);
         data.swap(buf);
+        guitar.samples.swap(stem);
+        guitar.reset();
         pos = 0;
         playing = false;
         crowdFrames = effect = loopA = loopB = 0;
@@ -267,6 +292,7 @@ struct Sound {
     void seek(int ms) {
         Lock l(id);
         pos = clamp(ms, -5000, duration()) * 44.1;
+        guitar.reset();
     }
     void rate(double s) {
         Lock l(id);
@@ -278,7 +304,8 @@ struct Sound {
     }
     void mistake() {
         Lock l(id);
-        effect = 4900;
+        effect = 6500;
+        guitar.duck = 17640;
     }
     void loop(int a = 0, int b = 0) {
         Lock l(id);
