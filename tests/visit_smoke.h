@@ -69,7 +69,7 @@ void testVisit() {
     // token, settlement proof or a pending choice in Sabará.
     auto branch = [] {
         const auto &src = *pv::run;
-        check(!src.show && !src.attempt, "O ensaio já está em andamento");
+        check(!src.show && !src.attempt && !src.room && !src.take, "O ensaio já está em andamento");
         pv::Run dst(src.history, src.priorSelection);
         dst.part = src.part;
         dst.cursor = src.cursor;
@@ -413,9 +413,165 @@ void testVisit() {
     travel(Trip::Declined, 67400);
     check(!pv::run->travel->visit().date()->departed(), "Recusa gerou viagem");
     capture("visita-fita");
+    auto garage = branch();
+    auto missingTape = branch();
+    auto cancelTape = branch();
     handle(Back);
     check(screen == Tour && !pv::run && !rehearsal, "A recusa impediu sair");
     intact();
+
+    {
+        using tour::garage::Phase;
+        auto key = [&](SDL_Keycode k) {
+            focus.nextBatch();
+            auto e = enter;
+            e.key.keysym.sym = k;
+            dispatch(e, focus);
+        };
+        auto button = [&](Uint8 b) {
+            focus.nextBatch();
+            SDL_Event e{};
+            e.type = SDL_CONTROLLERBUTTONDOWN;
+            e.cbutton.which = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad));
+            e.cbutton.button = b;
+            dispatch(e, focus);
+        };
+        auto unpaid = [&] {
+            const auto &h = pv::run->room->history();
+            check(!pv::run->show && !pv::run->attempt && h.balance() == 67400 &&
+                      !h.visit()->date()->departed() && !h.visit()->date()->receipt(),
+                  "A fita gerou cachê, viagem ou acerto");
+            intact();
+        };
+        auto ready = [&](int rows = 2) {
+            check(screen == Tour && part(P::Tape) && !pv::run->take && !sound.active() &&
+                      pv::run->room->phase() == Phase::Ready && pv::run->panel().count() == rows &&
+                      sel == pv::run->beforeTape,
+                  "Falha ao voltar às versões da fita");
+            unpaid();
+        };
+        auto recording = [&](int row) {
+            check(part(P::Take) && screen == Play && !game.practice && !rehearsal &&
+                      pv::run->take && pv::run->take == pv::run->room->current() &&
+                      pv::run->take->cut == betimui::garageTapeCut(row) && !game.hits &&
+                      game.notes.size() == (row ? 212u : 106u) &&
+                      sound.duration() == (row ? 73333 : 36866) && sound.active(),
+                  "A tomada não corresponde à versão escolhida");
+            unpaid();
+            return pv::run->take;
+        };
+        auto finish = [&](bool success) {
+            sound.run(false);
+            if (success)
+                contracttest::perform(game);
+            sound.seek(sound.duration());
+            update();
+            check(screen == Results && part(P::Take) && game.failed != success &&
+                      pv::run->room->phase() == (success ? Phase::Finished : Phase::Failed) &&
+                      !pv::run->room->current() && (!success || game.hits == int(game.notes.size())),
+                  "Resultado da tomada divergente");
+            unpaid();
+        };
+        pv::run.emplace(std::move(garage));
+        key(SDLK_RETURN);
+        ready();
+        capture("visita-versoes");
+        button(SDL_CONTROLLER_BUTTON_DPAD_DOWN);
+        check(pv::run->cursor == 1, "Seleção do solo");
+        capture("visita-versao-solo");
+        select(0);
+        auto first = recording(0);
+        sound.seek(1200);
+        capture("visita-curta");
+        button(SDL_CONTROLLER_BUTTON_START);
+        update();
+        check(screen == Paused && !sound.active() && first == pv::run->room->current(),
+              "A pausa liquidou a tomada");
+        key(SDLK_RETURN);
+        check(screen == Play && sound.active() && first == pv::run->take, "Retomada da fita");
+        key(SDLK_r);
+        check(first != recording(0), "Reinício reaproveitou a tomada antiga");
+        finish(true);
+        capture("visita-tomada");
+        const auto previous = pv::run->take;
+        button(SDL_CONTROLLER_BUTTON_X);
+        check(previous != recording(0), "Quadrado reaproveitou a tomada");
+        finish(false);
+        capture("visita-tomada-falha");
+        key(SDLK_RETURN);
+        ready();
+        select(1);
+        const auto full = recording(1);
+        sound.seek(1150);
+        capture("visita-solo");
+        key(SDLK_SPACE);
+        handle(Down);
+        handle(Down);
+        handle(OK);
+        sound.run(false);
+        update();
+        check(game.practice && screen == Play && full == pv::run->room->current(),
+              "Treinar um trecho entregou a fita");
+        key(SDLK_r);
+        check(full != recording(1), "Treino vinculado à tomada");
+        finish(true);
+        capture("visita-solo-fim");
+        key(SDLK_r);
+        recording(1);
+        sound.run(false);
+        contracttest::perform(game);
+        sound.seek(sound.duration() - 1);
+        update();
+        ready();
+        key(SDLK_RETURN);
+        recording(0);
+        sound.run(false);
+        sound.seek(1234);
+        update();
+        ready();
+        // Keep the actual music untouched. Replace only the in-memory path.
+        auto &track = songs.at(pv::indexOf(L"Asfalto"));
+        const auto goodAudio = track.audio;
+        track.audio = track.dir / "faixa.json";
+        bool rejected = false;
+        try {
+            select(1);
+        } catch (const std::exception &) {
+            rejected = true;
+        }
+        check(rejected, "Tocou um arquivo inválido");
+        ready();
+        track.audio = goodAudio;
+        select(0);
+        recording(0);
+        track.audio = track.dir / "ausente.flac";
+        rejected = false;
+        try {
+            key(SDLK_r);
+        } catch (const std::invalid_argument &) {
+            rejected = true;
+        }
+        check(rejected, "Repetição reutilizou áudio ausente");
+        ready(1);
+        capture("visita-sem-fita");
+        select(0);
+        check(!pv::run && screen == Tour, "Linha de saída tentou tocar a fita ausente");
+        pv::run.emplace(std::move(missingTape));
+        handle(OK);
+        ready(1);
+        key(SDLK_ESCAPE);
+        track.audio = goodAudio;
+        check(!pv::run && screen == Tour, "Saída da garagem indisponível");
+        pv::run.emplace(std::move(cancelTape));
+        handle(OK);
+        select(1);
+        recording(1);
+        key(SDLK_SPACE);
+        handle(Up);
+        handle(OK);
+        check(!pv::run && screen == Tour && !sound.active(), "Cancelamento da garagem");
+        intact();
+    }
 
     // Branch from the exact same rehearsal before the second refusal.
     pv::run.emplace(std::move(fork));

@@ -735,6 +735,11 @@ void draw() {
                 showduel::drawStringRepairCue(status);
         }
     }
+    if (screen == Play && tour::preview::run && tour::preview::run->part == tour::preview::Part::Take) {
+        const auto &visit = *tour::preview::run;
+        betimui::drawGarageRecording(
+            betimui::garageRecording(*visit.room, visit.take, game, sound.snapshot(), false));
+    }
     if (screen == Play && rehearsal && tour::preview::run) {
         const auto &sequence = tour::preview::run->sequence->sequence();
         const int ms = sound.now() - offset;
@@ -784,12 +789,18 @@ void draw() {
         }
         box(358, 97, 884, 690, alpha(black, 236));
         tape(489, 140, 622, 85);
-        txt(game.failed ? "FIM DE SHOW" : upper(song().title), 800, 181, 56, black, true, 558);
+        const auto take = tour::preview::run && tour::preview::run->room
+                              ? betimui::garageTakeResult(*tour::preview::run->room, bool(pad))
+                              : betimui::GarageTakeResult{};
+        txt(game.failed ? (take.visible() ? "FIM DO ENSAIO" : "FIM DE SHOW") : upper(song().title),
+            800, 181, 56, black, true, 558);
         txt(diffName[diff] + "   /   " + to_string(game.hits) + " DE " + to_string(game.notes.size()) +
                 " NOTAS",
             800, 268, 30, white, true);
         txt(to_string(game.score), 800, 371, 111, white, true);
-        if (tour::preview::run && tour::preview::run->show)
+        if (take.visible())
+            small(take.line, 800, 618, 22, yellow, true, 820);
+        else if (tour::preview::run && tour::preview::run->show)
             small(betimui::contractResult(tour::preview::run->show->set(), game.failed), 800, 618, 22,
                   yellow, true, 820);
         else if (tour::preview::run)
@@ -828,6 +839,11 @@ void draw() {
         small("Acerto   " + to_string(game.pct()) + "%        Perfeitas   " + to_string(game.perfect) +
                   "        Maior combo   " + to_string(game.best),
               800, 576, 26, cyan, true);
+        if (take.visible()) {
+            chip(417, 660, 365, 72, take.primary, true, 29);
+            chip(818, 660, 365, 72, take.secondary, false, 27);
+            return;
+        }
         if (tour::preview::run) {
             chip(417, 660, 365, 72, string(pad ? "X    " : "ENTER    ") +
                                          (game.failed ? "TENTAR DE NOVO" : "CONTINUAR"), true, 29);
@@ -892,6 +908,11 @@ void update() {
     if (game.practice) {
         if (t >= practiceStop || !audio.active)
             startPractice(practiceStart);
+        return;
+    }
+    if (tour::preview::run && tour::preview::run->part == tour::preview::Part::Take) {
+        if (game.failed || !audio.active)
+            tour::preview::finishTake(audio);
         return;
     }
     if (game.failed) {

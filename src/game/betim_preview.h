@@ -10,6 +10,9 @@
 #include "../ui/contract_settlement.h"
 #include "../ui/sabara.h"
 #include "../ui/sabara_favor.h"
+#include "../ui/garage_tape.h"
+#include "../ui/garage_take_result.h"
+#include "../ui/garage_recording.h"
 
 // This rehearsal has no write path into the completed chapter's Store.
 // The normal setlist and tour ignore it unless the player opts in.
@@ -20,7 +23,7 @@ using career::itinerary::Plan;
 using career::itinerary::Transport;
 enum class Part {
     Trip, Amp, Scene, Duel, Opening, Receipt, Travel, Festival,
-    Program, ContractSong, Payment, Sabara, Favor
+    Program, ContractSong, Payment, Sabara, Favor, Tape, Take
 };
 
 // Keep the actual folder IDs and song indices paired. A repeated ID or
@@ -65,6 +68,9 @@ struct Run {
     setlist::Attempt attempt;
     std::optional<betimui::SabaraReview> review;
     std::optional<sabara::Menu> favor;
+    std::optional<garage::Controller> room;
+    garage::Attempt take;
+    int beforeTape = 0;
 
     Run(const Plan &plan, int selection) : history(plan), priorSelection(selection) {}
 
@@ -76,7 +82,9 @@ struct Run {
         if (part == Part::Receipt)
             return betimui::tablePanel(*desk);
         if (part == Part::Travel)
-            return betimui::departurePanel(*travel, true);
+            return betimui::departurePanel(*travel, true, true);
+        if (part == Part::Tape)
+            return betimui::garageTapePanel(*room, catalog->ids, cursor);
         if (part == Part::Festival && !afternoon->finished())
             return betimui::festivalPanel(afternoon->session(), afternoon->review(), true);
         if (part == Part::Program) {
@@ -244,7 +252,59 @@ inline void sabaraChoice(std::optional<int> index) {
     }
 }
 
+// Refusing the proposals leaves no concert to settle. Keep this loop
+// separate even though it uses the same two edits as the tour.
+inline void tapeCard() {
+    auto &r = *run;
+    sound.run(false);
+    if (auto active = r.room->current())
+        r.room->cancel(active);
+    else if (r.room->phase() != garage::Phase::Ready)
+        r.room->back();
+    r.take.reset();
+    sel = r.beforeTape;
+    r.catalog.emplace();
+    r.cut(Part::Tape);
+    screen = Tour;
+}
+
+inline void startTape(std::optional<setlist::Cut> cut = std::nullopt) {
+    auto &r = *run;
+    r.catalog.emplace();
+    try {
+        auto take = cut ? r.room->start(*cut, r.catalog->ids) : r.room->repeat(r.catalog->ids);
+        const int index = r.catalog->index(take->music.id);
+        check(index >= 0, "Restaure Asfalto para tocar na garagem.");
+        sel = index;
+        play(false, &take->music);
+        r.room->bind(take, game);
+        r.take = std::move(take);
+        r.cut(Part::Take);
+    } catch (...) {
+        tapeCard();
+        throw;
+    }
+}
+
+inline void finishTake(const Sound::Snapshot &audio) {
+    auto &r = *run;
+    try {
+        if (r.room->report(r.take, utf(song().dir.filename()), game, audio.now, audio.duration, audio.active)) {
+            sound.run(false);
+            screen = Results;
+        } else if (!audio.active) {
+            tapeCard();
+            toast("Áudio interrompido. Escolha a versão para tentar outra vez.");
+        }
+    } catch (...) {
+        tapeCard();
+        throw;
+    }
+}
+
 inline void restart() {
+    if (run->part == Part::Take)
+        return startTape();
     if (run->part == Part::ContractSong)
         return startTrack();
     const bool duel = run->part == Part::Duel;
@@ -261,6 +321,12 @@ inline void afterShow(std::optional<int> row) {
         r.travel.emplace(r.desk->history());
         r.cut(Part::Travel);
         return;
+    }
+    if (r.part == Part::Travel && row && r.travel->command(*row) == departure::Command::Done &&
+        r.travel->route() == career::booking::Route::Decline) {
+        r.room.emplace(r.travel->history());
+        r.beforeTape = sel;
+        return tapeCard();
     }
     if (r.part == Part::Travel && row && r.travel->command(*row) == departure::Command::Done &&
         r.travel->route() == career::booking::Route::Divinopolis) {
@@ -314,6 +380,11 @@ inline void choose(int index) {
         return;
     if (r.part == Part::Receipt || r.part == Part::Travel || r.part == Part::Festival)
         return afterShow(index);
+    if (r.part == Part::Tape) {
+        if (card.command(index) == betimui::Command::Back)
+            return exitPreview();
+        return startTape(betimui::garageTapeCut(index));
+    }
     if (r.part == Part::Program) {
         if (card.command(index) == betimui::Command::Back)
             return exitPreview();
@@ -438,6 +509,13 @@ inline void track(int t, bool finished) {
 inline void result(Action a) {
     if (a == Back)
         return exitPreview();
+    if (run->part == Part::Take) {
+        if (a == Restart || a == Square)
+            return startTape();
+        if (a == OK)
+            return tapeCard();
+        return;
+    }
     if (a != OK && a != Restart)
         return;
     if (run->part == Part::ContractSong)
