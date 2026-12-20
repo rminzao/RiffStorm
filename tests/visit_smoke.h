@@ -338,6 +338,14 @@ void testVisit() {
             render(22050);
             check(pv::run->panel().title == "ENTRA A BANDA", "Tempo da guitarra incorreto");
             capture("visita-quatro-lia");
+            toggleStage();
+            check(!show::animated && toastTop() == 844 && pv::run->panel().title == "ENTRA A BANDA" &&
+                      sound.snapshot().now == 3500 && message == "Palco estático",
+                  "F8 escondeu o rodapé ou moveu a passagem de som");
+            draw();
+            drawToast(toastTop());
+            shot("visita-baixo-estatico");
+            toggleStage();
             handle(Back);
             returned();
             render(256);
@@ -479,6 +487,19 @@ void testVisit() {
     capture("visita-conector");
     handle(Back);
     handle(Back);
+    handle(Back);
+    atTable(Page::Receipt, 67400);
+    {
+        const auto recap = pv::run->panel();
+        check(recap.role == "DOMINGO ÀS 16H / Caixa ao chegar " + betimui::money(56900) + " / Peças −" +
+                                betimui::money(11500) &&
+                  recap.speech.starts_with("Cachê pago   " + betimui::money(22000)) &&
+                  recap.cash == betimui::money(67400),
+              "O recibo perdeu o caixa de chegada ou descontou duas vezes as peças");
+    }
+    capture("visita-acerto-pecas");
+    select(0);
+    atTable(Page::Bench, 67400);
     select(1);
     select(1);
     select(0);

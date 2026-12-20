@@ -306,6 +306,35 @@ void testDuel() {
         handle(Back);
         check(screen == Setlist && !rehearsal, "Fim da rodada extra");
     }
+    // A buffered L1 becomes due at the exact instant a stray L2
+    // knocks out the player. The pending reward cannot revive the bar.
+    i = 0;
+    handle(Pause);
+    sound.run(false);
+    until(56500);
+    sound.seek(56500);
+    for (int n = 0; n < 3; ++n)
+        handle(Right);
+    rehearsal->step(56500, game.held);
+    handle(Triangle);
+    until(61999);
+    rehearsal->step(62000, {});
+    rehearsal->step(67000, {});
+    check(game.hp == 2 && game.mistakes == 14 && rehearsal->extraNote(Side::Player),
+          "A volta de Jô não deixou a palhetada pendente");
+    const int priorAttacks = rehearsal->attacks(Side::Player);
+    rehearsal->step(67450, {false, true});
+    rehearsal->step(67500, {true, true});
+    sound.seek(67500);
+    update();
+    check(screen == Results && rehearsal->result() == Outcome::Loss && game.failed && game.hp == 0 &&
+              !game.combo && rehearsal->attacks(Side::Player) == priorAttacks && game.msg == "ERROU!" &&
+              prefs == before,
+          "O nocaute pagou bônus, perdeu o aviso ou gravou dados");
+    draw();
+    shot("duelo-eliminacao");
+    handle(Back);
+    check(screen == Setlist && !rehearsal, "Saída após nocaute");
     // The same seed returns the broken string to the player. The two
     // normal chart notes repair it. No second judge, gesture or hold.
     const bool hasGuitar = !sound.guitar.samples.empty();

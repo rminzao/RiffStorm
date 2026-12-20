@@ -50,7 +50,7 @@ def run(src, root, song, visit=False, stem=False, bass=None):
     if not (root / "teste-jogo.txt").read_text(encoding="utf8").strip().endswith(expected):
         raise RuntimeError("Teste incompleto")
     names = ("duelo-lista", "duelo-intro", "duelo-pausa", "duelo-defesa", "duelo-aviso",
-                 "duelo-espelho", "duelo-inversao", "duelo-escolha", "duelo-final", "duelo-derrota",
+                 "duelo-espelho", "duelo-inversao", "duelo-escolha", "duelo-final", "duelo-derrota", "duelo-eliminacao",
                  "duelo-selecao-extra", "duelo-previa-extra", "duelo-palhetada", "duelo-extra-acerto",
                  "duelo-extra-erro", "duelo-roubo-ultima", "duelo-roubo-escolha", "duelo-roubo-aviso",
                  "duelo-roubo-reembolso", "duelo-roubo-impacto", "duelo-corte-oferta",
@@ -65,7 +65,7 @@ def run(src, root, song, visit=False, stem=False, bass=None):
     if visit:
         names = tuple("visita-" + label for label in ("capitulo", "perua", "caixa", "camarim",
                       "contagem", "estatico", "quatro", "lia", "lia-estatico", "vitoria", "horario", "nina", "abertura", "acerto",
-                      "bancada", "sinuca", "contrato", "aceite", "pedal", "custo-cabo", "conector",
+                      "bancada", "sinuca", "contrato", "aceite", "pedal", "custo-cabo", "conector", "acerto-pecas",
                       "recusa", "garagem", "coxia", "fita", "estrada", "viagem", "festival",
                       "passagem", "lia-pedal", "conflito", "montagem",
                       "revisao-lia", "favor", "baixo", "sete", "risco", "empate", "bilheteria", "portaria",
@@ -75,7 +75,8 @@ def run(src, root, song, visit=False, stem=False, bass=None):
                       "versoes", "versao-solo", "curta", "tomada", "tomada-falha", "solo", "solo-fim",
                       "sem-fita"))
         if bass:
-            names += ("visita-ouvir-lia", "visita-baixo-lia", "visita-tres-lia", "visita-quatro-lia")
+            names += ("visita-ouvir-lia", "visita-baixo-lia", "visita-tres-lia", "visita-quatro-lia",
+                      "visita-baixo-estatico")
     elif song or stem:
         names += tuple("duelo-corda-" + label for label in
                        ("selecao", "aviso", "quebrada", "erro", "reparada", "automatica"))
