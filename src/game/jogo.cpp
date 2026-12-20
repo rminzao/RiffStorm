@@ -8,6 +8,7 @@
 #include <memory>
 #include "performance.h"
 #include "calibration.h"
+#include "contract_arrangement.h"
 enum Screen { Menu, Setlist, Play, Paused, Results, Settings, Calibrate, Tour };
 calibration::Session calibrationRun;
 int videoOffset = 0;
@@ -79,9 +80,9 @@ void loadList() {
     songs = move(v);
     sel = clamp(sel, 0, max(0, int(songs.size()) - 1));
 }
-void play(bool duelMode = false) {
+void play(bool duelMode = false, const tour::setlist::Play *cut = nullptr) {
     performance::reset();
-    auto chart = song().load(diff, duelMode);
+    auto chart = song().load(diff, duelMode || cut);
     if (duelMode)
         battle::checkRehearsalChart(chart, diff);
     check(!chart.empty(), "Abra o editor e adicione notas nesta dificuldade.");
@@ -99,6 +100,13 @@ void play(bool duelMode = false) {
     if (duelMode)
         check(hasDuel() && duration >= 80000 && chart.back().t < 80000,
               "O duelo requer a versão de ensaio de Betim.");
+    if (cut) {
+        check(!duelMode && cut->id == utf(song().dir.filename()), "Faixa diferente da contratada.");
+        auto clip = tour::arrangement::prepare(*cut, chart, audio, stem);
+        chart = move(clip.notes);
+        audio = move(clip.mix);
+        stem = move(clip.guitar);
+    }
     const bool isolatedGuitar = !stem.empty();
     sound.set(move(audio), move(stem));
     rehearsal.reset();
@@ -781,7 +789,10 @@ void draw() {
                 " NOTAS",
             800, 268, 30, white, true);
         txt(to_string(game.score), 800, 371, 111, white, true);
-        if (tour::preview::run)
+        if (tour::preview::run && tour::preview::run->show)
+            small(betimui::contractResult(tour::preview::run->show->set(), game.failed), 800, 618, 22,
+                  yellow, true, 820);
+        else if (tour::preview::run)
             small(game.failed ? "Sem cachê. O horário da abertura continua reservado."
                               : "Show concluído. Confira o acerto do ensaio.",
                   800, 618, 22, yellow, true);
@@ -798,7 +809,8 @@ void draw() {
             small("SHOWMAN   +" + to_string(performance::show.points) + "   /   Pontos de palco", 800, 618,
                   22, cyan, true);
         if (game.failed)
-            txt("DESEMPENHO ZERADO", 800, 485, 42, red, true);
+            txt(tour::preview::run && game.hp > 0 ? "ÁUDIO INTERROMPIDO" : "DESEMPENHO ZERADO",
+                800, 485, 42, red, true);
         else
             for (int i = 0; i < 5; i++) {
                 float x = 600 + i * 100;
@@ -896,6 +908,8 @@ void update() {
                 game.failed = true;
                 return;
             }
+            if (tour::preview::run->part == tour::preview::Part::ContractSong)
+                return; // Commit the attempt only when the player confirms the result.
             check(tour::preview::run->sequence->finishOpening(), "A abertura não pôde ser confirmada.");
             return;
         }

@@ -53,7 +53,9 @@ def run(src, root, song, visit=False, stem=False):
                       "contagem", "lia", "vitoria", "horario", "nina", "abertura", "acerto",
                       "bancada", "sinuca", "contrato", "aceite", "pedal", "conector", "recusa", "garagem",
                       "coxia", "fita", "estrada", "viagem", "festival", "passagem", "conflito", "montagem",
-                      "revisao-lia", "favor", "baixo", "sete", "risco", "empate", "bilheteria", "portaria"))
+                      "revisao-lia", "favor", "baixo", "sete", "risco", "empate", "bilheteria", "portaria",
+                      "programa", "bh", "intervalo", "saideira", "repetir", "comissao", "cache",
+                      "sabara", "sabara-lia", "encontro", "entrada", "rever", "quitar"))
     elif song or stem:
         names += tuple("duelo-corda-" + label for label in
                        ("selecao", "aviso", "quebrada", "erro", "reparada", "automatica"))

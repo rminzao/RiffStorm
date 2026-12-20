@@ -1,4 +1,5 @@
 #pragma once
+#include "contract_keys.h"
 // Called only from the hidden SDL test, in a freshly allocated directory.
 void testVisit() {
     namespace pv = tour::preview;
@@ -64,7 +65,24 @@ void testVisit() {
           "Pulo atravessou a pergunta");
     focus.nextBatch();
     capture("visita-camarim");
-    const auto dressingRoom = *pv::run;
+    // Save only pre-show decisions. Never copy a live performance
+    // token, settlement proof or a pending choice in Sabará.
+    auto branch = [] {
+        const auto &src = *pv::run;
+        check(!src.show && !src.attempt, "O ensaio já está em andamento");
+        pv::Run dst(src.history, src.priorSelection);
+        dst.part = src.part;
+        dst.cursor = src.cursor;
+        dst.lastFrame = src.lastFrame;
+        dst.arrival = src.arrival;
+        dst.sequence = src.sequence;
+        dst.soundcheck = src.soundcheck;
+        dst.desk = src.desk;
+        dst.travel = src.travel;
+        dst.afternoon = src.afternoon;
+        return dst;
+    };
+    auto dressingRoom = branch();
     handle(OK);
     handle(OK);
     handle(OK);
@@ -111,7 +129,7 @@ void testVisit() {
     check(screen == Tour && pv::run->sequence->frame().prompt == sc::Prompt::Saturday,
           "A vitória não abriu a escolha de sábado");
     capture("visita-horario");
-    const auto saturday = *pv::run;
+    auto saturday = branch();
     select(1);
     check(pv::run->sequence->visit().ninaTrustDelta() == -10, "Promessa sem consequência");
     capture("visita-nina");
@@ -216,7 +234,112 @@ void testVisit() {
     travel(Trip::Arrived, 98900);
     check(pv::run->travel->visit().date()->departed(), "Viagem por conta da casa sem partida");
     capture("visita-coxia");
+    auto startSong = [&](const wchar_t *folder, int count, int duration) {
+        check(part(P::Program) && pv::run->panel().count() == 2 && !pv::run->attempt,
+              "Repertório ou faixa indisponível");
+        handle(OK);
+        sound.run(false);
+        check(screen == Play && !rehearsal && part(P::ContractSong) && pv::run->attempt &&
+                  song().dir.filename() == folder && int(game.notes.size()) == count &&
+                  std::abs(sound.duration() - duration) <= 1 && !game.hits,
+              "Mapa, áudio ou posição de contrato divergente");
+        intact();
+    };
+    auto complete = [&] {
+        contracttest::perform(game);
+        sound.seek(sound.duration());
+        update();
+        check(screen == Results && !game.failed && game.hits == int(game.notes.size()) &&
+                  !pv::run->show->hasSettlement(),
+              "Resultado de show ou pagamento antecipado");
+        intact();
+    };
+    auto pay = [&](int before, int after, bool debt) {
+        handle(OK);
+        check(part(P::Payment) && pv::run->show->settlement().page() == tour::settlement::Page::Review &&
+                  pv::run->show->history().balance() == before && pv::run->panel().count() == 2,
+              "Recebeu antes de conferir a conta");
+        capture(debt ? "visita-comissao" : "visita-cache");
+        select(1);
+        check(pv::run->show->settlement().page() == tour::settlement::Page::Paid &&
+                  pv::run->show->history().balance() == after && pv::run->cursor == 0 &&
+                  pv::run->show->history().visit()->owesJo() == debt,
+              "Caixa ou favor divergente depois de confirmar");
+        select(1);
+        check(part(P::Payment) && pv::run->show->history().balance() == after, "Acerto em dobro");
+        handle(OK);
+        check(part(P::Sabara) && !pv::run->review->finished() && !pv::run->review->atSummary(),
+              "Faltou o reencontro após o show");
+        capture(debt ? "visita-sabara" : "visita-sabara-lia");
+        select(1);
+        check(pv::run->review->atSummary(), "Pulo de Sabará");
+        handle(Back);
+        check(!pv::run->review->atSummary(), "Voltar de Sabará");
+        for (int i = 0; i < 12 && !pv::run->review->atSummary(); ++i)
+            handle(OK);
+        check(pv::run->review->atSummary(), "Resumo de Sabará");
+        handle(OK);
+        intact();
+    };
     handle(OK);
+    capture("visita-programa");
+    // Change only the in-memory catalog of this isolated simulation.
+    // A missing second song must not consume the first attempt.
+    auto &second = songs.at(pv::indexOf(L"Betim"));
+    const auto savedPath = second.audio;
+    second.audio = "ausente.flac";
+    bool missing = false;
+    try {
+        handle(OK);
+    } catch (const std::invalid_argument &) {
+        missing = true;
+    }
+    second.audio = savedPath;
+    check(missing && screen == Tour && part(P::Program) && !pv::run->attempt &&
+              pv::run->panel().count() == 1 && !pv::run->show->set().played(),
+          "Repertório incompleto gerou uma tentativa");
+    pv::programCard();
+    startSong(L"Asfalto", 106, 36867);
+    capture("visita-bh");
+    complete();
+    capture("visita-intervalo");
+    handle(OK);
+    check(pv::run->show->set().played() == 1 && pv::run->show->history().balance() == 98900,
+          "Primeira faixa valeu o show todo");
+    capture("visita-saideira");
+    startSong(L"Betim", 67, 34200);
+    const auto firstTry = pv::run->attempt;
+    handle(Pause);
+    pick = 1;
+    handle(OK);
+    sound.run(false);
+    const auto old = pv::run->attempt;
+    check(screen == Play && old != firstTry && old->index == 1 && pv::run->show->set().played() == 1,
+          "Reinício na pausa perdeu a posição da banda");
+    sound.seek(1234);
+    update();
+    check(game.failed && screen == Results && !pv::run->show->hasSettlement(),
+          "Interrupção de áudio encerrou o contrato");
+    handle(OK);
+    sound.run(false);
+    check(screen == Play && pv::run->attempt != old && !game.failed, "Reinício após interrupção");
+    sound.seek(sound.duration());
+    update();
+    check(game.failed && screen == Results && pv::run->show->set().played() == 1,
+          "A derrota não manteve a segunda faixa");
+    capture("visita-repetir");
+    handle(OK);
+    sound.run(false);
+    check(screen == Play && !game.failed && !game.hits && pv::run->attempt->index == 1, "Repetir em BH");
+    complete();
+    pay(98900, 124100, true);
+    check(part(P::Favor) && pv::run->favor->page() == tour::sabara::Page::Offer, "Favor de BH");
+    capture("visita-encontro");
+    handle(OK);
+    handle(Back);
+    check(!pv::run->favor->finished() && pv::run->favor->history().visit()->owesJo(),
+          "Voltar pagou o favor");
+    select(1);
     check(screen == Tour && !pv::run && !rehearsal, "Fim da prévia");
     intact();
 
@@ -272,7 +395,7 @@ void testVisit() {
     select(1);
     atTable(Page::RefusedDario, 67400);
     capture("visita-recusa");
-    const auto fork = *pv::run;
+    auto fork = branch();
     handle(OK);
     check(pv::run->desk->command(0) == tour::table::Command::Divinopolis && pv::run->panel().count() == 1,
           "A recusa de Dário apagou a indicação de Jô");
@@ -295,7 +418,7 @@ void testVisit() {
     intact();
 
     // Branch from the exact same rehearsal before the second refusal.
-    pv::run.emplace(fork);
+    pv::run.emplace(std::move(fork));
     atTable(Page::RefusedDario, 67400);
     handle(OK);
     handle(OK);
@@ -339,12 +462,17 @@ void testVisit() {
     afternoon(1, 59400, false);
     check(pv::run->afternoon->session().liaEncorePossible(), "Ensaio de Lia não confirmado");
     handle(OK);
+    capture("visita-entrada");
+    startSong(L"Asfalto", 146, 52000);
+    check(game.notes.front().t == 2000, "O refrão começou sem preparação");
+    complete();
+    pay(59400, 94400, false);
     check(screen == Tour && !pv::run, "Fim da viagem ao festival");
     intact();
 
     // The same victory with the borrowed amp. Give Jo Saturday but
     // take the radio interview instead of carrying her equipment.
-    pv::run.emplace(saturday);
+    pv::run.emplace(std::move(saturday));
     select(0);
     handle(OK);
     select(1);
@@ -372,7 +500,7 @@ void testVisit() {
     handle(OK);
     afternoon(2, 76900, true);
     capture("visita-conflito");
-    const auto clash = *pv::run;
+    auto clash = branch();
     select(0);
     afternoon(2, 76900, true);
     check(pv::run->afternoon->review() == Decision::HelpJo, "Revisão de Jô ausente");
@@ -391,22 +519,53 @@ void testVisit() {
           "Duas escolhas no mesmo horário");
     capture("visita-favor");
     handle(OK);
+    check(part(P::Program), "Repertório após a montagem");
+    handle(Back);
     check(!pv::run && screen == Tour, "Saída após a montagem");
     intact();
 
-    pv::run.emplace(clash);
+    pv::run.emplace(std::move(clash));
     select(1);
     select(1);
     select(1);
     afternoon(1, 76900, true);
     check(pv::run->afternoon->session().liaEncorePossible(), "A passagem não preservou o bis");
     capture("visita-baixo");
+    auto lia = branch();
+    auto reachSabara = [&] {
+        handle(OK);
+        startSong(L"Asfalto", 146, 52000);
+        complete();
+        handle(OK);
+        check(part(P::Payment) && pv::run->show->history().balance() == 76900, "Acerto do festival");
+        select(1);
+        handle(OK);
+        check(part(P::Sabara), "Não chegou a Sabará com Lia");
+    };
+    reachSabara();
     handle(Back);
+    check(!pv::run && screen == Tour, "Voltar abriu a conversa com Jô");
+    intact();
+    pv::run.emplace(std::move(lia));
+    reachSabara();
+    select(1);
+    handle(OK);
+    check(part(P::Favor), "Jô não cobrou a ajuda após o ensaio de Lia");
+    handle(OK);
+    capture("visita-rever");
+    select(1);
+    const auto &favor = *pv::run->favor;
+    check(favor.page() == tour::sabara::Page::Done && !favor.history().visit()->owesJo() &&
+              favor.history().balance() == 111900 && favor.record() &&
+              cb::festival::Session::resume(favor.history(), *favor.record()).liaEncorePossible(),
+          "Ajuda em Sabará apagou a passagem de Lia ou o cachê");
+    capture("visita-quitar");
+    handle(OK);
     check(!pv::run && screen == Tour, "Saída da passagem com Lia");
     intact();
     // Keep Saturday without promising it. Only a real referral can
     // expose the ticket simulator. Trying numbers must not sell a seat.
-    pv::run.emplace(dressingRoom);
+    pv::run.emplace(std::move(dressingRoom));
     select(1);
     handle(OK);
     handle(OK);

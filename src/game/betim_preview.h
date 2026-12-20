@@ -4,6 +4,12 @@
 #include "../ui/betim_departure.h"
 #include "festival_menu.h"
 #include "../ui/festival.h"
+#include "contract_visit.h"
+#include "../ui/contract_intro.h"
+#include "../ui/contract_result.h"
+#include "../ui/contract_settlement.h"
+#include "../ui/sabara.h"
+#include "../ui/sabara_favor.h"
 
 // This rehearsal has no write path into the completed chapter's Store.
 // The normal setlist and tour ignore it unless the player opts in.
@@ -12,7 +18,36 @@ namespace sc = riffstorm::stage::betim;
 namespace cb = career::betim;
 using career::itinerary::Plan;
 using career::itinerary::Transport;
-enum class Part { Trip, Amp, Scene, Duel, Opening, Receipt, Travel, Festival };
+enum class Part {
+    Trip, Amp, Scene, Duel, Opening, Receipt, Travel, Festival,
+    Program, ContractSong, Payment, Sabara, Favor
+};
+
+// Keep the actual folder IDs and song indices paired. A repeated ID or
+// removed audio must not silently substitute a different song at launch.
+struct Catalog {
+    std::vector<std::string> ids;
+    std::vector<int> indices;
+
+    Catalog() {
+        for (int i = 0; i < int(songs.size()); ++i) {
+            const auto &track = songs[i];
+            const auto name = track.dir.filename();
+            if (name != L"Asfalto" && name != L"Betim")
+                continue;
+            std::error_code ec;
+            if (!fs::is_regular_file(track.audio, ec))
+                continue;
+            indices.push_back(i);
+            ids.push_back(utf(name));
+        }
+    }
+
+    int index(const std::string &id) const {
+        auto pos = std::ranges::find(ids, id);
+        return pos == ids.end() ? -1 : indices[std::size_t(pos - ids.begin())];
+    }
+};
 
 struct Run {
     Plan history;
@@ -25,6 +60,11 @@ struct Run {
     std::optional<table::Controller> desk;
     std::optional<departure::Controller> travel;
     std::optional<festival::Menu> afternoon;
+    std::optional<contract::Visit> show;
+    std::optional<Catalog> catalog;
+    setlist::Attempt attempt;
+    std::optional<betimui::SabaraReview> review;
+    std::optional<sabara::Menu> favor;
 
     Run(const Plan &plan, int selection) : history(plan), priorSelection(selection) {}
 
@@ -36,9 +76,26 @@ struct Run {
         if (part == Part::Receipt)
             return betimui::tablePanel(*desk);
         if (part == Part::Travel)
-            return betimui::departurePanel(*travel);
+            return betimui::departurePanel(*travel, true);
         if (part == Part::Festival && !afternoon->finished())
-            return betimui::festivalPanel(afternoon->session(), afternoon->review());
+            return betimui::festivalPanel(afternoon->session(), afternoon->review(), true);
+        if (part == Part::Program) {
+            const auto &set = show->set();
+            const auto &id = set.set().tracks.at(set.played()).id;
+            const int idx = catalog->index(id);
+            const std::string_view title = idx >= 0 ? std::string_view(songs[idx].title) : std::string_view{};
+            return betimui::contractIntroPanel(set, id, title, catalog->ids);
+        }
+        if (part == Part::Payment)
+            return betimui::settlementPanel(show->settlement(), true);
+        if (part == Part::Sabara) {
+            auto panel = betimui::sabaraPanel(*review);
+            if (review->atSummary() && !favor->finished())
+                betimui::route::choice(panel, 0, "CONVERSAR COM JÔ");
+            return panel;
+        }
+        if (part == Part::Favor)
+            return betimui::sabaraFavorPanel(*favor);
         return part == Part::Scene ? betimui::panel(*sequence) : betimui::Panel{};
     }
     void cut(Part next) {
@@ -112,7 +169,84 @@ inline void launch(Part next) {
     r.cut(next);
 }
 
+inline void programCard() {
+    run->catalog.emplace();
+    run->cut(Part::Program);
+    screen = Tour;
+}
+
+inline void startTrack() {
+    auto &r = *run;
+    const int prior = sel;
+    r.catalog.emplace();
+    try {
+        auto &show = *r.show;
+        r.attempt = show.current() ? show.restart(r.catalog->ids) : show.start(r.catalog->ids);
+        const int index = r.catalog->index(r.attempt->id);
+        check(index >= 0, "Restaure a faixa do contrato.");
+        sel = index;
+        play(false, r.attempt.get());
+        r.cut(Part::ContractSong);
+    } catch (...) {
+        sound.run(false);
+        sel = prior;
+        if (const auto token = r.show->current())
+            r.show->audioFailed(token);
+        r.attempt.reset();
+        programCard();
+        throw;
+    }
+}
+
+inline void finishTrack() {
+    if (game.failed)
+        return startTrack();
+    auto &r = *run;
+    r.show->report({r.attempt, utf(song().dir.filename()), settlement::Outcome::Completed}, r.catalog->ids);
+    r.attempt.reset();
+    if (!r.show->hasSettlement())
+        return programCard();
+    r.cut(Part::Payment);
+    screen = Tour;
+}
+
+inline void paymentChoice(int index) {
+    auto &r = *run;
+    auto &desk = r.show->settlement();
+    if (desk.command(index) == settlement::Command::Done) {
+        r.review.emplace(r.show->history(), r.show->record());
+        r.favor.emplace(r.show->history(), r.show->record());
+        return r.cut(Part::Sabara);
+    }
+    if (desk.choose(index))
+        r.cursor = 0;
+    if (desk.page() == settlement::Page::Exit)
+        exitPreview();
+}
+
+inline void sabaraChoice(std::optional<int> index) {
+    auto &r = *run;
+    if (r.part == Part::Favor) {
+        if (index ? r.favor->choose(*index) : r.favor->back())
+            r.cursor = 0;
+        if (r.favor->finished())
+            exitPreview();
+        return;
+    }
+    if (index ? r.review->choose(*index) : r.review->back())
+        r.cursor = 0;
+    if (r.review->finished()) {
+        // Only the explicit summary action opens the encounter.
+        // Back on the first page must still leave the rehearsal.
+        if (!index || r.favor->finished())
+            return exitPreview();
+        r.cut(Part::Favor);
+    }
+}
+
 inline void restart() {
+    if (run->part == Part::ContractSong)
+        return startTrack();
     const bool duel = run->part == Part::Duel;
     play(duel);
     if (duel)
@@ -136,7 +270,17 @@ inline void afterShow(std::optional<int> row) {
         r.cut(Part::Festival);
         return;
     }
+    if (r.part == Part::Travel && row && r.travel->command(*row) == departure::Command::Done &&
+        r.travel->route() == career::booking::Route::BeloHorizonte) {
+        r.show.emplace(r.travel->history());
+        return programCard();
+    }
     if (r.part == Part::Festival) {
+        if (row && *row == 0 && r.afternoon->session().choice()) {
+            const auto &session = r.afternoon->session();
+            r.show.emplace(session.history(), session.record());
+            return programCard();
+        }
         if (row ? r.afternoon->choose(*row) : r.afternoon->back())
             r.cursor = 0;
         if (r.afternoon->finished())
@@ -156,6 +300,8 @@ inline void afterShow(std::optional<int> row) {
 }
 
 inline void backPanel() {
+    if (run->part == Part::Sabara || run->part == Part::Favor)
+        return sabaraChoice(std::nullopt);
     if (run->part == Part::Receipt || run->part == Part::Travel || run->part == Part::Festival)
         return afterShow(std::nullopt);
     exitPreview();
@@ -168,6 +314,15 @@ inline void choose(int index) {
         return;
     if (r.part == Part::Receipt || r.part == Part::Travel || r.part == Part::Festival)
         return afterShow(index);
+    if (r.part == Part::Program) {
+        if (card.command(index) == betimui::Command::Back)
+            return exitPreview();
+        return startTrack();
+    }
+    if (r.part == Part::Payment)
+        return paymentChoice(index);
+    if (r.part == Part::Sabara || r.part == Part::Favor)
+        return sabaraChoice(index);
     if (r.part == Part::Trip) {
         r.arrival.emplace(r.history.choose(index ? Transport::LeaveWithBeto : Transport::Van));
         r.cut(Part::Amp);
@@ -285,6 +440,8 @@ inline void result(Action a) {
         return exitPreview();
     if (a != OK && a != Restart)
         return;
+    if (run->part == Part::ContractSong)
+        return finishTrack();
     if (rehearsal) {
         if (rehearsal->result() == battle::Outcome::Tie)
             return restart();
