@@ -46,7 +46,7 @@ struct Round : rhythm::Session {
         case Dropped:
         case Passed:
             tint = red;
-            msg = result.last == Wrong ? "FORA DO TEMPO" : result.last == Dropped ? "SEGURE!" : "PASSOU";
+            msg = result.last == Wrong ? "ERROU!" : result.last == Dropped ? "SEGURE!" : "PASSOU";
             sound.mistake(result.last == Wrong ? 0 : result.last == Dropped ? 1 : 2);
             return;
         }

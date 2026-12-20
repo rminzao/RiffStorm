@@ -267,7 +267,7 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
 // The existing results scene draws its dimmed stage before this panel.
 inline void drawDuelResult(bool won, bool tied, int playerHp, int rivalHp, int playerHits = -1,
                            int rivalHits = -1, int playerPerfect = -1, int rivalPerfect = -1,
-                           bool visiting = false) {
+                           bool visiting = false, bool eliminated = false) {
     box(358, 97, 884, 690, alpha(black, 236));
     tape(489, 140, 622, 85);
     txt(tied ? "EMPATE" : won ? "VOCÊ VENCEU" : "JÔ VENCEU", 800, 181, 56, black, true, 558);
@@ -291,19 +291,24 @@ inline void drawDuelResult(bool won, bool tied, int playerHp, int rivalHp, int p
         txt(label, 800, y, 22, tint, true, 248);
         txt(to_string(right), 1000, y, 27, tint, true, 136);
     };
-    const bool levelHp = playerHp == rivalHp;
+    // Match resolves elimination before comparing the three score columns.
+    // A simultaneous extra pick must never be described as a tiebreaker.
+    const bool knockout = eliminated || playerHp == 0 || rivalHp == 0;
+    const bool levelHp = !knockout && playerHp == rivalHp;
     const bool byHits = !tied && levelHp && playerHits >= 0 && rivalHits >= 0 && playerHits != rivalHits;
     const bool byPerfect = !tied && levelHp && playerHits >= 0 && playerHits == rivalHits &&
                            playerPerfect >= 0 && rivalPerfect >= 0 && playerPerfect != rivalPerfect;
     row(481, "ATAQUES COMPLETOS", playerHits, rivalHits, byHits);
     row(520, "PERFEITOS", playerPerfect, rivalPerfect, byPerfect);
     const char *reason = "Desempenho final";
-    if (byHits)
+    if (knockout)
+        reason = tied  ? "Os dois zeraram o desempenho"
+                 : won ? "O desempenho de Jô chegou a zero"
+                       : "Seu desempenho chegou a zero";
+    else if (byHits)
         reason = "Desempate por ataques completos";
     else if (byPerfect)
         reason = "Desempate por ataques perfeitos";
-    else if (tied && levelHp && !playerHp)
-        reason = "Os dois zeraram o desempenho";
     else if (tied && levelHp && playerHits >= 0 && playerHits == rivalHits && playerPerfect >= 0 &&
              playerPerfect == rivalPerfect)
         reason = "Mesmo desempenho, ataques completos e perfeitos";
