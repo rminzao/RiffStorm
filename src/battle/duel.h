@@ -38,6 +38,7 @@ struct View {
     bool paused = false, warning = false, active = false, staticEdges = false;
     float edgePixels = 0;
     CutResult cut = CutResult::None;
+    int shakeRequired = 0, shakeHits = 0, shakeMisses = 0;
     bool operator==(const View &) const = default;
 };
 
@@ -299,6 +300,16 @@ class Duel {
         if (side == Side::Player && side == v.target && v.active &&
             v.power == Power::Riff && v.phase == Phase::Response)
             v.replySettled = std::popcount(round.reply.seen);
+        // Once the defence has resolved, show the goal to the human
+        // target. The opponent's inputs and unsettled notes stay private.
+        if (!v.paused && v.power == Power::Shake && side == Side::Player && v.target == side &&
+            (v.phase == Phase::Preview || v.active)) {
+            v.shakeRequired = settings[i].level == 0 ? 1 : 2;
+            if (v.active) {
+                v.shakeHits = round.shake.hits();
+                v.shakeMisses = std::popcount(round.shake.seen) - v.shakeHits;
+            }
+        }
         if (v.active && v.power == Power::Shake && v.target == side) {
             v.staticEdges = settings[i].shakePercent == 0;
             v.edgePixels = 4.f * settings[i].shakePercent / 100.f;

@@ -158,10 +158,21 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, b
                 c.title = incoming ? "RESPONDA" : "JÔ RESPONDE";
                 c.instruction = incoming ? "ACERTE 3 DE 4" : "3 ACERTOS EM 4";
             }
-        } else if (incoming) {
-            c.instruction =
-                v.power == Power::Invert ? "SIGA OS BOTÕES INDICADOS" : "ACERTE AS NOTAS MARCADAS";
+        } else if (incoming && v.power == Power::Invert) {
+            c.instruction = "SIGA OS BOTÕES INDICADOS";
         }
+    }
+    // Shake marks the rails, never the gems. Announce the opening attacks
+    // only after the target is public, then use the duel's settled groups.
+    if (incoming && v.power == Power::Shake && c.confirmed) {
+        if (v.shakeMisses)
+            c.instruction = "SIGA A MÚSICA";
+        else if (v.shakeHits)
+            c.instruction = "1 DE 2 ATAQUES";
+        else if (v.shakeRequired == 1)
+            c.instruction = "ACERTE O PRIMEIRO ATAQUE";
+        else if (v.shakeRequired == 2)
+            c.instruction = "ACERTE OS 2 PRIMEIROS ATAQUES";
     }
     // Only one pick is added to the call. The level, button count and
     // hit window stay the same. Follow the actual target after a return.

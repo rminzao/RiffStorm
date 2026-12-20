@@ -566,6 +566,43 @@ void testDuel() {
         handle(Back);
         check(screen == Setlist && !rehearsal, "Saída do riff");
     }
+    // Keep Insano and the 2019 replay from the last riff case. No selector input.
+    {
+        i = 0;
+        handle(Pause);
+        sound.run(false);
+        check(screen == Play && rehearsal && diff == 4 && rehearsal->selected == battle::Power::Shake,
+              "O duelo não começou com Tremor no Insano");
+        auto tremor = [&] { return battle::cue(rehearsal->duel, battle::Device::DualSense); };
+        until(56500);
+        sound.seek(56500);
+        handle(Triangle);
+        until(62000);
+        const auto warning = tremor();
+        check(warning.view.defense == battle::Defense::Reverse && warning.view.target == Side::Player &&
+                  warning.title == "JÔ DEVOLVEU" && warning.instruction == "ACERTE OS 2 PRIMEIROS ATAQUES",
+              "Faltou a meta do Tremor devolvido");
+        until(65999);
+        check(i < game.notes.size() && game.notes[i].t == 66000 && game.notes[i].l == 3,
+              "Primeira palhetada do Tremor fora do mapa");
+        ++i; // Skip only R2 in the smoke input. The real note must expire.
+        rehearsal->step(66000, {});
+        until(66250);
+        const auto lost = tremor();
+        check(lost.view.active && lost.view.staticEdges && lost.view.shakeMisses == 1 &&
+                  lost.instruction == "SIGA A MÚSICA",
+              "Tremor pediu um ataque impossível");
+        frame(66250, "duelo-tremor-perdido");
+        handle(Restart);
+        sound.run(false);
+        check(screen == Play && rehearsal && !rehearsal->duel.time() && !game.mistakes &&
+                  !tremor().view.shakeMisses && tremor().instruction.empty(),
+              "O Tremor passou para o duelo seguinte");
+        handle(Pause);
+        pick = 3;
+        handle(OK);
+        check(screen == Setlist && !rehearsal && prefs == before, "Saída do Tremor");
+    }
     // Give up the second attack to recover. On the third run Jô can
     // still catch up by cutting this phrase, so she risks a charge.
     singleCharge = returnPower = false;
