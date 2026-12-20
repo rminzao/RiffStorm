@@ -584,14 +584,14 @@ void testVisit() {
         };
         auto ready = [&](int rows = 2) {
             check(screen == Tour && part(P::Tape) && !pv::run->take && !sound.active() &&
-                      pv::run->room->phase() == Phase::Ready && pv::run->panel().count() == rows &&
+                      pv::run->room->room().phase() == Phase::Ready && pv::run->panel().count() == rows &&
                       sel == pv::run->beforeTape,
                   "Falha ao voltar às versões da fita");
             unpaid();
         };
         auto recording = [&](int row) {
             check(part(P::Take) && screen == Play && !game.practice && !rehearsal &&
-                      pv::run->take && pv::run->take == pv::run->room->current() &&
+                      pv::run->take && pv::run->take == pv::run->room->room().current() &&
                       pv::run->take->cut == betimui::garageTapeCut(row) && !game.hits &&
                       game.notes.size() == (row ? 212u : 106u) &&
                       sound.duration() == (row ? 73333 : 36866) && sound.active(),
@@ -606,8 +606,8 @@ void testVisit() {
             sound.seek(sound.duration());
             update();
             check(screen == Results && part(P::Take) && game.failed != success &&
-                      pv::run->room->phase() == (success ? Phase::Finished : Phase::Failed) &&
-                      !pv::run->room->current() && (!success || game.hits == int(game.notes.size())),
+                      pv::run->room->room().phase() == (success ? Phase::Finished : Phase::Failed) &&
+                      !pv::run->room->room().current() && (!success || game.hits == int(game.notes.size())),
                   "Resultado da tomada divergente");
             unpaid();
         };
@@ -624,7 +624,7 @@ void testVisit() {
         capture("visita-curta");
         button(SDL_CONTROLLER_BUTTON_START);
         update();
-        check(screen == Paused && !sound.active() && first == pv::run->room->current(),
+        check(screen == Paused && !sound.active() && first == pv::run->room->room().current(),
               "A pausa liquidou a tomada");
         key(SDLK_RETURN);
         check(screen == Play && sound.active() && first == pv::run->take, "Retomada da fita");
@@ -632,11 +632,42 @@ void testVisit() {
         check(first != recording(0), "Reinício reaproveitou a tomada antiga");
         finish(true);
         capture("visita-tomada");
+        {
+            // button starts a batch. The following Enter belongs to that same batch.
+            const auto take = pv::run->take;
+            button(SDL_CONTROLLER_BUTTON_Y);
+            dispatch(enter, focus);
+            check(focus.suppressed() && screen == Tour && part(P::Label) &&
+                      pv::run->room->page() == tour::garage::label::Page::Review,
+                  "A segunda confirmação pulou a revisão da etiqueta");
+            button(SDL_CONTROLLER_BUTTON_B);
+            dispatch(enter, focus);
+            check(focus.suppressed() && screen == Results && part(P::Take) && pv::run->take == take &&
+                      pv::run->room->canReview() && !pv::run->room->separated(),
+                  "Voltar da etiqueta separou a fita ou trocou a tomada");
+            focus.nextBatch();
+            unpaid();
+        }
+        button(SDL_CONTROLLER_BUTTON_Y);
+        check(part(P::Label) && screen == Tour && pv::run->cursor == 0, "Falta a etiqueta de Nina");
+        capture("visita-etiqueta");
+        select(1);
+        check(pv::run->room->separated() == tour::garage::Cut::ShortNoLongSolo &&
+                  pv::run->panel().count() == 1, "Fita errada");
+        capture("visita-separada");
+        key(SDLK_RETURN);
+        check(screen == Results && !tapeResult().labelHit(800, 760) && !pv::run->room->canReview(),
+              "Etiqueta repetida ou placar perdido");
+        unpaid();
         const auto previous = pv::run->take;
         button(SDL_CONTROLLER_BUTTON_X);
-        check(previous != recording(0), "Quadrado reaproveitou a tomada");
+        check(previous != recording(0) && !focus.suppressed(), "Quadrado bloqueou a próxima tomada");
         finish(false);
         capture("visita-tomada-falha");
+        key(SDLK_p);
+        check(screen == Results && !pv::run->room->canReview() &&
+                  pv::run->room->separated() == tour::garage::Cut::ShortNoLongSolo,
+              "Falhar apagou ou substituiu a fita anterior");
         key(SDLK_RETURN);
         ready();
         select(1);
@@ -649,12 +680,26 @@ void testVisit() {
         handle(OK);
         sound.run(false);
         update();
-        check(game.practice && screen == Play && full == pv::run->room->current(),
+        check(game.practice && screen == Play && full == pv::run->room->room().current(),
               "Treinar um trecho entregou a fita");
         key(SDLK_r);
         check(full != recording(1), "Treino vinculado à tomada");
         finish(true);
         capture("visita-solo-fim");
+        mx = 800;
+        my = 760;
+        click(false);
+        check(part(P::Label) && pv::run->room->candidate() == tour::garage::Cut::LongFullSolo &&
+                  pv::run->room->separated() == tour::garage::Cut::ShortNoLongSolo,
+              "O clique substituiu a versão sem confirmar");
+        capture("visita-substituir");
+        select(1);
+        check(pv::run->room->separated() == tour::garage::Cut::LongFullSolo,
+              "Continuou com a curta depois de confirmar");
+        capture("visita-integral");
+        key(SDLK_ESCAPE);
+        check(screen == Results && !pv::run->room->canReview(), "Voltar perdeu a versão confirmada");
+        unpaid();
         key(SDLK_r);
         recording(1);
         sound.run(false);

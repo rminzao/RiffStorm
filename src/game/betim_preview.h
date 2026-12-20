@@ -15,6 +15,7 @@
 #include "../ui/lia_focus.h"
 #include "../audio/lia_reprise.h"
 #include "../ui/garage_tape.h"
+#include "../ui/garage_label.h"
 #include "../ui/garage_take_result.h"
 #include "../ui/garage_recording.h"
 
@@ -27,7 +28,7 @@ using career::itinerary::Plan;
 using career::itinerary::Transport;
 enum class Part {
     Trip, Amp, Scene, Duel, Opening, Receipt, Travel, Festival,
-    Program, ContractSong, Payment, Sabara, Listen, Dario, Favor, Cable, Tape, Take
+    Program, ContractSong, Payment, Sabara, Listen, Dario, Favor, Cable, Tape, Take, Label
 };
 
 // Keep the actual folder IDs and song indices paired. A repeated ID or
@@ -76,7 +77,7 @@ struct Run {
     std::optional<sabara::cable::Menu> cable;
     sabara::entry::View entry;
     std::vector<float> passage;
-    std::optional<garage::Controller> room;
+    std::optional<garage::label::Menu> room;
     garage::Attempt take;
     int beforeTape = 0;
 
@@ -92,7 +93,9 @@ struct Run {
         if (part == Part::Travel)
             return betimui::departurePanel(*travel, true, true);
         if (part == Part::Tape)
-            return betimui::garageTapePanel(*room, catalog->ids, cursor);
+            return betimui::garageTapePanel(room->room(), catalog->ids, cursor);
+        if (part == Part::Label)
+            return betimui::garageLabelPanel(*room);
         if (part == Part::Festival && !afternoon->finished())
             return betimui::festivalPanel(afternoon->session(), afternoon->review(), true);
         if (part == Part::Program) {
@@ -331,9 +334,9 @@ inline void sabaraChoice(std::optional<int> index) {
 inline void tapeCard() {
     auto &r = *run;
     sound.run(false);
-    if (auto active = r.room->current())
+    if (auto active = r.room->room().current())
         r.room->cancel(active);
-    else if (r.room->phase() != garage::Phase::Ready)
+    else if (r.room->room().phase() != garage::Phase::Ready)
         r.room->back();
     r.take.reset();
     sel = r.beforeTape;
@@ -439,7 +442,21 @@ inline void afterShow(std::optional<int> row) {
         exitPreview();
 }
 
+// The label is a local decision over a completed take. Keep the score
+// available for replay, even after backing out of a replacement.
+inline void labelChoice(int index) {
+    if (!run->room->choose(index))
+        return;
+    run->cursor = 0;
+    if (run->room->page() == garage::label::Page::Results) {
+        run->cut(Part::Take);
+        screen = Results;
+    }
+}
+
 inline void backPanel() {
+    if (run->part == Part::Label)
+        return labelChoice(0);
     if (run->part == Part::Listen)
         return stopPassage();
     if (run->part == Part::Sabara || run->part == Part::Dario ||
@@ -459,6 +476,8 @@ inline void choose(int index) {
         return stopPassage();
     if (r.part == Part::Receipt || r.part == Part::Travel || r.part == Part::Festival)
         return afterShow(index);
+    if (r.part == Part::Label)
+        return labelChoice(index);
     if (r.part == Part::Tape) {
         if (card.command(index) == betimui::Command::Back)
             return exitPreview();
@@ -595,6 +614,11 @@ inline void result(Action a) {
     if (a == Back)
         return exitPreview();
     if (run->part == Part::Take) {
+        if (a == Triangle && run->room->review()) {
+            run->cut(Part::Label);
+            screen = Tour;
+            return;
+        }
         if (a == Restart || a == Square)
             return startTape();
         if (a == OK)

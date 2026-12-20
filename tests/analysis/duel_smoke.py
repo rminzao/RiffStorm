@@ -54,14 +54,15 @@ def run(src, root, song, visit=False, stem=False, bass=None):
                  "duelo-selecao-extra", "duelo-previa-extra", "duelo-palhetada", "duelo-extra-acerto",
                  "duelo-extra-erro", "duelo-roubo-ultima", "duelo-roubo-escolha", "duelo-roubo-aviso",
                  "duelo-roubo-reembolso", "duelo-roubo-impacto", "duelo-corte-oferta",
-                 "duelo-corte-reserva", "duelo-corte-primeira", "duelo-corte-falha",
+                 "duelo-corte-pendente", "duelo-corte-reserva", "duelo-corte-primeira", "duelo-corte-falha",
                  "duelo-corte-sucesso", "duelo-corte-bloqueio", "duelo-improviso-dica",
                  "duelo-improviso-escolha", "duelo-improviso-corte", "duelo-improviso-armado",
                  "duelo-improviso-interrompido", "duelo-improviso-frase",
                  "duelo-improviso-seis", "duelo-improviso-dez",
                  "duelo-escudo-duplo", "duelo-escudo-simples", "duelo-sem-bloqueio",
                  "duelo-apos-dupla",
-                 "duelo-riff-voce", "duelo-riff-jo", "duelo-riff-resposta")
+                 "duelo-riff-voce", "duelo-riff-jo", "duelo-riff-resposta",
+                 "duelo-riff-tres", "duelo-riff-atingida", "duelo-riff-perdida")
     if visit:
         names = tuple("visita-" + label for label in ("capitulo", "perua", "caixa", "camarim",
                       "contagem", "estatico", "quatro", "lia", "lia-estatico", "vitoria", "horario", "nina", "abertura", "acerto",
@@ -73,7 +74,7 @@ def run(src, root, song, visit=False, stem=False, bass=None):
                       "sabara", "sabara-lia", "dario", "dispensar", "ouvir-dario", "encontro", "entrada", "rever", "quitar",
                       "emprestar", "guardar", "revisar-cabo", "procurar-cabo", "fita-vermelha",
                       "versoes", "versao-solo", "curta", "tomada", "tomada-falha", "solo", "solo-fim",
-                      "sem-fita"))
+                      "sem-fita", "etiqueta", "separada", "substituir", "integral"))
         if bass:
             names += ("visita-ouvir-lia", "visita-baixo-lia", "visita-tres-lia", "visita-quatro-lia",
                       "visita-baixo-estatico")

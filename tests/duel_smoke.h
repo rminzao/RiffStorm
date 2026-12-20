@@ -150,7 +150,9 @@ void testDuel() {
         const auto &duel = rehearsal->duel;
         const auto *cut = rehearsal->cutAttempt();
         auto player = [&] { return duel.view(Side::Player); };
-        auto caption = [&] { return showduel::cutCue(*cut, duel, true, 0, bool(pad)); };
+        auto caption = [&] {
+            return showduel::cutCue(*cut, duel, true, 0, bool(pad), false, rehearsal->cutPending());
+        };
         check(cut && rehearsal->cutAvailable() && player().charges == 2 && caption().visible() &&
                   player().power == battle::Power::Invert && player().target == Side::Player,
               "Faltou a janela de Curto-circuito");
@@ -192,9 +194,22 @@ void testDuel() {
         }
         if (!late)
             check(cut->hits() == 1 && cut->state() == CutState::Reserved, "Primeira palhetada de corte");
-        if (mode == 0)
+        if (mode == 0) {
             frame(26000, "duelo-corte-primeira");
+            rehearsal->step(26050, {});
+            check(i < game.notes.size() && game.notes[i].t == 26500 && game.notes[i].l == 1,
+                  "Segunda nota de corte inesperada");
+            ++i; // Tap the real L1 early. Do not replay it on its nominal beat.
+            rehearsal->step(26400, {false, true});
+            rehearsal->step(26420, {});
+            until(26430);
+            check(rehearsal->cutPending() && cut->hits() == 1 &&
+                      caption().instruction == "Toque recebido. Aguarde.",
+                  "O corte pediu para tocar duas vezes");
+            frame(26430, "duelo-corte-pendente");
+        }
         until(26700);
+        check(!rehearsal->cutPending(), "Toque pendente depois do julgamento");
         check(player().cut == (late ? CutResult::None : missCut ? CutResult::Failed : CutResult::Interrupted) &&
                   player().charges == (missCut ? 1 : 2) && caption().visible() != late,
               "Desfecho ou custo do corte incorreto");
@@ -470,7 +485,8 @@ void testDuel() {
     }
     // Same short Betim recording, three possible responses from the 2019 tape.
     singleCharge = returnPower = false;
-    for (int level : {0, 2, 4}) {
+    for (const auto &[level, missReply] :
+         {pair{0, false}, pair{2, false}, pair{4, false}, pair{4, true}}) {
         diff = level;
         i = 0;
         handle(Pause);
@@ -487,7 +503,7 @@ void testDuel() {
         auto call = rehearsal->riffCall();
         if (level == 2)
             check(!call, "Riff bloqueado ainda aparece");
-        else {
+        else if (!missReply) {
             check(call && call->target == (level ? Side::Player : Side::Rival) &&
                       call->startsAt == 70000 && call->endsAt == 74000 && call->restOnThree &&
                       call->notes[0].t == 70000 && call->notes[1].t == (level ? 70500 : 71500),
@@ -499,10 +515,51 @@ void testDuel() {
             sound.run(false);
             check(rehearsal->riffCall() == call, "Retomar perdeu a chamada");
         }
-        until(70000);
-        check(!rehearsal->riffCall(), "A prévia cobriu a resposta");
-        if (level == 4)
-            frame(70000, "duelo-riff-resposta");
+        if (level != 4) {
+            until(70000);
+            check(!rehearsal->riffCall() && !rehearsal->riffResponse(), "Resposta sem alvo humano");
+        } else {
+            using battle::RiffGoal;
+            auto reply = [&](int hits, RiffGoal goal) {
+                const auto cue = rehearsal->riffResponse();
+                check(!rehearsal->riffCall() && cue && cue->goal == goal &&
+                          rehearsal->duel.view(Side::Player).replyHits == hits,
+                      "Meta do riff divergente");
+            };
+            check(call && call->target == Side::Player && !rehearsal->riffResponse(),
+                  "Resposta antes da devolução ou durante a chamada");
+            if (missReply) {
+                // Only the smoke's input cursor skips R2 and L1. Leave the
+                // chart untouched and let both real note windows expire.
+                until(69500);
+                rehearsal->step(69540, {});
+                while (i < game.notes.size() && game.notes[i].t < call->notes[2].t)
+                    ++i;
+                until(70750);
+                reply(0, RiffGoal::OutOfReach);
+                frame(70750, "duelo-riff-perdida");
+            } else {
+                until(70000);
+                reply(1, RiffGoal::Open);
+                frame(70000, "duelo-riff-resposta");
+                until(70500);
+                rehearsal->step(70540, {});
+                until(71100);
+                reply(2, RiffGoal::Open);
+                check(rehearsal->riffResponse()->restOnThree, "Faltou o terceiro tempo vazio");
+                frame(71100, "duelo-riff-tres");
+                until(72175);
+                reply(3, RiffGoal::Met);
+                frame(72175, "duelo-riff-atingida");
+            }
+            until(73999);
+            reply(missReply ? 2 : 4, missReply ? RiffGoal::OutOfReach : RiffGoal::Met);
+            check(!rehearsal->duel.view(Side::Player).bonus, "Bônus antes do fim da resposta");
+            until(74000);
+            check(!rehearsal->riffResponse() &&
+                      rehearsal->duel.view(Side::Player).bonus == (missReply ? 0 : 4),
+                  "Fechamento incorreto do riff");
+        }
         until(80000);
         update();
         check(screen == Results && prefs == before, "O riff gerou recorde");

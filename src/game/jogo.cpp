@@ -440,6 +440,14 @@ void handle(Action a, int eventAge = 0) {
 int first() {
     return max(0, min(sel - 2, int(songs.size()) - 5));
 }
+betimui::GarageTakeResult tapeResult() {
+    const auto &visit = tour::preview::run;
+    if (!visit || !visit->room || visit->part != tour::preview::Part::Take)
+        return {};
+    const auto &menu = *visit->room;
+    return betimui::garageTakeResult(menu.room(), bool(pad), menu.canReview());
+}
+
 void click(bool move) {
     if (screen == Tour) {
         tour::click(move);
@@ -496,6 +504,8 @@ void click(bool move) {
             handle(OK);
         else if (over(818, 660, 365, 72))
             handle(Back);
+        else if (tapeResult().labelHit(mx, my))
+            handle(Triangle);
     }
 }
 // Render the newly opened career question before accepting another
@@ -511,6 +521,7 @@ void dispatch(const SDL_Event &e, input::Focus &focus) {
     const auto command = action(e);
     handle(command, input::age(SDL_GetTicks(), e.common.timestamp));
     if ((active == Play && screen == Paused) ||
+        (visit && ((active == Results && screen == Tour) || (active == Tour && screen == Results))) ||
         (screen == Tour && (visit || tour::preview::run) && (pressed || command == OK || command == Back)))
         focus.ignoreBatch = true;
 }
@@ -753,10 +764,11 @@ void draw() {
                                   returnPower, rehearsal->extraAvailable(), rehearsal->stringAvailable(),
                                   rehearsal->stealAvailable(), cut && cut->state() == battle::CutState::Reserved,
                                   rehearsal->improvAvailable(), rehearsal->riffCall(),
-                                  rehearsal->guardLost());
+                                  rehearsal->guardLost(), rehearsal->riffResponse());
         if (cut)
             showduel::drawCutCue(showduel::cutCue(
-                *cut, rehearsal->duel, true, 0, bool(pad), rehearsal->improvAttempt() != nullptr));
+                *cut, rehearsal->duel, true, 0, bool(pad), rehearsal->improvAttempt() != nullptr,
+                rehearsal->cutPending()));
         if (const auto *phrase = rehearsal->improvAttempt())
             showduel::drawImprovCue(
                 showduel::improvCue(*phrase, rehearsal->duel.time(), rehearsal->lastImprov()));
@@ -780,7 +792,7 @@ void draw() {
     if (screen == Play && tour::preview::run && tour::preview::run->part == tour::preview::Part::Take) {
         const auto &visit = *tour::preview::run;
         betimui::drawGarageRecording(
-            betimui::garageRecording(*visit.room, visit.take, game, sound.snapshot(), false));
+            betimui::garageRecording(visit.room->room(), visit.take, game, sound.snapshot(), false));
     }
     if (screen == Play && rehearsal && tour::preview::run) {
         const auto &sequence = tour::preview::run->sequence->sequence();
@@ -834,9 +846,7 @@ void draw() {
         }
         box(358, 97, 884, 690, alpha(black, 236));
         tape(489, 140, 622, 85);
-        const auto take = tour::preview::run && tour::preview::run->room
-                              ? betimui::garageTakeResult(*tour::preview::run->room, bool(pad))
-                              : betimui::GarageTakeResult{};
+        const auto take = tapeResult();
         txt(game.failed ? (take.visible() ? "FIM DO ENSAIO" : "FIM DE SHOW") : upper(song().title),
             800, 181, 56, black, true, 558);
         txt(diffName[diff] + "   /   " + to_string(game.hits) + " DE " + to_string(game.notes.size()) +
@@ -887,6 +897,7 @@ void draw() {
         if (take.visible()) {
             chip(417, 660, 365, 72, take.primary, true, 29);
             chip(818, 660, 365, 72, take.secondary, false, 27);
+            take.drawLabel(chip);
             return;
         }
         if (tour::preview::run) {
