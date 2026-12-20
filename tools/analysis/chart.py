@@ -10,13 +10,16 @@ import numpy as np
 from scipy import ndimage, signal
 import soundfile as sf
 
+if __package__:
+    from .fingering import lanes_for, chord_for
+else:
+    from fingering import lanes_for, chord_for
+
 FILES = ("facil", "medio", "dificil", "especialista", "insano")
 LANES = (3, 4, 5, 5, 5)
 GAPS = (555, 345, 213, 148, 100)
 FS, HOP = 11025, 55
 FPS = FS / HOP
-SHAPES = ((0, 2), (1, 3), (1, 2), (0, 3), (1, 4))
-TRIADS = ((0, 1, 2), (0, 1, 3), (0, 2, 4), (0, 2, 3), (1, 2, 4))
 
 
 @dataclass
@@ -27,6 +30,9 @@ class Attack:
     chord: float
     held: int
     lead: bool
+    solo: bool = False
+    partner: float | None = None
+    fret: int | None = None
 
 
 def features(path):
@@ -61,22 +67,49 @@ def features(path):
     return rms, onset, spectrum, notes
 
 
-def polyphony(spectrum):
+def midi(bin_index):
+    return 69 + 12*np.log2(bin_index * FS / (1024*440))
+
+
+def harmony(spectrum):
+    """Return the strength and pitch of a peak independent of the main harmonic series."""
     peaks = signal.find_peaks(spectrum[:94], distance=3)[0]
     peaks = peaks[peaks >= 8]
-    if len(peaks) < 2:
-        return 0.
-    order = peaks[np.argsort(-spectrum[peaks])]
-    base = order[0]
-    for other in order[1:]:
-        large, small = max(base, other), min(base, other)
-        if large/small < 1.13 or abs(large/small-round(large/small)) < .09:
-            continue
-        return float(spectrum[other] / max(spectrum[base], 1e-9))
-    return 0.
+    if len(peaks) >= 2:
+        order = peaks[np.argsort(-spectrum[peaks])]
+        base = order[0]
+        for other in order[1:]:
+            ratio = max(base, other) / min(base, other)
+            if ratio < 1.18 or abs(ratio - round(ratio)) < .09:
+                continue
+            return float(spectrum[other]), float(midi(other))
+    return 0., None
 
 
-def detect(path, solos=()):
+def stable_harmony(frames):
+    # A chord needs a second pitch that lasts beyond the pick transient.
+    # Normalize the windows separately so two strings can trade prominence.
+    early, late = frames[:6].mean(0), frames[6:].mean(0)
+    stable = np.minimum(early / max(early[8:].max(), 1e-9),
+                        late / max(late[8:].max(), 1e-9))
+    return harmony(stable)
+
+
+def lead_pitch(frames, minimum):
+    """Follow the top line when the isolated stem also contains a rhythm guitar."""
+    spectrum = frames.mean(0)
+    # Let bends and high frets extend past the general detector's three-partial limit.
+    candidates = signal.find_peaks(spectrum[:144])[0]
+    candidates = candidates[midi(candidates) >= minimum]
+    if not len(candidates):
+        return None
+    strongest = candidates[spectrum[candidates].argmax()]
+    if spectrum[strongest] < .27 * spectrum[8:].max():
+        return None
+    return float(midi(strongest))
+
+
+def detect(path, solos=(), solo_floor=55):
     rms, raw, spec, pitch = features(path)
     floor = max(1e-5, float(np.percentile(rms, 78)))
     norm = raw/(ndimage.uniform_filter1d(raw, 197)+.008)
@@ -92,15 +125,29 @@ def detect(path, solos=()):
         if i+26 >= len(pitch) or rms[i:i+18].mean() < floor*.105:
             continue
         note = float(np.median(pitch[i+4:i+16]))
-        chord = polyphony(spec[i+4:i+16].mean(0))
+        frames = spec[i+4:i+16]
         solo = any(a <= ms < b for a, b in solos)
+        if solo:
+            note = lead_pitch(frames, solo_floor)
+            if note is None:
+                continue
+            # Vibrato and the backing track create onset peaks under sustained bends.
+            # Keep a real repick or a rising partial, even on the same fret.
+            k = round(440 * 2**((note-69)/12) * 1024 / FS)
+            before = spec[max(i-15, 0):max(i-3, 1), k-1:k+2].mean(0).max()
+            after = frames[:, k-1:k+2].mean(0).max()
+            if norm[i] < 2.05 and before >= .78 * after:
+                continue
+            chord, partner = 0., None
+        else:
+            chord, partner = stable_harmony(frames)
         # Explicit lead sections use monophonic fingering, even with rhythm guitar behind them.
         lead = solo or (chord < .30 and note >= 55)
         hold = rms[i+12:i+250]
         quiet = np.where(ndimage.uniform_filter1d(hold, 10) < max(.085*floor, .19*hold[:9].mean()))[0]
         held = round((12+(quiet[0] if len(quiet) else len(hold)))*1000/FPS)
         value = float(score[i] + .55*min(1.5, rms[i:i+14].mean()/floor))
-        valid.append(Attack(ms, note, value, chord, held, lead))
+        valid.append(Attack(ms, note, value, chord, held, lead, solo, partner))
     if len(valid) < 2:
         raise ValueError("Não encontrei guitarra suficiente para sugerir notas.")
     return valid, round(len(rms)*1000/FPS)
@@ -126,31 +173,14 @@ def choose(events):
 
 def map_level(events, keep, duration, level):
     chart = []
-    width = LANES[level]
-    last_t, last_lane, last_chord = -2000, -1, -5000
-    pitches = np.array([e.pitch for e in events])
-    prev = None
+    lanes = lanes_for(events, keep, LANES[level])
+    last_t, last_chord = -2000, -5000
     for pos, i in enumerate(keep):
         e = events[i]
         t = e.ms
         gap = events[keep[pos+1]].ms-t if pos+1 < len(keep) else duration-t
-        # Use local pitch range so a high solo does not collapse into the last button.
-        local = pitches[max(0, i-18):i+19]
-        lo, hi = np.percentile(local, [8, 92])
-        normalized = .5 + (e.pitch-(hi+lo)*.5)/max(7., hi-lo)
-        lane = int(np.clip(round(normalized*(width-1)), 0, width-1))
-        if prev and t-last_t < 500:
-            if e.pitch-prev.pitch > 1.2 and lane <= last_lane < width-1:
-                lane = last_lane+1
-            if prev.pitch-e.pitch > 1.2 and lane >= last_lane > 0:
-                lane = last_lane-1
-            if lane == last_lane and t-last_t < 177:
-                lane += 1 if lane < width-1 and (e.pitch>=prev.pitch or not lane) else -1
-        shape = (lane,)
-        if (not e.lead and level >= 2 and min(t-last_t, gap) >= 170
-                and t-last_chord > (0, 0, 980, 620, 380)[level]
-                and e.chord > (0, 0, .58, .46, .34)[level]):
-            shape = TRIADS[lane] if level >= 3 and e.chord > .80 and e.strength > 3 else SHAPES[lane]
+        shape = chord_for(e, level, lanes[pos], t-last_t, gap, t-last_chord)
+        if len(shape) > 1:
             last_chord = t
         # A held string should follow the actual decay, not fill every empty space.
         stop = min(gap-115, e.held-40, duration-t-120)
@@ -158,7 +188,7 @@ def map_level(events, keep, duration, level):
             stop = min(stop, events[i+1].ms-t-55)
         held = int(stop) if stop >= (355, 310, 260, 220, 190)[level] else 0
         chart.extend([t, l, held] for l in shape)
-        last_t, last_lane, prev = t, lane, e
+        last_t = t
     return chart
 
 
@@ -186,6 +216,10 @@ def intro_thunder(level, chart):
 
 def generate(stem: Path, dest: Path, solos=(), intro=False):
     events, duration = detect(stem, solos)
+    write_maps(events, duration, dest, intro)
+
+
+def write_maps(events, duration, dest, intro=False):
     dest.mkdir(parents=True, exist_ok=True)
     counts = []
     for level, keep in enumerate(choose(events)):
@@ -196,7 +230,7 @@ def generate(stem: Path, dest: Path, solos=(), intro=False):
             raise ValueError("Mapa vazio. Confira a pista de guitarra.")
         (dest/(FILES[level]+".json")).write_text(json.dumps(chart, separators=(",", ":")), encoding="utf8")
         counts.append(len(chart))
-    print(stem.parent.name, counts, flush=True)
+    print(dest.name, counts, flush=True)
 
 
 if __name__ == "__main__":
@@ -209,4 +243,3 @@ if __name__ == "__main__":
         details = json.loads(meta.read_text(encoding="utf8"))
         generate(folder/"guitarra.flac", meta.parent, details.get("solos", []),
                  intro=folder.name == "Thunderstruck")
-
