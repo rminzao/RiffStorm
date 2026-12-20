@@ -39,7 +39,11 @@ def apply(track, revise):
         path = ROOT / "charts" / track / (name + ".json")
         old = json.loads(path.read_text(encoding="utf8"))
         new = revise(old, level)
-        count = sum(a != b for a, b in zip(old, new))
+        old_groups = {t: list(g) for t, g in groupby(old, key=lambda row: row[0])}
+        new_groups = {t: list(g) for t, g in groupby(new, key=lambda row: row[0])}
+        if old_groups.keys() != new_groups.keys():
+            raise ValueError("Um ataque manual foi removido ou adicionado.")
+        count = sum(old_groups[t] != new_groups[t] for t in old_groups)
         print(name, count, "mudanças")
         if count and "--write" in sys.argv[1:]:
             path.write_text(json.dumps(new, separators=(",", ":")), encoding="utf8")
