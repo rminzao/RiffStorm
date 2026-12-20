@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 213 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 222 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -264,3 +264,26 @@ Em Sabará, o resumo mantém a passagem de Lia e a variação assinada de confia
 ### Articulação de guitarra
 
 Em [[Qualidade/Solos]], a comparação de Sunshine orienta o treino nos mapas Expert e Insano. O segundo gesto aos 147.969 ms tem pouca evidência de um ataque novo no sinal analisado. O trecho de Like a Stone tem duas opções para sustentar a nota nos três primeiros níveis. Dependem de avaliação musical. Os dez mapas das duas músicas permanecem intactos.
+
+## Controle, acerto e reencontro
+
+O diagnóstico de eventos iguais encontrou 50 divergências na sessão e 30 no duelo. Na mesma grade corrigida, os dois contadores chegaram a zero. A regressão cobre 280 percursos e 20 mudanças de lote, nas cinco dificuldades com e sem ajuda. Em controller.chords há 80 pares de teclado e controle, além de testes de soltura, foco, retomada, volta do relógio e velocidade de 25% no editor. O dispositivo foi simulado.
+
+Aos 56,5 s no Insano, a semente 2019 devolve a Palhetada extra de Jô. Deixar passar 14 ataques reduz o desempenho para 2. Segurar L1 desde 67.450 ms e acrescentar L2 em 67.500 ms resulta em derrota com 0, sem ganho de ataque. L1 sozinho mantém a partida em 4. A prova inclui as duas durações de laboratório. No cliente a faixa curta produziu 48 capturas de duelo.
+
+![[Qualidade/Quadros/EliminacaoExtra.png]]
+
+Na volta da bancada, o recibo do domingo preservou os R$ 674. Na escuta de Lia, as capturas da mesma passagem com e sem F8 mostram a mão em repouso no três e a indicação de entrada mesmo em modo estático.
+
+![[Qualidade/Quadros/TotalBancada.png]]
+![[Qualidade/Quadros/MaoNoTres.png]]
+![[Qualidade/Quadros/MaoNoQuatro.png]]
+![[Qualidade/Quadros/MaoEstatica.png]]
+
+O ensaio com os arquivos locais incluiu 75 capturas de visita na revisão com Dário. A banda veio de BH com R$ 1.241. Cancelou a dispensa, ouviu a proposta e reencontrou Jô com o mesmo saldo e a mesma dívida. A revisão de perfis usou a banda sintética em diretório de teste.
+
+![[Qualidade/Quadros/SegundaVia.png]]
+![[Qualidade/Quadros/ReverDario.png]]
+![[Qualidade/Quadros/SoloEmBH.png]]
+
+Os testes de frases conferem a volta da mão e o fim da sustentação em Sunshine e o contorno de três respostas em Like a Stone. Continuam aceitas as duas articulações em discussão aos 147.969 ms. A prova lê os mapas sem decidir por audição entre as variantes.

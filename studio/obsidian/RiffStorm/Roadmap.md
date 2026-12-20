@@ -63,6 +63,10 @@
 - [x] P07 · Palco. Encerrar o último acorde de Betim e ouvir a passagem de Lia no resumo de Sabará quando o ensaio estiver comprovado.
 - [x] B15 · Duelo. Marcar o escudo, distinguir a dupla de corte e indicar a possibilidade de devolução e a perda de bloqueio.
 - [x] B16 · Duelo. Antecipar as quatro notas da resposta de riff e o alvo decidido depois do escudo.
+- [x] B17 · Ritmo. Julgar juntas as teclas simultâneas de um mesmo lote, distinguir o nocaute da Palhetada extra e informar o erro sem deduzir a causa.
+- [x] C26 · Economia. Separar o dinheiro na chegada, o cachê e as peças no recibo de Betim.
+- [x] P08 · Palco. Acompanhar os ataques do baixo e o silêncio do três na passagem de Divinópolis. Preservar a leitura do rodapé com F8.
+- [x] C27 · Roteiro. Ouvir ou dispensar Dário em Sabará depois de conferir o contrato de BH. Manter acessíveis o cabo e o favor de Jô.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

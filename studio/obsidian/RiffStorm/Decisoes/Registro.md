@@ -434,3 +434,30 @@ A fala de Jô sobre a bancada podia dar a impressão de que haveria outra loja n
 2026-12-20 · M04
 
 Num par rápido de Sunshine, as duas entradas com 105 ms de intervalo têm espectros parecidos e o segundo quase não tem transiente agudo. Isso também acontece com uma articulação ligada. Os números sozinhos não identificam o instrumento ou justificam apagar o toque. O treino já permite comparar os dois gestos. Em Like a Stone, uma sustentação mais longa pode representar melhor o fim da subida nos níveis iniciais. Uma das alternativas muda ataques manuais. Os mapas permanecem como estão enquanto a diferença musical estiver em aberto. Ver [[Qualidade/Solos]].
+
+## D070 · Uma posição da mão no mesmo instante de entrada
+2026-12-20 · B17
+
+Ao receber R1 e um L2 indevido no mesmo milissegundo, o juiz podia concluir o escudo com R1 antes de conhecer L2. Inverter a ordem fazia valer outro multiplicador. Na dificuldade Difícil, aos 28 s, uma ordem dava 400 pontos e bloqueio ao fim da frase, a outra dava 100 pontos e deixava passar a inversão. Ambas agora valem 400 pelos dedos certos, uma penalidade e nenhum escudo nesse ataque.
+
+O cliente junta só novas pressões consecutivas do mesmo instante SDL, recebidas antes do mesmo avanço. Soltar a cor ainda pode ser um pull-off. Eventos separados por 1 ms ou já entregues ao juiz continuam distintos. A opção de esperar um quadro inteiro atrasaria a decisão e poderia ultrapassar a janela de um poder. O editor usa a mesma fila. O texto ERROU! evita culpar o tempo de quem bateu no instante certo e incluiu outra cor.
+
+## D071 · Fechar o nocaute antes da recompensa da palhetada
+2026-12-20 · B17
+
+Era possível perder com dois pontos de desempenho no visor. Um erro eliminava o músico e a recompensa da palhetada elevava a barra já encerrada. O instante e a qualidade do toque são conservados para diagnóstico. Combo, ataque, brilho e ganho de desempenho só entram se o músico ainda puder tocar. O placar dá prioridade à eliminação. Uma recompensa realmente concluída antes do erro posterior permanece no histórico.
+
+## D072 · Abrir a conta do acerto
+2026-12-20 · C26
+
+Na volta da bancada o dinheiro diminuía e o cachê permanecia igual. O recibo agora mostra quanto sobrou da ida a Betim e quanto foi gasto em peças. O valor de chegada já inclui o transporte. As peças vêm da diferença entre o acerto original e o saldo da mesa. Cancelar a revisão de uma peça mantém os números. A compra e o contrato continuam com confirmações separadas.
+
+## D073 · Acompanhar o baixo com os olhos
+2026-12-20 · P08
+
+A guitarra de fundo sozinha não dizia quando o baixo parava. O detalhe das cordas usa dois quadros do instrumento já disponível. A mão ataca seis vezes conforme a gravação e descansa nos dois terceiros tempos. O título e a mão consultam a mesma leitura do áudio. F8 imobiliza a mão e mantém a indicação escrita. O aviso fica abaixo dos comandos do rodapé. Não há retrato novo de Lia.
+
+## D074 · Dar uma resposta a Dário
+2026-12-20 · C27
+
+BH terminou e Nina mostrou o limite da comissão. Dário ainda quer representar a banda. O jogador pode dispensá-lo ou ouvir a ideia de procurar uma casa onde caiba o solo cortado. A confirmação começa em Voltar para que uma segunda pressão não decida por engano. O diálogo depende do recibo e de um gesto no resumo. A proposta não movimenta caixa nem assina data. O pedido de Jô ou da outra banda continua em seguida quando couber.

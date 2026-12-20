@@ -4,10 +4,15 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**49 de 59 tarefas concluídas** · 69 decisões registradas
+**53 de 63 tarefas concluídas** · 74 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D074 · Dar uma resposta a Dário|D074 · Dar uma resposta a Dário]]
+- [[Decisoes/Registro#D073 · Acompanhar o baixo com os olhos|D073 · Acompanhar o baixo com os olhos]]
+- [[Decisoes/Registro#D072 · Abrir a conta do acerto|D072 · Abrir a conta do acerto]]
+- [[Decisoes/Registro#D071 · Fechar o nocaute antes da recompensa da palhetada|D071 · Fechar o nocaute antes da recompensa da palhetada]]
+- [[Decisoes/Registro#D070 · Uma posição da mão no mesmo instante de entrada|D070 · Uma posição da mão no mesmo instante de entrada]]
 - [[Decisoes/Registro#D069 · Conferir a articulação antes de alterar um mapa|D069 · Conferir a articulação antes de alterar um mapa]]
 - [[Decisoes/Registro#D068 · Esclarecer o que mudou em Sabará|D068 · Esclarecer o que mudou em Sabará]]
 - [[Decisoes/Registro#D067 · Anunciar quem responde ao riff|D067 · Anunciar quem responde ao riff]]

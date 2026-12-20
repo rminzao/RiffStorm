@@ -201,3 +201,9 @@ Aos 74 s, três acertos recuperam até 6 de desempenho e quatro recuperam até 1
 No primeiro ataque, toque a dupla verde e vermelha mesmo se não tiver reservado o corte. O escudo indica quais notas de fato defendem. Acerte duas das três para bloquear. Com devolução ligada, uma carga livre e os dois primeiros acertos completos, o aro duplo indica que o último Perfeito ainda pode mandar o golpe de volta. Uma falha na dupla reservada deixa disponível apenas o bloqueio.
 
 Para desafiar Jô, parta de Tremor e vá uma vez para a direita. Após a defesa, a chamada mostra os quatro botões na ordem da resposta. Se aparecer Você responde, repita de 70 a 74 s. Três acertos rendem ao alvo até 4 de desempenho. A mensagem Jô responde identifica quando é a vez dela. Um bloqueio encerra o desafio antes da chamada.
+
+## Acordes e eliminação
+
+Um botão estranho no mesmo ataque anula o escudo e quebra o combo. A cor certa conserva os pontos. Acertar a primeira cor de um acorde garante pelo menos mais 70 ms para as outras. Vale o último instante entre o fim da janela normal, já ajustada pela ajuda, e o primeiro acerto mais 70 ms. A terceira cor não ganha 70 ms novos a partir da segunda.
+
+Quando o desempenho zera antes da recompensa de uma Palhetada extra, o placar mostra a eliminação. Confira [[Qualidade/Evidencias]] para o caso de 67,5 s em que a devolução de Jô e um erro coincidem.

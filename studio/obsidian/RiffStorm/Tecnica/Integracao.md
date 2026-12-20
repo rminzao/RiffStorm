@@ -99,3 +99,11 @@ O teste público audio.lia_reprise usa uma música incompatível e arquivos ause
 ## Planos de leitura no duelo
 
 A partida prepara GuardPlans e RiffPlans com a grade do nível escolhido. A pista recebe guardMarks e o painel recebe guardLost e riffCall. O desenho só consulta as notas planejadas e o estado público do julgamento. A prova comparativa lê um dos dois jogos repetidamente, inclusive em pausa, e deixa o outro avançar com a mesma sequência de comandos. Ambos devem manter o mesmo resultado, os mesmos receptores e as mesmas cargas.
+
+## Entradas e palco na visita
+
+LaneEvents usa o horário bruto do evento antes de qualquer arredondamento de velocidade ou compensação de áudio. O campo press guarda a procedência da última mudança e impede que uma soltura ou uma entrada sintética participe de um acorde por acidente. A última leitura física continua obrigatória. Tanto o jogo quanto a prévia do editor consomem a fila. Ao atualizar esta versão local, confira os dois executáveis.
+
+Na escuta de Lia os dois recortes vêm das células iniciais da primeira fileira de baixo.png. A posição da mão usa 125 ms em cada ataque, em 0, 500, 1.500, 1.750, 2.000 e 3.500 ms do trecho. A implantação mantém o título e o botão se a arte faltar. A prévia reserva os últimos 56 pixels verticais para avisos.
+
+A conversa de Dário só aceita o histórico de BH com acerto. A confirmação do resumo abre o controlador local. Saída, recusa ou conversa concluída chamam a mesma continuação que consulta o favor e o cabo. Não há escrita de contrato nesta etapa.

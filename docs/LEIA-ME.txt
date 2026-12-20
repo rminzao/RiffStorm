@@ -97,17 +97,25 @@ salva o capítulo 2.
 NA BANCADA DE BETIM
 Escolha uma peça para conferir quanto sobra depois da compra e
 da viagem a cada cidade disponível. O dinheiro só sai do caixa
-quando você confirma cada gasto. O cachê ainda depende do show.
+quando você confirma cada gasto. Volte ao recibo para ver o caixa
+na chegada, o cachê da abertura e o total gasto em peças. A próxima
+cidade só paga depois do show.
 
 O CAMARIM   /   SABARÁ
 Depois do acerto em BH ou Divinópolis, abra o resumo da viagem.
+Se veio de BH, escolha FALAR COM DÁRIO. Ouça a proposta dele ou
+dispense o empresário. Confira a escolha e use a segunda linha
+para confirmar. Nina já resolveu a cobrança com a segunda via.
+Ouvir a ideia não fecha outra data. CONTINUAR leva ao próximo
+encontro, se houver, ou encerra o ensaio.
 Se reformou o cabo em Betim, escolha FALAR COM A OUTRA BANDA.
 Você pode emprestar ou guardar o cabo. Confira a decisão e use
 a segunda linha para confirmar. Se emprestar, procure a fita
 vermelha com Nina para identificar o cabo na volta.
 
 Se fez a passagem extra com Lia, escolha OUVIR A PASSAGEM COM LIA.
-Escute o baixo e repare na pausa antes de a banda entrar no quatro.
+Acompanhe a mão no baixo. Ela para no três e a banda entra no quatro.
+F8 congela a imagem. A música e a indicação da entrada continuam.
 São seis segundos sem pontuação. X ou Círculo volta ao resumo.
 A escuta depende da gravação original e de Producao/Betim/baixo.flac.
 O convite do bis continua em aberto.
@@ -271,9 +279,14 @@ AJUDA DE RITMO
 Em Configurações, a ajuda começa ligada. Um QUASE conta 40 pontos
 até 45 ms além dos limites de acerto da tabela. BOA vale 70 pontos.
 PERFEITO vale 100. Todos mantêm o combo e recebem o multiplicador.
-Os recordes com e sem ajuda são separados. Em um acorde, os dedos
-podem chegar com até 70 ms de diferença. Uma cor esquecida quebra
-o combo uma vez e você mantém os pontos que já ganhou nas outras.
+Os recordes com e sem ajuda são separados.
+
+Tente tocar juntas as cores de um acorde. O primeiro acerto garante
+pelo menos 70 ms para completar as outras cores. Se a janela da
+nota durar mais, ela continua valendo. O segundo dedo não renova o
+prazo. Uma cor esquecida quebra o combo uma vez. Você mantém os
+pontos que ganhou nas outras. ERROU! também aparece se você apertar
+um botão a mais, mesmo que tenha acertado o tempo.
 
 Com o arquivo de guitarra isolada, o instrumento ganha destaque a
 cada multiplicador, principalmente no 4x e durante o poder. Cada
@@ -319,11 +332,18 @@ LIGADOS
 
 Na abertura de Thunderstruck, do Normal em diante, procure o centro
 branco com seta. Toque a primeira cor normalmente. Na seta para cima,
-mantenha a primeira cor e pressione a próxima. Na seta para baixo,
-solte a cor de cima para voltar à que ficou segurada. Por exemplo,
-segure L2, some L1 e solte L1 sem tirar o dedo do L2. Cada gesto tem
-seu tempo. Também dá para tocar cada cor em separado. Depois de um
-erro, retome com um toque comum.
+segure as cores que já tocou na frase e aperte a próxima. Na volta,
+solte só a última, mantendo pressionada a cor de destino.
+
+Na primeira ida e volta, segure o botão da esquerda, aperte o
+segundo e solte só o segundo no tempo da terceira nota.
+
+Normal              L2 → R1 → L2
+Difícil e Expert    L1 → R1 → L1
+Insano              L2 → L1 → L2
+
+Também dá para tocar cada cor em separado. Depois de um erro,
+retome com um toque comum.
 
 EDITOR DE NOTAS
 

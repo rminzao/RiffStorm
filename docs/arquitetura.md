@@ -31,7 +31,7 @@ O [registro da produção](../studio/obsidian/RiffStorm/Decisoes/Registro.md) do
 
 Cada subpasta de `Musicas` contém `faixa.json` com título (`titulo`), artista (`artista`), nome de arquivo local (`audio`) e, opcionalmente, `bpm`. As notas usam milissegundos absolutos. O BPM governa a animação e a grade visual. As colunas de 0 a 4 correspondem a L2, L1, R1, R2 e X.
 
-Os nomes de arquivo são `facil.json`, `medio.json`, `dificil.json`, `especialista.json` e `insano.json`. Cada lista contém triplas de inteiros `[início, coluna, duração]`. Duração zero representa um toque. Notas no mesmo instante formam um acorde. Os níveis permitem 3, 4, 5, 5 e 5 botões distintos.
+Os nomes de arquivo são `facil.json`, `medio.json`, `dificil.json`, `especialista.json` e `insano.json`. Cada nota tem três inteiros obrigatórios `[início, coluna, duração]` e pode ter um quarto inteiro para a técnica de ligado. Duração zero representa um toque. Notas no mesmo instante formam um acorde. Os níveis permitem 3, 4, 5, 5 e 5 botões distintos.
 
 Os mapas em `charts` usam o tempo das gravações específicas fornecidas pelo jogador. Para reaproveitá-los em outra máquina, processe a mesma edição do áudio, confira a sincronização e copie as pastas dos mapas para uma biblioteca nova. Preserve as edições manuais. O arquivo `guitarra.flac` precisa começar na mesma amostra e ter a mesma duração da mixagem estéreo `musica.flac`.
 

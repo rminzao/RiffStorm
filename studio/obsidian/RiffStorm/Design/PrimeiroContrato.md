@@ -145,3 +145,9 @@ No resumo da viagem, o primeiro botão mantém a próxima conversa. Se a banda v
 Quem fez a passagem extra com Lia ganha um segundo botão no resumo. Ouvir a passagem usa o relógio da gravação e volta ao mesmo lugar. A entrada da banda no quarto tempo é uma lembrança, sem julgamento de nota ou cachê. É possível escutar de novo, conversar com Jô ou responder sobre o cabo em seguida. O ensaio extra não libera o convite de revanche ou uma nova apresentação.
 
 O programa da viagem informa de quem é o amplificador contratado. A bancada informa o que a banda comprou e a quem ainda deve ajuda. Ver [[Decisoes/Registro]] D061 a D063.
+
+## Voltar ao recibo e responder ao empresário
+
+No domingo em Betim, um exemplo de conta é R$ 569 depois do transporte, mais R$ 220 de cachê e menos R$ 115 na bancada. Voltar mostra os R$ 674 e conserva o compromisso com a próxima cidade.
+
+Em Sabará depois de BH, **Falar com Dário** leva à segunda via. Ouvir traz a proposta de recuperar o solo na próxima casa. Dispensar encerra a conversa com Nina guardando o carbono. Dá para desistir durante a revisão. O contrato anterior, o pedido de ajuda de Jô e a situação do cabo continuam valendo. A escolha é local à visita. A contratação para outra praça continua em aberto.
