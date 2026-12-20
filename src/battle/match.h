@@ -1,6 +1,7 @@
 #pragma once
 #include "cut_attempt.h"
 #include "groups.h"
+#include "improv_choice.h"
 #include "steal_preview.h"
 #include "string_effect.h"
 #include "variation_input.h"
@@ -29,7 +30,7 @@ template <class Player> class Match {
 
     explicit Match(Player &game, int shakePercent = 100, std::uint32_t seed = 2006, bool reverse = true,
                    Arrangement version = Arrangement::Rehearsal, bool enableString = false,
-                   bool enableSteal = false, bool enableCut = false)
+                   bool enableSteal = false, bool enableCut = false, bool enableImprov = false)
         : duel({game.level, shakePercent, reverse}, {game.level, shakePercent, true}, Duel::rounds(version)),
           player(game), rival(game.notes, game.level, seed), groups(duel, game.notes, rival.music().notes),
           strings(game.notes, game.level, version), stringEnabled(enableString), stealEnabled(enableSteal),
@@ -39,6 +40,13 @@ template <class Player> class Match {
         // Only the human attacks in the even-numbered rounds. Validate both
         // possible recipients before offering a power or spending a charge.
         for (int r = 1; r < Duel::rounds(version); r += 2) {
+            if (enableImprov) {
+                const auto melody = planImprov(game.notes, game.level, r, version, game.assist);
+                const auto counter =
+                    planCut(rival.music().notes, game.level, r, version, rival.music().assist);
+                if (melody && counter)
+                    recoveries[r / 2] = RecoveryCall{*melody, *counter};
+            }
             auto plan = planVariation(game.notes, game.level, r, version);
             if (!plan)
                 continue;
@@ -90,8 +98,24 @@ template <class Player> class Match {
 
     // Read the current round only. A valid phrase with zero charges is
     // still visible, but it cannot accept the arm command.
-    const CutAttempt *cutAttempt() const { return status == Outcome::Playing && cut ? &*cut : nullptr; }
-    bool cutAvailable() const { return cut && cut->available(duel); }
+    const CutAttempt *cutAttempt() const {
+        if (status != Outcome::Playing || !cut)
+            return nullptr;
+        // Jô's private decision becomes public only when the two picks resolve.
+        if (cut->plan().defender == Side::Rival && cut->resolvedAt() < 0)
+            return nullptr;
+        return &*cut;
+    }
+    bool cutAvailable() const { return cut && cut->plan().defender == Side::Player && cut->available(duel); }
+
+    bool improvAvailable() const {
+        return status == Outcome::Playing && duel.time() < duel.end() &&
+               recoveries[playerRound() / 2].has_value();
+    }
+    const ImprovAttempt *improvAttempt() const {
+        return status == Outcome::Playing && improv ? &*improv : nullptr;
+    }
+    std::optional<ImprovRecovery> lastImprov() const { return recovery; }
 
     std::optional<rhythm::Note> extraNote(Side side) const {
         if (status == Outcome::Playing)
@@ -116,12 +140,16 @@ template <class Player> class Match {
         strings.pause();
         if (cut)
             cut->pause();
+        if (improv)
+            improv->pause();
     }
     void resume() {
         duel.resume();
         strings.resume();
         if (cut)
             cut->resume();
+        if (improv)
+            improv->resume();
     }
 
     // A fresh device snapshot is the baseline, not a press. In particular
@@ -161,14 +189,17 @@ template <class Player> class Match {
             if (action.command == Command::Arm) {
                 // Only an incoming call offers a cut. On the player's
                 // own turn the same command always arms the selected power.
-                if (cut) {
+                if (cut && cut->plan().defender == Side::Player) {
                     cut->reserve(duel);
-                } else if (selectable(selected) && duel.attack(Side::Player, selected))
+                } else if (selectable(selected) && duel.attack(Side::Player, selected)) {
                     stringArmed = selected == Power::String;
+                    if (selected == Power::Improv)
+                        beginImprov(*recoveries[playerRound() / 2]);
+                }
             } else {
                 // UI order is independent of the stable Power values.
-                constexpr std::array powers{Power::Invert, Power::Shake,      Power::Riff,
-                                            Power::Steal,  Power::Difficulty, Power::String};
+                constexpr std::array powers{Power::Invert,     Power::Shake,  Power::Riff,  Power::Steal,
+                                            Power::Difficulty, Power::Improv, Power::String};
                 const int direction = action.command == Command::Previous ? -1 : 1;
                 const int count = int(powers.size());
                 int index = int(std::find(powers.begin(), powers.end(), selected) - powers.begin());
@@ -193,6 +224,10 @@ template <class Player> class Match {
         Side target = Side::None;
         std::optional<VariationInput> input;
     };
+    struct RecoveryCall {
+        ImprovWindow melody;
+        CutWindow counter;
+    };
     Player &player;
     Opponent rival;
     Groups groups;
@@ -200,6 +235,9 @@ template <class Player> class Match {
     const bool stringEnabled, stealEnabled, cutEnabled;
     const Arrangement arrangement;
     std::optional<CutAttempt> cut;
+    std::array<std::optional<RecoveryCall>, Duel::maxRounds / 2> recoveries;
+    std::optional<ImprovAttempt> improv;
+    std::optional<ImprovRecovery> recovery;
     bool stringArmed = false;
     std::array<std::optional<Call>, Duel::maxRounds / 2> calls;
     rhythm::Keys physical{};
@@ -208,6 +246,19 @@ template <class Player> class Match {
     int next = 0;
     std::array<int, 2> complete{}, perfect{}, bonus{};
     static constexpr std::array offsets{Duel::armAt, Duel::previewAt, Duel::replyEnd};
+
+    void beginImprov(const RecoveryCall &call) {
+        recovery.reset();
+        improv.emplace(call.melody);
+        const auto rivalCharges = duel.view(Side::Rival).charges;
+        const auto choice = chooseImprovCut(call.melody, call.counter, duel.time(), rivalCharges, player.hp,
+                                            rival.music().hp);
+        if (choice == ImprovChoice::Reserve) {
+            cut.emplace(call.counter);
+            if (!cut->reserve(duel))
+                throw std::logic_error("Unavailable counter to confirmed recovery");
+        }
+    }
 
     int playerRound() const {
         const int round = std::max(0, duel.time() - Duel::introMs) / Duel::roundMs;
@@ -221,13 +272,15 @@ template <class Player> class Match {
             return stringAvailable();
         if (power == Power::Steal)
             return stealAvailable();
+        if (power == Power::Improv)
+            return improvAvailable();
         return true;
     }
 
     int nextCut() const {
         const int round = next / int(offsets.size());
-        const int cut = Duel::introMs + round * Duel::roundMs + offsets[next % offsets.size()];
-        return std::min(cut, duel.end());
+        const int boundary = Duel::introMs + round * Duel::roundMs + offsets[next % offsets.size()];
+        return std::min(boundary, duel.end());
     }
 
     bool stopped() const { return status != Outcome::Playing || duel.view(Side::Player).paused; }
@@ -260,9 +313,9 @@ template <class Player> class Match {
             if (!call || !call->input || call->input->result())
                 continue;
             const int stamp = call->plan.extra().t;
-            const int expiry = stamp + session(call->target).window() + 1;
+            const int extraExpiry = stamp + session(call->target).window() + 1;
             split(stamp);
-            split(expiry);
+            split(extraExpiry);
             if (call->target == Side::Rival && !call->edges.empty())
                 split(call->edges.front().ms);
         }
@@ -271,12 +324,20 @@ template <class Player> class Match {
 
     void advanceTo(int t, const rhythm::Keys &keys) {
         while (!stopped()) {
-            const int cut = nextStep();
-            if (cut >= t) {
+            const int boundary = nextStep();
+            if (boundary >= t) {
+                // Close recovery before the next bar's first new press at
+                // that very millisecond, without moving either input.
+                if (improv && improv->state() == ImprovState::Active && t == improv->plan().endMs &&
+                    physical != keys) {
+                    judge(t, physical);
+                    if (stopped())
+                        return;
+                }
                 judge(t, keys);
                 return;
             }
-            judge(cut, physical);
+            judge(boundary, physical);
         }
     }
 
@@ -336,11 +397,24 @@ template <class Player> class Match {
         if (cut) {
             if (auto receipt = cut->advance(t, groups.resolved())) {
                 const auto result = receipt->interrupted() ? CutResult::Interrupted : CutResult::Failed;
-                if (!duel.settleCut(receipt->defender, receipt->at, result))
+                if (!duel.settleCut(receipt->defender, receipt->at, result) ||
+                    (improv && !improv->cut(*receipt)))
                     throw std::logic_error("Cut receipt outside its defence window");
             }
             if (t >= cut->plan().armAt - Duel::armAt + Duel::roundMs)
                 cut.reset();
+        }
+        if (improv) {
+            if (player.failed || rival.music().failed)
+                improv->cancel();
+            else if (auto earned = improv->advance(t, player.hp, groups.resolved())) {
+                // The base judge already awarded each finger. Apply only
+                // the actual room left below 100, outside the Riff ledger.
+                recovery = *earned;
+                player.hp += earned->gain;
+            }
+            if (t >= improv->plan().armAt - Duel::armAt + Duel::roundMs)
+                improv.reset();
         }
         if (stringEnabled) {
             strings.advance(t, groups.resolved());

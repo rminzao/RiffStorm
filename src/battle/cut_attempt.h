@@ -98,7 +98,9 @@ class CutAttempt {
             t >= phrase.reserveUntil)
             return false;
         const auto view = duel.view(phrase.defender);
-        return !view.paused && view.phase == Phase::Arm && view.target == phrase.defender &&
+        // A self-recovery is interruptible by the other musician even
+        // though it has no hostile target and no ordinary shield.
+        return !view.paused && view.phase == Phase::Arm && view.attacker != phrase.defender &&
                view.power != Power::None && view.warning && view.charges > alreadyReserved;
     }
 

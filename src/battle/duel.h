@@ -10,7 +10,7 @@
 
 namespace battle {
 enum class Arrangement { Rehearsal, Stage };
-enum class Power { None, Invert, Shake, Riff, Difficulty, String, Steal };
+enum class Power { None, Invert, Shake, Riff, Difficulty, String, Steal, Improv };
 enum class CutResult { None, Interrupted, Failed };
 enum class Phase { Intro, Charge, Arm, Guard, Preview, Impact, Response, Result, Finished, Failed };
 
@@ -116,7 +116,8 @@ class Duel {
                     charges[i] = std::min(maxCharges, charges[i] + reward);
                 }
             }
-            if (crosses(previewAt) && round.power != Power::None && round.cut != CutResult::Interrupted)
+            if (crosses(previewAt) && round.power != Power::None && round.power != Power::Improv &&
+                round.cut != CutResult::Interrupted)
                 resolveDefense(round);
             // A late frame may cross defence, impact and the next charge
             // phrase. Commit on the original downbeat, once, in this order.
@@ -138,18 +139,20 @@ class Duel {
     bool attack(Side side, Power power) {
         if (phase() != Phase::Arm || paused || side != turn(current()) ||
             (power != Power::Invert && power != Power::Shake && power != Power::Riff &&
-             power != Power::Difficulty && power != Power::String && power != Power::Steal))
+             power != Power::Difficulty && power != Power::String && power != Power::Steal &&
+             power != Power::Improv))
             return false;
         auto &round = history[current()];
         if (round.power != Power::None || charges[id(side)] == 0)
             return false;
         --charges[id(side)];
         round.power = power;
-        round.target = other(side);
-        round.endsAt = start(current()) + (power == Power::Shake   ? shakeEnd
-                                           : power == Power::Riff  ? replyEnd
-                                           : power == Power::Steal ? impactAt
-                                                                   : impactEnd);
+        // A personal recovery has no hostile target, shield or reversal.
+        round.target = power == Power::Improv ? Side::None : other(side);
+        round.endsAt = start(current()) + (power == Power::Shake                            ? shakeEnd
+                                           : power == Power::Riff || power == Power::Improv ? replyEnd
+                                           : power == Power::Steal                          ? impactAt
+                                                                                            : impactEnd);
         return true;
     }
 
@@ -165,8 +168,9 @@ class Duel {
         const int firstGuard = base + (settings[i].level ? 12000 : 11500);
         const int deadline =
             lastPick + rhythm::hitWindow(settings[i].level, true) + int(result == CutResult::Failed);
-        if (round.target != defender || round.cut != CutResult::None || !charges[i] || at < lastPick ||
-            at > deadline || now >= firstGuard)
+        if (round.power == Power::None || defender != other(turn(current())) ||
+            round.cut != CutResult::None || !charges[i] || at < lastPick || at > deadline ||
+            now >= firstGuard)
             return false;
         round.cut = result;
         if (result == CutResult::Failed) {
@@ -286,7 +290,7 @@ class Duel {
             return v;
         v.target = round.target;
         v.power = round.power;
-        v.startsAt = start(index) + impactAt;
+        v.startsAt = start(index) + (round.power == Power::Improv ? impactEnd : impactAt);
         v.endsAt = round.endsAt;
         v.warning = now < v.startsAt;
         v.active = !v.warning;
