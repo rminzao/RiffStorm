@@ -4,11 +4,11 @@ Jogo de ritmo local em C++20 e editor de notas separado para Windows x64. A demo
 
 ## Primeira partida
 
-**Jogar** abre a seleção de música e dificuldade. **Carreira** começa em Contagem, na garagem da Nina. Escolha entre ensaiar e divulgar o show. O caixa, a reputação, o entrosamento e o captador mudam o segundo show. A prévia termina no Bar do Viaduto. Use **Triângulo** ou **P** na carreira para alternar entre três bandas com cópias independentes. A primeira mantém o banco local `Perfil/carreira.sqlite3`.
+**Jogar** abre a seleção de música e dificuldade. **Carreira** começa em Contagem, na garagem da Nina. Escolha entre ensaiar e divulgar o show. O caixa, a reputação, o entrosamento e o captador mudam o segundo show. O primeiro capítulo fica salvo depois do Bar do Viaduto. Use **Triângulo** ou **P** na carreira para alternar entre três bandas com cópias independentes. A primeira mantém o banco local `Perfil/carreira.sqlite3`.
 
 Use **L2, L1, R1, R2 e X** ou **A, S, D, F e G**. A ajuda de ritmo vem ligada e tem recordes separados. No Expert ela aceita até 130 ms de diferença. O jogo também aceita acordes com os dedos chegando em momentos próximos. Em músicas com introdução longa, Triângulo ou P avança para perto do primeiro ataque.
 
-O instrumental original [Deixa o três vazio](tools/charts/BETIM.md) tem cinco mapas de ensaio. Selecione a faixa em **Jogar** e use **Options** no DualSense ou **Espaço** no teclado para enfrentar Jô em duas rodadas. X ou Enter toca a faixa normalmente. A prévia do duelo preserva o caixa da carreira e os recordes.
+Com **Asfalto** e **Deixa o três vazio** instaladas, abra uma banda que concluiu o bar e escolha **Ensaiar Betim**. Defina o transporte e o amplificador, responda a Jô e dispute a vaga de sábado. Depois toque **Asfalto** para receber o cachê. Essa prévia do capítulo 2 guarda as decisões só durante o ensaio. Ao sair, a banda permanece no fim do capítulo 1.\n\nO instrumental original [Deixa o três vazio](tools/charts/BETIM.md) tem cinco mapas de ensaio. Selecione a faixa em **Jogar** e use **Options** no DualSense ou **Espaço** no teclado para enfrentar Jô em duas rodadas. X ou Enter toca a faixa normalmente. A prévia do duelo preserva o caixa da carreira e os recordes.
 
 A [garagem 3D no Unity](tools/unity/README.md) é um cliente experimental com Asfalto, teclado e o mesmo núcleo C++ de ritmo. O aplicativo principal em SDL2 continua responsável pelo DualSense, carreira e biblioteca. O [cofre de produção](studio/obsidian/RiffStorm/Projeto.md) organiza [roteiro, frentes de trabalho](studio/obsidian/RiffStorm/Roadmap.md) e [decisões](studio/obsidian/RiffStorm/Decisoes/Registro.md).
 

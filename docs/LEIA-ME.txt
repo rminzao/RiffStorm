@@ -34,7 +34,26 @@ restaurar a etapa anterior quando ela coincide com o início do show.
 Se a gravação falhar, X ou Enter tenta de novo. Voltar duas vezes
 descarta esse resultado. O jogo preserva um arquivo danificado.
 Para uma cópia externa, feche o jogo e guarde Perfil e perfil.json.
-A carreira desta prévia inclui dois shows e uma escolha permanente.
+O capítulo 1 salva a história até o Bar do Viaduto.
+
+CAPÍTULO 2   /   ENSAIAR BETIM
+
+Com Asfalto e Deixa o três vazio instaladas, abra uma banda que
+concluiu o bar. Em A porta abriu, escolha o nível com L1 e R1
+ou as setas. Confirme ENSAIAR BETIM. O ensaio usa a história e o
+saldo dessa banda. Ao sair, suas decisões de Betim são descartadas.
+A carreira salva e os recordes continuam como estavam.
+
+Escolha a viagem e o amplificador. Use X ou Enter para avançar as
+falas. Nina ouve o que você responde no camarim. No duelo com Jô,
+deixe o terceiro tempo vazio. Se vencer, escolha quem toca sábado.
+Se perder, a Fita Isolante abre no domingo. O empate pede revanche.
+
+Toque Asfalto até o fim para receber o cachê de R$ 360 no sábado
+ou R$ 220 no domingo. Falhou? Tente o show de novo sem pagar outra
+viagem. No acerto, confira a confiança de Nina e a indicação para
+a próxima cidade. Círculo ou Esc sai do ensaio nos painéis.
+Na pista, pause antes de escolher VOLTAR À CARREIRA.
 
 DUELO DE BETIM   /   ENSAIO COM JÔ
 
