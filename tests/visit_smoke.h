@@ -102,7 +102,19 @@ void testVisit() {
     pv::track(1150, false);
     check(betimui::highwayCue(pv::run->sequence->sequence(), false).activeBeat == 2,
           "A pausa do três não apareceu");
+    check(pv::run->sequence->frame().count == sc::Count::Rest, "Nina tocou no três");
     capture("visita-contagem");
+    check(show::animated, "A contagem começou sem movimento");
+    const auto priorToast = expiry;
+    toggleStage();
+    check(!show::animated && expiry == priorToast, "F8 encobriu os botões");
+    capture("visita-estatico");
+    toggleStage();
+    stageNotice = {};
+    sound.seek(1500);
+    pv::track(1500, false);
+    check(pv::run->sequence->frame().count != sc::Count::Rest, "Nina não voltou no quatro");
+    capture("visita-quatro");
     // Feed every real chord through both judges. No forced outcome.
     auto winDuel = [] {
         for (size_t i = 0; i < game.notes.size();) {

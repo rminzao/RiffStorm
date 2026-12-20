@@ -60,7 +60,7 @@ void testDuel() {
     sound.run(false);
     check(screen == Play && !rehearsal->duel.view(Side::Player).paused, "Retomar duelo");
     // Deliberately miss all three guards in the first round to inspect the mirror.
-    bool defend = false, skipRepair = false, singleCharge = false;
+    bool defend = false, skipRepair = false, singleCharge = false, missCut = false;
     size_t i = 0;
     auto until = [&](int ms) {
         while (i < game.notes.size() && game.notes[i].t <= ms) {
@@ -73,7 +73,8 @@ void testDuel() {
             const bool rest = singleCharge && phrase >= 0 && phrase < 8000 &&
                               (phrase % 4000 == 750 || phrase % 4000 == 2250 || phrase % 4000 == 3750);
             while (i < game.notes.size() && game.notes[i].t == t) {
-                if (!rest && (defend || t < 28000 || t >= 30000) && !(skipRepair && t == 66500))
+                if (!rest && (defend || t < 28000 || t >= 30000) && !(skipRepair && t == 66500) &&
+                    !(missCut && t == 26500))
                     keys[game.button(game.notes[i].l, t)] = true;
                 ++i;
             }
@@ -125,6 +126,89 @@ void testDuel() {
     shot("duelo-derrota");
     handle(Back);
     check(screen == Setlist && !rehearsal && prefs == before && !tour::pending, "Retorno do duelo");
+    // The two pickups belong to the chart. An optional reservation must
+    // settle before the shield, even if no frame was drawn in between.
+    diff = 4;
+    returnPower = true;
+    defend = true;
+    for (int mode : {0, 1, 2}) {
+        using battle::CutResult;
+        using battle::CutState;
+        const bool late = mode == 2;
+        missCut = mode == 1;
+        i = 0;
+        handle(Pause);
+        sound.run(false);
+        until(25000);
+        const auto &duel = rehearsal->duel;
+        const auto *cut = rehearsal->cutAttempt();
+        auto player = [&] { return duel.view(Side::Player); };
+        auto caption = [&] { return showduel::cutCue(*cut, duel, true, 0, bool(pad)); };
+        check(cut && rehearsal->cutAvailable() && player().charges == 2 && caption().visible() &&
+                  player().power == battle::Power::Invert && player().target == Side::Player,
+              "Faltou a janela de Curto-circuito");
+        if (mode == 0)
+            frame(25000, "duelo-corte-oferta");
+        const int at = late ? cut->plan().reserveUntil : 25000;
+        if (late)
+            until(at);
+        sound.seek(at);
+        SDL_Event command{};
+        if (missCut) {
+            command.type = SDL_KEYDOWN;
+            command.key.keysym.sym = SDLK_p;
+        } else {
+            command.type = SDL_CONTROLLERBUTTONDOWN;
+            command.cbutton.which = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad));
+            command.cbutton.button = SDL_CONTROLLER_BUTTON_Y;
+        }
+        command.common.timestamp = SDL_GetTicks();
+        dispatch(command, focus);
+        rehearsal->step(at, game.held);
+        check(player().charges == 2 && !rehearsal->cutAvailable() &&
+                  cut->state() == (late ? CutState::Expired : CutState::Reserved),
+              "Reserva de corte ignorada ou debitada antes da hora");
+        if (mode == 0) {
+            frame(25000, "duelo-corte-reserva");
+            // Simulate a queued focus loss that crossed the first pickup.
+            sound.seek(26250);
+            pauseRound(1250);
+            check(sound.now() == 25000 && duel.time() == 25000 && screen == Paused && cut->paused() && !caption().visible(), "Reserva durante pausa");
+            handle(Pause);
+            sound.run(false);
+            check(!cut->paused() && cut->state() == CutState::Reserved, "Reserva não sobreviveu à pausa");
+        }
+        until(26000);
+        if (!late)
+            check(cut->hits() == 1 && cut->state() == CutState::Reserved, "Primeira palhetada de corte");
+        if (mode == 0)
+            frame(26000, "duelo-corte-primeira");
+        until(26700);
+        check(player().cut == (late ? CutResult::None : missCut ? CutResult::Failed : CutResult::Interrupted) &&
+                  player().charges == (missCut ? 1 : 2) && caption().visible() != late,
+              "Desfecho ou custo do corte incorreto");
+        if (!late)
+            frame(26700, missCut ? "duelo-corte-falha" : "duelo-corte-sucesso");
+        until(28000);
+        check(!caption().visible(), "O cartão encobriu o compasso de defesa");
+        if (missCut)
+            frame(28000, "duelo-corte-bloqueio");
+        until(30000);
+        const auto expected = late ? battle::Defense::Reverse
+                            : missCut ? battle::Defense::Block : battle::Defense::None;
+        check(player().defense == expected && player().charges == (mode == 0 ? 2 : 1) &&
+                  !duel.mapping(Side::Player, 34000).inverted &&
+                  duel.mapping(Side::Rival, 34000).inverted == late,
+              "O corte interferiu na defesa ou cobrou duas vezes");
+        until(34100);
+        check(game.button(0, 34100) == 0 && prefs == before, "Inversão fantasma ou recorde no corte");
+        sound.seek(34100);
+        handle(Pause);
+        pick = 3;
+        handle(OK);
+        check(screen == Setlist && !rehearsal && prefs == before, "Saída do corte");
+    }
+    missCut = false;
     // A complete first guard and the existing 2019 tape return the extra
     // pick to L1 in the Insano second round. Tap it through the SDL queue.
     diff = 4;

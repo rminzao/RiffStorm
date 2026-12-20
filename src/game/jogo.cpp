@@ -1,10 +1,14 @@
 #include "partida.h"
 #include "../input/focus.h"
+#include "../input/duel_pause.h"
 #include "../battle/match.h"
 #include "../battle/rehearsal_chart.h"
 #include "../ui/duel_hud.h"
 #include "../ui/string_repair_cues.h"
 #include "../ui/steal_preview.h"
+#include "../ui/cut_cues.h"
+#include "../ui/betim_count.h"
+#include "../ui/stage_notice.h"
 #include <memory>
 #include "performance.h"
 #include "calibration.h"
@@ -113,7 +117,7 @@ void play(bool duelMode = false, const tour::setlist::Play *cut = nullptr) {
     game.reset(move(chart), diff, scrollSpeed(), false, rhythmAssist);
     if (duelMode)
         rehearsal = std::make_unique<BetimMatch>(game, shakeStrength, 2019, returnPower,
-                                                 battle::Arrangement::Rehearsal, isolatedGuitar, true);
+                                                 battle::Arrangement::Rehearsal, isolatedGuitar, true, true);
     screen = Play;
     expiry = 0;
     game.held = laneEvents.reset(pad);
@@ -158,18 +162,22 @@ void pauseRound(int eventAge = 0) {
     if (rehearsal) {
         // Process presses and power commands received before Options or focus loss.
         // Do not sample a replacement device after a disconnect.
-        laneEvents.advance(*rehearsal, sound.now() - offset - eventAge, SDL_GetTicks() - eventAge,
-                           laneEvents.keyboardHeld, laneEvents.padHeld);
+        sound.run(false);
+        const auto stop = input::duelPause(sound.now(), eventAge, offset, rehearsal->duel.time());
+        if (stop.seek)
+            sound.seek(stop.audioMs);
+        laneEvents.advance(*rehearsal, stop.judgeMs, SDL_GetTicks() - eventAge, laneEvents.keyboardHeld,
+                           laneEvents.padHeld);
         extraFeedback();
         syncStringEffect();
         rehearsal->pause();
     } else {
         laneEvents.advance(game, sound.now() - offset - eventAge, SDL_GetTicks() - eventAge,
                            laneEvents.keyboardHeld, laneEvents.padHeld);
+        sound.run(false);
     }
     screen = Paused;
     pick = 0;
-    sound.run(false);
 }
 void openCalibration() {
     sound.run(false);
@@ -387,8 +395,9 @@ void handle(Action a, int eventAge = 0) {
         } else if (a == Pause || a == Back || a == OK) {
             screen = Play;
             if (rehearsal)
-                rehearsal->resume();
-            game.held = laneEvents.reset(pad);
+                rehearsal->resume(laneEvents.reset(pad));
+            else
+                game.held = laneEvents.reset(pad);
             sound.run(true);
         }
     } else if (screen == Results) {
@@ -698,6 +707,15 @@ void setlist() {
         txt(lab[i], a + 44, 841, 38);
     }
 }
+show::StageNotice stageNotice;
+void toggleStage() {
+    show::animated = !show::animated;
+    if (screen == Play || screen == Paused)
+        stageNotice.announce(show::animated, ticks(), game.generation());
+    else
+        toast(show::animated ? "Palco animado" : "Palco estático");
+}
+
 void draw() {
     color(black);
     SDL_RenderClear(ren);
@@ -711,13 +729,24 @@ void draw() {
         calibrationRun.draw();
     if (screen == Setlist)
         setlist();
+    using tour::preview::sc::Count;
+    const auto &careerVisit = tour::preview::run;
+    const auto countIn = rehearsal && careerVisit && careerVisit->part == tour::preview::Part::Duel
+                             ? careerVisit->sequence->frame().count
+                             : Count::None;
+    const auto countView = betimui::countPresentation(countIn, show::animated);
     if (screen == Play || screen == Paused)
         highway(sound.now() - offset, song(), videoOffset, performance::whammyAmount,
-                rehearsal ? rehearsal->extraNote(battle::Side::Player) : std::nullopt);
+                rehearsal ? rehearsal->extraNote(battle::Side::Player) : std::nullopt, countView.drumRest);
     if (screen == Play && rehearsal) {
-        showduel::drawDuelHud(rehearsal->duel, rehearsal->selected, game.hp, rehearsal->opponent().hp,
-                              returnPower, rehearsal->extraAvailable(), rehearsal->stringAvailable(),
-                              rehearsal->stealAvailable());
+        // Let Nina count in. The central shield covers her sticks until the fourth beat.
+        const auto *cut = rehearsal->cutAttempt();
+        if (countView.showDuelHud)
+            showduel::drawDuelHud(rehearsal->duel, rehearsal->selected, game.hp, rehearsal->opponent().hp,
+                                  returnPower, rehearsal->extraAvailable(), rehearsal->stringAvailable(),
+                                  rehearsal->stealAvailable(), cut && cut->state() == battle::CutState::Reserved);
+        if (cut)
+            showduel::drawCutCue(showduel::cutCue(*cut, rehearsal->duel, true, 0, bool(pad)));
         // A receipt replaces the offer only on the downbeat. Neither
         // the HUD nor a paused frame is allowed to settle the transfer.
         if (rehearsal->stealAvailable()) {
@@ -776,6 +805,8 @@ void draw() {
         for (int i = 0; i < 4; i++)
             chip(570, 405 + i * 88, 460, 76, opts[i], pick == i, 35);
     }
+    if (screen == Play || screen == Paused)
+        stageNotice.draw(ticks(), game.generation());
     if (screen == Results) {
         blit(stage);
         box(0, 0, 1600, 900, alpha(black, 148));
@@ -1335,10 +1366,8 @@ void run() {
                     continue;
                 if (screen == Play)
                     laneEvents.push(e, prior);
-                if (e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.sym == SDLK_F8) {
-                    show::animated = !show::animated;
-                    toast(show::animated ? "Palco animado" : "Palco estático");
-                }
+                if (e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.sym == SDLK_F8)
+                    toggleStage();
                 if (screen == Calibrate) {
                     if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
                         calibrationInput(OK, input::age(SDL_GetTicks(), e.common.timestamp));
