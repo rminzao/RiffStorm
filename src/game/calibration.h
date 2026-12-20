@@ -133,14 +133,14 @@ struct Session {
             poly({{755, 428}, {845, 428}, {923, 789}, {677, 789}}, C{34, 31, 32, 255});
             for (int side : {-1, 1})
                 stroke(800 + 45 * side, 428, 800 + 123 * side, 789, 3, dim);
-            oval(800, 754, 64, 29, ticks() < flashUntil ? cyan : yellow);
-            oval(800, 754, 58, 24, black);
-            stroke(631, 754, 969, 754, 5, white);
+            oval(800, hitY, 64, 29, ticks() < flashUntil ? cyan : yellow);
+            oval(800, hitY, 58, 24, black);
+            stroke(631, hitY, 969, hitY, 5, white);
             for (int i = 0; i < beats; i++) {
                 int d = first() + i * period() - at;
                 float y = noteY(float(d), horizon);
                 if (d <= horizon && y >= 428 && y <= 786)
-                    gem(800, y, (36 + .237f * (y - 231)) * .31f, yellow);
+                    gem(800, y, fretWidth(y) * .323f, yellow);
             }
         }
         small("Círculo ou Esc para cancelar", 800, 815, 18, dim, true);

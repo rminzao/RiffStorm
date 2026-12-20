@@ -9,6 +9,7 @@ inline Flags options = defaults;
 inline Pad device;
 inline PadAudio audio;
 inline Show show;
+inline float whammyAmount = 0;
 inline bool engaged = false;
 inline int hitAt = -5000, lastVoice = -5000, voiceMs = 0, lastPulse = 0;
 inline Uint64 lastRead = 0;
@@ -20,6 +21,7 @@ void stop() {
         SDL_GameControllerRumble(pad, 0, 0, 0);
     device.release(pad);
     audio.stop();
+    whammyAmount = 0;
     sound.whammy(0);
     lastRead = 0;
     voiceMs = lastPulse = 0;
@@ -66,6 +68,7 @@ void update(int t, int hits, int bpm, bool vibration) {
         game.activate(t);
 
     float bend = options[Whammy] && sustain ? device.motion.bend() : 0.f;
+    whammyAmount = bend;
     sound.whammy(bend);
     // Keep only instantaneous loudness. A short shout must be followed by silence to rearm.
     bool voice = false;

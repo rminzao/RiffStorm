@@ -542,7 +542,7 @@ void draw() {
     if (screen == Setlist)
         setlist();
     if (screen == Play || screen == Paused)
-        highway(sound.now() - offset, song(), videoOffset);
+        highway(sound.now() - offset, song(), videoOffset, performance::whammyAmount);
     if (screen == Play && performance::options[ds::Showman] && pad && !game.practice) {
         const auto &s = performance::show;
         bool fresh = sound.now() - offset - s.last < 800;
@@ -840,6 +840,14 @@ void test() {
     }
     check(calibrationRun.audio == 43 && calibrationRun.video == -15, "Medianas");
     check(noteY(0, calibrationRun.horizon) == 754, "Alvo");
+    for (int speed = 50; speed <= 300; speed += 5) {
+        int horizon = 175000 / speed;
+        check(noteY(0, horizon) == hitY && noteY(float(horizon), horizon) == skyline, "Alinhamento da pista");
+        for (int ms = 1; ms <= horizon; ++ms)
+            check(noteY(float(ms), horizon) < noteY(float(ms - 1), horizon), "Movimento da pista");
+    }
+    game.reset({{48465, 0, 0}}, 4);
+    check(canSkipIntro(0) && !canSkipIntro(introTarget()) && introTarget() == 46465, "Pular intro");
     report << "Calibração OK\n";
     report << "OK\n";
 }
