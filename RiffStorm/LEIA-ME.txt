@@ -1,0 +1,128 @@
+RIFFSTORM  /  ROCK BRASIL                                     MVP 1.2
+Windows 10 ou 11 de 64 bits
+
+PRIMEIRA PARTIDA
+
+1. Extraia a pasta inteira em um lugar onde possa salvar arquivos.
+   Deixe os dois executáveis, SDL2.dll, Arte e Musicas juntos.
+2. Conecte o controle. Abra RiffStorm.exe e entre em Configurações.
+   Pressione cada botão para iluminar o alvo correspondente.
+3. Volte ao menu e escolha Jogar > Asfalto. L1 e R1 mudam a dificuldade.
+   Comece no Normal. Aperte X para tocar. A primeira nota vem depois da contagem.
+4. Acerte a nota quando o centro dela cruzar a linha branca acima dos botões.
+   Não precisa palhetar. Mantenha as notas com cauda pressionadas até o fim.
+   Nas notas simultâneas, aperte todos os botões indicados juntos.
+
+CONECTAR O DUALSENSE
+
+USB   Use um cabo USB-C com transmissão de dados. Se o som mudar para o
+      controle, escolha os alto-falantes ou seu fone na saída do Windows
+      e reabra o jogo.
+Bluetooth   Desplugue o cabo. Com o controle desligado, segure Criar
+      (à esquerda do touchpad) e PS até a luz piscar. Em Configurações
+      do Windows > Bluetooth e dispositivos > Adicionar dispositivo >
+      Bluetooth, escolha o controle. O nome pode aparecer em inglês.
+
+O rodapé do menu exibe o nome do controle detectado. Você pode conectar
+o controle com o jogo aberto. Se outro controle aparecer, desconecte-o.
+Se houver comandos duplicados, feche o Steam Input ou o DS4Windows e
+reabra o jogo. O SDL lê o controle diretamente. A vibração é convencional
+e depende do dispositivo e da conexão.
+Guia Sony
+https://www.playstation.com/pt-br/support/hardware/pair-dualsense-controller-bluetooth/
+
+COMANDOS                           DUALSENSE             TECLADO
+
+Navegar                            Direcional            Setas
+Confirmar                          X                     Enter
+Voltar                             Círculo               Esc
+Mudar nível na setlist             L1 / R1               Esquerda / direita
+Prévia                             Triângulo             P
+Editar na setlist                  Quadrado              E
+Verde / vermelho / amarelo         L2 / L1 / R1          A / S / D
+Azul / laranja                     R2 / X                F / G
+Poder durante a partida            Quadrado              E
+Pausa                              Options               Espaço ou Esc
+Tela cheia                         Configurações         F11
+Alternar palco animado e estático                        F8
+
+O multiplicador sobe a cada dez notas em sequência até 4x. A partir de
+meia barra azul, use o poder para dobrá-lo por alguns segundos. Se o
+desempenho zerar, a rodada termina. Só partidas completas valem recorde.
+O perfil.json guarda preferências e recordes separados por música e nível.
+Esta edição usa novos placares para os mapas refeitos.
+
+NÍVEIS           CORES    PISTA AUTO     ACERTO      PERFEITO
+Fácil              3         0,85x       ±155 ms       ±75 ms
+Normal             4         1,00x       ±130 ms       ±55 ms
+Difícil            5         1,15x       ±105 ms       ±45 ms
+Expert             5         1,35x       ± 85 ms       ±35 ms
+Insano             5         1,60x       ± 65 ms       ±26 ms
+
+Em Configurações > Velocidade da pista, use esquerda ou direita para
+ajustar entre 0,50x e 3,00x. X ou Enter reativa AUTO. Isso altera apenas
+a velocidade visual da pista. O áudio mantém o andamento original.
+
+Para treinar, pause perto do solo e escolha Treinar trecho. O jogo passa
+a repetir 10 segundos em torno da pausa, sem eliminação ou recorde.
+Esquerda e direita deslocam o trecho em 8 segundos. Para encerrar o treino,
+pause e escolha Jogar faixa inteira ou Voltar à setlist.
+
+Se você ouve o ataque depois de a nota passar, aumente Atraso do áudio
+em Configurações. Se ouve antes, diminua. Ajuste em passos de 5 ms.
+Use essa opção para corrigir o sistema inteiro e o editor para uma
+nota específica.
+
+EDITOR DE NOTAS
+
+Abra RiffStormEditor.exe ou selecione Editar notas na setlist.
+Importar cria uma nova pasta com uma cópia local do MP3, WAV ou FLAC
+(1 segundo a 15 minutos). Também é possível arrastar o arquivo para a
+janela. Use o nome Artista - Título.mp3 para separar esses campos.
+A análise local sugere cinco mapas pelos ataques e pela distribuição
+de energia em bandas de frequência. A bateria e a voz podem afetar
+o resultado. Os mapas são um ponto de partida para a edição manual.
+
+• Use as setas ao lado do título para trocar de música. Clique no nível
+  para alternar entre os cinco mapas. Cada dificuldade é independente.
+• Clique na barra superior para percorrer a faixa inteira ou na onda
+  para posicionar a reprodução. Use a roda para zoom e PgUp / PgDn
+  para navegar por trechos. Espaço toca ou pausa. Home vai ao início.
+• Clique na grade vazia para criar. Arraste uma nota para movê-la
+  entre tempos e cores. Puxe a extremidade direita para sustentá-la.
+  Clique direito ou Delete exclui. Esc tira a seleção.
+• Com uma nota selecionada, setas esquerda e direita deslocam 1 ms.
+  Shift aumenta o passo para 10 ms. Ctrl + setas ajusta a duração.
+• Ctrl + Z desfaz. Ctrl + Y refaz. Ctrl + S salva. O arquivo .bak
+  preserva a versão anterior ao último salvamento.
+• Velocidade alterna entre 100%, 75%, 50% e 25%. O tom também muda.
+  Loop (L) repete a região visível. Testar trecho (T) abre a pista
+  com as alterações ainda não salvas. Esc ou Options volta ao editor.
+• Asfalto inclui guitarra isolada. Para outra música, use + Guitarra
+  para anexar uma faixa de guitarra com o mesmo início e duração.
+  Ouvir guitarra (G) troca de áudio. Nesse modo, Gerar notas sugere
+  um novo mapa só para o nível atual, usando a guitarra.
+  Esta versão não separa instrumentos automaticamente por IA.
+
+Depois de salvar, abra a faixa novamente no jogo. Se a música já estiver
+tocando, reinicie a partida. Nenhuma recompilação é necessária.
+
+FAIXAS
+
+Asfalto é uma composição instrumental original sintetizada para o MVP.
+Duração 1min13s, 144 BPM. Os mapas seguem os eventos da composição.
+Fácil 85 notas, Normal 153, Difícil 212, Expert 287, Insano 458.
+
+Na Sua Estante, de Pitty, usa a gravação fornecida pelo jogador.
+Duração 3min42s, 106 BPM. Fácil 213 notas, Normal 305, Difícil 519,
+Expert 815, Insano 1.059. Só Asfalto tem a guitarra isolada.
+
+PALCO
+
+O palco usa animação 2D quadro a quadro com oito poses por músico.
+O andamento da faixa guia as sequências. Luzes e plateia também respondem
+ao volume da gravação. A pausa e a velocidade de teste controlam o palco.
+O F8 alterna entre palco animado e original no jogo ou no editor.
+O movimento é uma coreografia musical, sem sincronização labial com letras.
+Ajuste o campo bpm em faixa.json para indicar o andamento de outros áudios.
+O jogo exibe capa.png quando ela existe na pasta da música.

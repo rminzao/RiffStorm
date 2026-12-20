@@ -1,0 +1,692 @@
+#include "partida.h"
+enum Screen { Menu, Setlist, Play, Paused, Results, Settings };
+Screen screen = Menu;
+int pick = 0, sel = 0, diff = 1, volume = 75, offset = 0, setting = 0;
+bool vibration = true;
+int scrollOverride = 0;
+int practiceStart = 0, practiceStop = 0;
+Chart practiceNotes;
+int scrollSpeed() { return scrollOverride ? scrollOverride : rules[diff].scroll; }
+void startPractice(int position) {
+    int start = clamp(position, 0, max(0, sound.duration() - 10000));
+    int end = min(sound.duration(), start + 10000);
+    Chart segment;
+    for (auto n : practiceNotes)
+        if (n.t >= start && n.t < end) {
+            n.d = min(n.d, end - n.t);
+            segment.push_back(n);
+        }
+    if (segment.empty()) {
+        toast("Escolha um trecho com notas.");
+        return;
+    }
+    sound.run(false);
+    practiceStart = start;
+    practiceStop = end;
+    game.reset(move(segment), diff, scrollSpeed(), true);
+    sound.seek(start - max(1300, game.horizon()));
+    screen = Play;
+    sound.run(true);
+}
+vector<Song> songs;
+string items[] = {"JOGAR", "EDITOR DE NOTAS", "CONFIGURAÇÕES", "SAIR"};
+J prefs = J::object();
+void persist() {
+    if (testing)
+        return;
+    prefs["volume"] = volume;
+    prefs["atraso"] = offset;
+    prefs["vibrar"] = vibration;
+    prefs["nivel"] = diff;
+    prefs["pista"] = scrollOverride;
+    saveJson("perfil.json", prefs);
+}
+Song &song() { return songs.at(sel); }
+string recordID() { return "v12/" + utf(song().dir.filename()) + "/" + diffFile[diff]; }
+void loadList() {
+    sound.run(false);
+    screen = Setlist;
+    auto v = library();
+    songs = move(v);
+    sel = clamp(sel, 0, max(0, int(songs.size()) - 1));
+}
+void play() {
+    auto chart = song().load(diff);
+    check(!chart.empty(), "Abra o editor e adicione notas nesta dificuldade.");
+    sound.set(decode(song().audio.c_str()));
+    check(chart.back().t < sound.duration(), "Há notas após o fim da música.");
+    game.reset(move(chart), diff, scrollSpeed());
+    screen = Play;
+    expiry = 0;
+    sound.seek(min(0, game.notes[0].t - max(2000, game.horizon())));
+    sound.run(true);
+}
+void editor() {
+    sound.run(false);
+    auto exe = fs::absolute("RiffStormEditor.exe");
+    wstring arg = L"--nivel " + to_wstring(diff);
+    if (!songs.empty())
+        arg += L" --musica \"" + song().dir.filename().wstring() + L"\"";
+    check((INT_PTR)ShellExecuteW(nullptr, L"open", exe.c_str(), arg.c_str(), nullptr, SW_SHOW) > 32,
+          "Não foi possível abrir RiffStormEditor.exe");
+}
+void pauseRound() {
+    screen = Paused;
+    pick = 0;
+    sound.run(false);
+}
+void handle(Action a) {
+    if (a == None)
+        return;
+    int dir = (a == Up || a == Left || a == LB) ? -1 : (a == Down || a == Right || a == RB) ? 1 : 0;
+    if (screen == Menu) {
+        if (dir)
+            pick = (pick + 4 + dir) % 4;
+        if (a == OK) {
+            if (pick == 0)
+                loadList();
+            else if (pick == 1)
+                editor();
+            else if (pick == 2) {
+                screen = Settings;
+                setting = 0;
+            } else
+                quit = true;
+        }
+    } else if (screen == Settings) {
+        if (a == Back) {
+            screen = Menu;
+            persist();
+            return;
+        }
+        if (a == Up || a == Down)
+            setting = (setting + dir + 6) % 6;
+        else if (dir || a == OK) {
+            if (setting == 0) {
+                volume = clamp(volume + dir * 5, 0, 100);
+                sound.gain(volume);
+            }
+            if (setting == 1)
+                offset = clamp(offset + dir * 5, -300, 300);
+            if (setting == 2) {
+                vibration = !vibration;
+                if (vibration && pad)
+                    SDL_GameControllerRumble(pad, 23000, 13000, 200);
+            }
+            if (setting == 3)
+                fullscreen();
+            if (setting == 4) {
+                if (a == OK)
+                    scrollOverride = 0;
+                else if (!scrollOverride)
+                    scrollOverride = clamp(rules[diff].scroll + dir * 5, 50, 300);
+                else
+                    scrollOverride = clamp(scrollOverride + dir * 5, 50, 300);
+            }
+            if (setting == 5) {
+                screen = Menu;
+                persist();
+            }
+        }
+    } else if (screen == Setlist) {
+        if (a == Back) {
+            sound.run(false);
+            screen = Menu;
+            pick = 0;
+            return;
+        }
+        if (a == Square) {
+            editor();
+            return;
+        }
+        if (songs.empty())
+            return;
+        if (a == Up || a == Down) {
+            sound.run(false);
+            sel = (sel + int(songs.size()) + dir) % int(songs.size());
+        } else if (dir) {
+            diff = (diff + dir + levels) % levels;
+            persist();
+        } else if (a == OK)
+            play();
+        else if (a == Triangle) {
+            if (sound.active())
+                sound.run(false);
+            else {
+                sound.set(decode(song().audio.c_str()));
+                sound.seek(min(8000, sound.duration() / 5));
+                sound.run(true);
+            }
+        }
+    } else if (screen == Play) {
+        if (a == Pause || a == Back)
+            pauseRound();
+        if (game.practice && (a == Left || a == Right)) {
+            startPractice(practiceStart + dir * 8000);
+            return;
+        }
+        if (a == Restart)
+            play();
+        if (a == Square)
+            game.activate(sound.now() - offset);
+    } else if (screen == Paused) {
+        if (dir)
+            pick = (pick + dir + 4) % 4;
+        if (a == Restart || (a == OK && pick == 1))
+            play();
+        else if (a == OK && pick == 2) {
+            if (!game.practice) {
+                practiceNotes = game.notes;
+                startPractice(sound.now() - 5000);
+            } else
+                startPractice(practiceStart);
+        } else if (a == OK && pick == 3)
+            loadList();
+        else if (a == Pause || a == Back || a == OK) {
+            screen = Play;
+            for (int i = 0; i < 5; i++)
+                game.held[i] = down(i);
+            sound.run(true);
+        }
+    } else if (screen == Results) {
+        if (a == OK || a == Restart)
+            play();
+        if (a == Back)
+            loadList();
+    }
+}
+int first() { return max(0, min(sel - 2, int(songs.size()) - 5)); }
+void click(bool move) {
+    if (screen == Menu) {
+        for (int i = 0; i < 4; i++)
+            if (over(36, 350 + 89 * i, 510, 81)) {
+                pick = i;
+                if (!move)
+                    handle(OK);
+                return;
+            }
+    } else if (screen == Paused) {
+        for (int i = 0; i < 4; i++)
+            if (over(570, 405 + i * 88, 460, 76)) {
+                pick = i;
+                if (!move)
+                    handle(OK);
+                return;
+            }
+    } else if (!move && screen == Settings) {
+        for (int i = 0; i < 6; i++)
+            if (over(238, 245 + i * 65, 1070, 58)) {
+                setting = i;
+                handle(mx < 905 ? Left : Right);
+                return;
+            }
+    } else if (!move && screen == Setlist) {
+        if (my >= 790)
+            handle(mx < 365 ? OK : mx < 840 ? Square : mx < 1220 ? Triangle : Back);
+        else if (my >= 650 && mx >= 853)
+            handle(mx < 1170 ? Left : Right);
+        else if (mx < 850 && my >= 166 && my < 716) {
+            int j = first() + (my - 166) / 110;
+            if (j < songs.size()) {
+                sel = j;
+                sound.run(false);
+            }
+        }
+    } else if (!move && screen == Results && my >= 635)
+        handle(mx < 800 ? OK : Back);
+}
+void title() {
+    blit(menuArt);
+    for (int i = 0; i < 4; i++) {
+        int y = 350 + 89 * i;
+        if (pick == i)
+            tape(36, y, 505, 81);
+        txt(items[i], 69, y + 39, 53, i == pick ? black : white, false, 444);
+    }
+    box(30, 778, 601, 92, alpha(black, 209));
+    small(pad ? string("Conectado   /   ") + SDL_GameControllerName(pad)
+              : "Teclado   /   Conecte o DualSense por USB ou Bluetooth",
+          53, 802, 19, cyan, false, 562);
+    txt(pad ? "X   SELECIONAR      DIRECIONAL   NAVEGAR" : "ENTER   SELECIONAR      SETAS   NAVEGAR", 49,
+        841, 25, white);
+}
+void settings() {
+    blit(menuArt);
+    box(0, 0, 1600, 900, alpha(black, 165));
+    box(205, 60, 1190, 784, alpha(black, 236));
+    tape(240, 93, 504, 80);
+    txt("CONFIGURAÇÕES", 265, 130, 54, black);
+    small(pad ? string("Controle   /   ") + SDL_GameControllerName(pad)
+              : "Conecte o DualSense via USB de dados ou Bluetooth",
+          245, 209, 23, cyan);
+    string names[] = {"VOLUME",     "ATRASO DO ÁUDIO",     "VIBRAÇÃO",
+                      "TELA CHEIA", "VELOCIDADE DA PISTA", "VOLTAR"};
+    string vals[] = {to_string(volume) + " %",
+                     to_string(offset) + " ms",
+                     vibration ? "LIGADA" : "DESLIGADA",
+                     "F11",
+                     scrollOverride ? scrollLabel(scrollOverride) : "AUTO",
+                     ""};
+    for (int i = 0; i < 6; i++) {
+        int y = 245 + 65 * i;
+        if (i == setting)
+            tape(236, y, 1109, 58);
+        C c = i == setting ? black : white;
+        txt(names[i], 265, y + 32, 35, c);
+        if (i != 5)
+            txt("<     " + vals[i] + "     >", 905, y + 32, 33, c, true);
+    }
+    small(setting == 4
+              ? "Esquerda e direita ajustam a pista. X ou Enter restaura o automático. O áudio mantém o "
+                "ritmo."
+              : "Teste os botões abaixo. Se você ouve a música depois das notas, aumente o atraso.",
+          800, 659, 20, white, true);
+    for (int i = 0; i < 5; i++) {
+        int x = 460 + 170 * i;
+        oval(x, 731, 58, 35, paint[i]);
+        if (!down(i))
+            oval(x, 731, 54, 31, black);
+        txt(keyName[i], x, 731, 29, down(i) ? black : white, true);
+        small(string(1, "ASDFG"[i]), x, 795, 20, dim, true);
+    }
+}
+void albumCover(const Song &track) {
+    static fs::path last;
+    static SDL_Texture *cover = nullptr;
+    if (track.dir != last) {
+        if (cover)
+            SDL_DestroyTexture(cover);
+        cover = nullptr;
+        last = track.dir;
+        const auto file = last / "capa.png";
+        std::error_code err;
+        if (fs::is_regular_file(file, err)) {
+            try {
+                cover = art(file.c_str());
+            } catch (const std::exception &) {
+                // Optional cover. Leave the built-in sleeve visible if this PNG is unreadable.
+            }
+        }
+    }
+    if (cover) {
+        box(895, 80, 532, 490, black);
+        blit(cover, 922, 86, 478, 478);
+        outline(921, 85, 480, 480, white);
+    }
+}
+void setlist() {
+    blit(setArt);
+    box(42, 145, 807, 610, C{18, 16, 16, 255});
+    if (songs.empty())
+        txt("IMPORTE SUA MÚSICA NO EDITOR", 440, 410, 37, white, true);
+    int f = first();
+    for (int i = f; i < min(f + 5, int(songs.size())); i++) {
+        int y = 166 + (i - f) * 110;
+        if (i == sel)
+            tape(56, y, 775, 102);
+        else
+            box(65, y, 750, 101, C{36, 32, 31, 255});
+        C c = sel == i ? black : white;
+        txt((i < 9 ? "0" : "") + to_string(i + 1), 80, y + 48, 37, c);
+        txt(upper(songs[i].title), 172, y + 35, 45, c, false, 626);
+        small(upper(songs[i].artist), 185, y + 78, 19, c, false, 600);
+    }
+    if (!songs.empty()) {
+        albumCover(song());
+        small(to_string(sel + 1) + " / " + to_string(songs.size()) + "     •     " +
+                  to_string(song().bpm) + " BPM",
+              86, 730, 19, dim);
+        small("RECORDE   " + to_string(prefs.value(recordID(), 0)), 584, 730, 19, cyan, false, 240);
+    }
+    box(895, 656, 551, 111, black);
+    chip(918, 678, 80, 65, pad ? "L1" : "<", false, 34);
+    chip(1344, 678, 80, 65, pad ? "R1" : ">", false, 34);
+    txt(diffName[diff], 1172, 692, 38, levelColor[diff], true, 326);
+    small(to_string(rules[diff].lanes) + " cores    /    " + scrollLabel(scrollSpeed()) + "    /    ±" +
+              to_string(rules[diff].window) + " ms",
+          1172, 737, 17, white, true, 330);
+    box(0, 781, 1600, 119, black);
+    string lab[] = {"JOGAR", "EDITAR NOTAS", sound.active() ? "PARAR" : "PRÉVIA", "VOLTAR"};
+    string k[] = {"ENTER", "E", "P", "ESC"};
+    int x[] = {70, 422, 882, 1255};
+    C col[] = {paint[3], {255, 99, 198, 255}, paint[0], red};
+    for (int i = 0; i < 4; i++) {
+        int a = x[i];
+        if (pad) {
+            oval(a, 841, 28, 28, col[i]);
+            oval(a, 841, 24, 24, black);
+            if (i == 0) {
+                stroke(a - 12, 829, a + 12, 853, 4, col[i]);
+                stroke(a - 12, 853, a + 12, 829, 4, col[i]);
+            }
+            if (i == 1)
+                outline(a - 13, 828, 26, 26, col[i]);
+            if (i == 2) {
+                stroke(a - 15, 852, a, 825, 3, col[i]);
+                stroke(a + 15, 852, a, 825, 3, col[i]);
+                stroke(a + 15, 852, a - 15, 852, 3, col[i]);
+            }
+            if (i == 3) {
+                oval(a, 841, 15, 15, col[i]);
+                oval(a, 841, 12, 12, black);
+            }
+        } else
+            small(k[i], a, 841, 22, col[i], true);
+        txt(lab[i], a + 44, 841, 38);
+    }
+}
+void draw() {
+    color(black);
+    SDL_RenderClear(ren);
+    if (screen == Menu)
+        title();
+    if (screen == Settings)
+        settings();
+    if (screen == Setlist)
+        setlist();
+    if (screen == Play || screen == Paused)
+        highway(sound.now() - offset, song());
+    if (screen == Play && game.practice) {
+        box(510, 22, 580, 80, alpha(black, 216));
+        txt("TREINO   " + fmt(practiceStart) + "  -  " + fmt(practiceStop), 800, 46, 28, yellow, true);
+        small("Esquerda / direita    trocar trecho     •     Sem recorde", 800, 80, 17, white, true);
+    }
+    if (screen == Paused) {
+        box(0, 0, 1600, 900, alpha(black, 185));
+        txt("PAUSA", 800, 291, 97, yellow, true);
+        string opts[] = {"CONTINUAR", game.practice ? "JOGAR FAIXA INTEIRA" : "REINICIAR",
+                         game.practice ? "REPETIR TRECHO" : "TREINAR TRECHO", "VOLTAR À SETLIST"};
+        small("Treino repete 10 segundos sem eliminação ou recorde.", 800, 370, 21, white, true);
+        for (int i = 0; i < 4; i++)
+            chip(570, 405 + i * 88, 460, 76, opts[i], pick == i, 35);
+    }
+    if (screen == Results) {
+        blit(stage);
+        box(0, 0, 1600, 900, alpha(black, 148));
+        box(358, 97, 884, 690, alpha(black, 236));
+        tape(489, 140, 622, 85);
+        txt(game.failed ? "FIM DE SHOW" : upper(song().title), 800, 181, 56, black, true, 558);
+        txt(diffName[diff] + "   /   " + to_string(game.hits) + " DE " + to_string(game.notes.size()) +
+                " NOTAS",
+            800, 268, 30, white, true);
+        txt(to_string(game.score), 800, 371, 111, white, true);
+        if (game.failed)
+            txt("DESEMPENHO ZERADO", 800, 485, 42, red, true);
+        else
+            for (int i = 0; i < 5; i++) {
+                float x = 600 + i * 100;
+                C c = game.pct() >= array<int, 5>{20, 45, 65, 85, 95}[i] ? yellow : shade(white, .22f);
+                for (int k = 0; k < 5; k++) {
+                    float a = 1.256637f * k - 1.5708f;
+                    poly({{x + 37 * cos(a), 485 + 37 * sin(a)},
+                          {x + 16 * cos(a + .77f), 485 + 16 * sin(a + .77f)},
+                          {x + 16 * cos(a - .77f), 485 + 16 * sin(a - .77f)},
+                          {x, 485}},
+                         c);
+                }
+                oval(x, 485, 13, 13, c);
+            }
+        small("Acerto   " + to_string(game.pct()) + "%        Perfeitas   " + to_string(game.perfect) +
+                  "        Maior combo   " + to_string(game.best),
+              800, 576, 26, cyan, true);
+        chip(417, 660, 365, 72, pad ? "X    TOCAR DE NOVO" : "ENTER    TOCAR DE NOVO", true, 30);
+        chip(818, 660, 365, 72, pad ? "CÍRCULO    SETLIST" : "ESC    SETLIST", false, 30);
+    }
+}
+void update() {
+    if (screen != Play)
+        return;
+    int t = sound.now() - offset;
+    int before = game.hits;
+    game.step(t, {down(0), down(1), down(2), down(3), down(4)});
+    if (vibration && pad && game.hits != before)
+        SDL_GameControllerRumble(pad, 5000, 8000, 45);
+    if (game.practice) {
+        if (t >= practiceStop || !sound.active())
+            startPractice(practiceStart);
+        return;
+    }
+    if (game.failed) {
+        sound.run(false);
+        sound.boo();
+        screen = Results;
+        return;
+    }
+    if (!sound.active()) {
+        screen = Results;
+        prefs[recordID()] = max(game.score, prefs.value(recordID(), 0));
+        persist();
+    }
+}
+void test() {
+    ofstream report("teste-jogo.txt");
+    if (pad) {
+        SDL_GameControllerClose(pad);
+        pad = nullptr;
+    }
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    int device = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, SDL_CONTROLLER_AXIS_MAX,
+                                           SDL_CONTROLLER_BUTTON_MAX, 0);
+    check(device >= 0, "Conexão virtual");
+    pad = SDL_GameControllerOpen(device);
+    check(pad, "Leitura do controle virtual");
+    auto joy = SDL_GameControllerGetJoystick(pad);
+    auto input = [&](int lane) {
+        SDL_JoystickSetVirtualAxis(joy, SDL_CONTROLLER_AXIS_TRIGGERLEFT, lane == 0 ? 32767 : -32768);
+        SDL_JoystickSetVirtualAxis(joy, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, lane == 3 ? 32767 : -32768);
+        SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_LEFTSHOULDER, lane == 1);
+        SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, lane == 2);
+        SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_A, lane == 4);
+        SDL_JoystickUpdate();
+    };
+    for (int lane = -1; lane < 5; lane++) {
+        input(lane);
+        for (int i = 0; i < 5; i++)
+            check(down(i) == (lane == i), "Mapeamento virtual " + keyName[i]);
+    }
+    input(-1);
+    report << "L2 L1 R1 R2 X OK\n";
+    int used[3] = {};
+    for (int tick = 0; tick < 64; tick++) {
+        auto frame = show::choreography(.25f * tick, false, false);
+        used[0] |= 1 << frame.lead;
+        used[1] |= 1 << frame.bass;
+        used[2] |= 1 << frame.drums;
+    }
+    check(used[0] == 255 && used[1] == 255 && used[2] == 255, "Quadros da banda");
+    report << "Banda: 24 poses OK\n";
+    draw();
+    shot("menu");
+    handle(OK);
+    draw();
+    shot("set");
+    for (sel = 0; sel < songs.size(); sel++) {
+        auto name = song().dir.filename();
+        if (name != L"Asfalto" && name != L"Pitty")
+            continue;
+        report << utf(name.wstring()) << "\n";
+        screen = Setlist;
+        diff = 0;
+        handle(LB);
+        check(diff == 4, "Insano");
+        draw();
+        shot("set-" + utf(name.wstring()));
+        handle(RB);
+        check(diff == 0, "Volta");
+        for (diff = 0; diff < levels; diff++) {
+            play();
+            sound.run(false);
+            auto &v = game.notes;
+            check(game.lanes == rules[diff].lanes && game.scroll == rules[diff].scroll,
+                  "Perfil do nível");
+            check(sound.speed == 1.0, "Áudio alterado");
+            int cursor = 0;
+            array<int, 5> release{};
+            for (int t = 0; t < sound.duration(); t += 10) {
+                while (cursor < v.size() && v[cursor].t <= t) {
+                    auto n = v[cursor++];
+                    release[n.l] = n.t + max(50, n.d);
+                }
+                array<bool, 5> buttons{};
+                for (int i = 0; i < 5; i++)
+                    buttons[i] = release[i] > t;
+                game.step(t, buttons);
+                if (game.power == 100)
+                    game.activate(t);
+                if (diff == 4 && t == (sel == 0 ? 34540 : 67430)) {
+                    sound.seek(t);
+                    draw();
+                    shot("insano-" + utf(name.wstring()));
+                }
+                if (diff == 2 && t == 34540) {
+                    sound.seek(t);
+                    draw();
+                    shot("jogo");
+                }
+            }
+            check(game.hits == v.size() && game.perfect == v.size() && game.pct() == 100 &&
+                      game.best == v.size(),
+                  "Notas");
+            if (diff == 2) {
+                screen = Results;
+                draw();
+                shot("resultado");
+            }
+            report << diff << " " << game.hits << " acertos\n";
+        }
+    }
+    sel = 0;
+    diff = 4;
+    game.reset({{1000, 0, 0}}, diff);
+    game.step(934, {true, false, false, false, false});
+    check(!game.hits, "Janela antecipada");
+    game.reset({{1000, 0, 0}}, diff);
+    game.step(1065, {true, false, false, false, false});
+    check(game.hits == 1, "Janela tardia");
+    play();
+    sound.seek(15500);
+    pauseRound();
+    draw();
+    shot("pause");
+    pick = 2;
+    handle(OK);
+    check(game.practice && screen == Play, "Treino");
+    int position = practiceStart;
+    draw();
+    shot("treino");
+    sound.seek(practiceStop);
+    update();
+    check(game.practice && sound.now() < position, "Loop");
+    handle(Right);
+    check(practiceStart > position, "Avanço");
+    handle(Restart);
+    check(!game.practice, "Sair do treino");
+    sound.seek(20000);
+    update();
+    check(screen == Results && game.failed, "Derrota");
+    draw();
+    shot("derrota");
+    report << "Janela, treino, derrota OK\n";
+    diff = 2;
+    play();
+    SDL_Delay(120);
+    check(sound.now() > 0, "Callback");
+    sound.run(false);
+    auto n = game.notes.front();
+    input(n.l);
+    game.step(n.t, {down(0), down(1), down(2), down(3), down(4)});
+    check(game.hits == 1, "Acerto de controle");
+    input(-1);
+    game.step(n.t + 25, {});
+    check(game.broken == 1, "Sustentada solta");
+    game.step(n.t + 1400, {});
+    check(game.combo == 0 && game.hp < 55, "Erro");
+    pauseRound();
+    handle(Pause);
+    check(sound.active(), "Pausa");
+    pauseRound();
+    auto frozen = sound.now();
+    draw();
+    SDL_Delay(50);
+    check(sound.now() == frozen, "Pausa no palco");
+    show::animated = false;
+    draw();
+    show::animated = true;
+    handle(Pause);
+    game.practice = false;
+    game.failed = false;
+    game.hp = 100;
+    game.state.assign(game.notes.size(), 1);
+    sound.seek(sound.duration());
+    SDL_Delay(120);
+    update();
+    check(screen == Results, "Fim");
+    SDL_JoystickDetachVirtual(device);
+    padScan();
+    check(!pad || SDL_GameControllerGetAttached(pad), "Desconexão");
+    screen = Settings;
+    setting = 4;
+    handle(Right);
+    check(scrollOverride == 120, "Velocidade manual");
+    handle(OK);
+    check(scrollOverride == 0, "Velocidade automática");
+    draw();
+    shot("config");
+    report << "OK\n";
+}
+void run() {
+    show::loadStage();
+    if (!testing && fs::exists("perfil.json"))
+        try {
+            prefs = readJson("perfil.json");
+            diff = clamp(prefs.value("nivel", 1), 0, levels - 1);
+            scrollOverride = prefs.value("pista", 0);
+            if (scrollOverride < 50 || scrollOverride > 300)
+                scrollOverride = 0;
+            volume = clamp(prefs.value("volume", 75), 0, 100);
+            offset = clamp(prefs.value("atraso", 0), -300, 300);
+            vibration = prefs.value("vibrar", true);
+        } catch (...) {
+            prefs = J::object();
+        }
+    sound.gain(testing ? 0 : volume);
+    songs = library();
+    if (testing) {
+        test();
+        return;
+    }
+    while (!quit) {
+        auto start = ticks();
+        SDL_Event e;
+        try {
+            while (SDL_PollEvent(&e)) {
+                bool hadPad = pad;
+                commonEvent(e);
+                if (e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.sym == SDLK_F8) {
+                    show::animated = !show::animated;
+                    toast(show::animated ? "Palco animado" : "Palco estático");
+                }
+                if (e.type == SDL_QUIT)
+                    quit = true;
+                if (screen == Play &&
+                    ((hadPad && !pad) ||
+                     (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST)))
+                    pauseRound();
+                if (screen == Setlist && e.type == SDL_WINDOWEVENT &&
+                    e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)
+                    loadList();
+                if (e.type == SDL_MOUSEBUTTONDOWN || e.type == SDL_MOUSEMOTION)
+                    click(e.type == SDL_MOUSEMOTION);
+                handle(action(e));
+            }
+            update();
+        } catch (exception &err) {
+            toast(err.what(), 4500);
+        }
+        draw();
+        present();
+        if (ticks() - start < 4)
+            SDL_Delay(4);
+    }
+}
+int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) { return program("RiffStorm  /  Rock Brasil", run); }
