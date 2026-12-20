@@ -8,9 +8,9 @@
 - [x] R02 · Interface. Alinhar pista e calibração, preservar a leitura de solos e separar recordes com ajuda.
 - [x] M01 · Arranjos. Revisar Sunshine e preparar cinco níveis de November Rain, com opção de pular o piano inicial.
 - [x] M02 · Arranjos. Auditar as subidas de Like a Stone a partir de 183693 ms sem deslocar o solo manual.
-- [ ] M03 · Arranjos. Revisar a introdução de Thunderstruck, depois Pitty, Slow Ride, School’s Out, Best Shot e Asfalto. Comparar repetição, distribuição por botão e acorde por dificuldade.
+- [x] M03 · Arranjos. Revisar a introdução de Thunderstruck, depois Pitty, Slow Ride, School’s Out, Best Shot e Asfalto. Comparar repetição, distribuição por botão e acorde por dificuldade.
 - [x] S01 · Áudio. Destacar a guitarra no 4× e no poder, com recuperação no acerto e controle de pico.
-- [ ] R03 · Ritmo. Marcar ligados de subida e descida em frases específicas. Preservar o toque convencional e validar a recuperação depois de erro.
+- [x] R03 · Ritmo. Marcar ligados de subida e descida em frases específicas. Preservar o toque convencional e validar a recuperação depois de erro.
 
 ## 2. Primeiro capítulo e palco
 
@@ -18,12 +18,14 @@
 - [x] C02 · Roteiro e interface. Integrar a garagem, a oferta do bar, o equipamento e os resultados ao menu principal.
 - [x] P01 · Palco. Validar a cena 3D e a ponte nativa no executável do Windows.
 - [ ] P02 · Vistoria. Comparar latência e leitura entre clientes, em USB e Bluetooth, antes de escolher como integrar a cena ao jogo completo.
-- [ ] C03 · Dados. Introduzir perfis, backups, migração com teste de restauração, calendário e vínculo entre personagens.
+- [x] C03 · Dados. Permitir três bandas com cópias por marco, prévia e restauração testada na ausência do arquivo principal.
+- [ ] C07 · Dados. Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 
 ## 3. Brasil na estrada
 
 - [ ] C04 · Roteiro. Escrever ramificações do primeiro contrato, cachê, equipe e repercussão do show da garagem. Voltar a escolhas antigas depois de várias cidades.
 - [ ] C05 · Economia. Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
+- [x] B02 · Roteiro. Definir o primeiro duelo em Betim, seus ataques, defesas, escolhas e consequências em [[Design/Duelo]].
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

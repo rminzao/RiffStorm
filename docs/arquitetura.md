@@ -51,3 +51,11 @@ O sinal original permanece inalterado fora dos efeitos. Durante um erro, o jogo 
 O CTest usa diretórios isolados nos testes de interface, exercita sessões completas e verifica movimento, acordes, tempo, mistura e canais hápticos. Para avaliar uma biblioteca já preparada, execute `build/bin/Release/library_test.exe "E:\Jogos\RiffStorm"`. O argumento é a pasta que contém `Musicas`. O teste valida a jogabilidade, sem aferir fidelidade por ouvido.
 
 Os gestos usam acelerômetro e giroscópio da SDL2. Os relatórios específicos para controle Sony PS5 seguem os formatos do [driver SDL2](https://github.com/libsdl-org/SDL/blob/SDL2/src/joystick/hidapi/SDL_hidapi_ps5.c) e do [exemplo da SDL](https://github.com/libsdl-org/SDL/blob/SDL2/test/testgamecontroller.c). A saída tátil USB é experimental e exige quatro canais. Os dois canais dianteiros ficam silenciosos nesse fluxo. O microfone é opcional e usa somente a amplitude local, sem armazenamento.
+
+## Compatibilidade dos mapas e das carreiras
+
+O quarto inteiro opcional de cada nota registra toque comum (0, também implícito), hammer-on (1) ou pull-off (2). Carregamento e editor validam a sequência em src/rhythm/legato.h. A ponte C do palco mantém três campos. O ensaio em SDL inclui o ataque que inicia a frase mesmo se o recorte começar na volta.
+
+O diretório Perfil contém a primeira vaga. Banda2 e Banda3 são subdiretórios independentes, cada um com carreira.sqlite3 e Backups. O índice em carreiraAtiva seleciona a banda. Slots valida cada marco pela versão e identidade do banco, integridade e reprodução dos eventos. A prévia só lê o banco. A restauração exige destino ausente e confirmação. O banco existente, mesmo ilegível, permanece intocado. Uma cópia local não protege contra a perda do disco.
+
+Um show em andamento usa Store(path, before). SQLite abre o banco existente sem permissão de criação e compara o estado dentro da transação de escrita. Se uma confirmação se perder, repetir o mesmo resultado apenas devolve o estado já salvo. Uma falha na cópia posterior avisa sem reverter o cachê. Se a gravação do resultado falhar, a tela oferece nova tentativa e permite confirmar a saída sem o pagamento pendente.

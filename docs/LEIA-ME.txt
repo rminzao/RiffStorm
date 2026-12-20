@@ -22,8 +22,18 @@ financiar um captador melhor antes de tocar no Bar do Viaduto.
 O segundo show usa Na Sua Estante quando a faixa local Pitty está
 instalada. A demo usa Asfalto nos dois shows.
 
-A carreira fica em Perfil/carreira.sqlite3. Feche o jogo antes de
-copiar a pasta Perfil e o arquivo perfil.json para um backup.
+Na carreira, Triângulo ou P alterna entre três bandas independentes.
+O cartão da direita mostra a banda ativa. A primeira usa o banco
+Perfil/carreira.sqlite3. As outras usam as pastas Banda2 e Banda3
+dentro de Perfil. Calibração e recordes da setlist são compartilhados.
+
+A pasta Backups da banda guarda cópias após as decisões, a compra
+e os shows. Se faltar o arquivo principal, confira os atributos na tela
+antes de confirmar a restauração. Na tela de resultado, o jogo oferece
+restaurar a etapa anterior quando ela coincide com o início do show.
+Se a gravação falhar, X ou Enter tenta de novo. Voltar duas vezes
+descarta esse resultado. O jogo preserva um arquivo danificado.
+Para uma cópia externa, feche o jogo e guarde Perfil e perfil.json.
 A carreira desta prévia inclui dois shows e uma escolha permanente.
 
 CONECTAR O DUALSENSE
@@ -143,6 +153,16 @@ Esc ou Círculo cancela antes da conclusão sem substituir os ajustes.
 Toques muito irregulares exigem repetir só a etapa atual. Os valores
 incluem a sua percepção do ritmo e a resposta do equipamento.
 
+LIGADOS
+
+Na abertura de Thunderstruck, do Normal em diante, procure o centro
+branco com seta. Toque a primeira cor normalmente. Na seta para cima,
+mantenha a primeira cor e pressione a próxima. Na seta para baixo,
+solte a cor de cima para voltar à que ficou segurada. Por exemplo,
+segure L2, some L1 e solte L1 sem tirar o dedo do L2. Cada gesto tem
+seu tempo. Também dá para tocar cada cor em separado. Depois de um
+erro, retome com um toque comum.
+
 EDITOR DE NOTAS
 
 Abra RiffStormEditor.exe ou selecione Editar notas na setlist.
@@ -165,6 +185,9 @@ Jogar e editar faixas prontas independe da instalação de Python.
 • Clique na grade vazia para criar. Arraste uma nota para movê-la
   entre tempos e cores. Puxe a extremidade direita para sustentá-la.
   Clique direito ou Delete exclui. Esc tira a seleção.
+• Selecione a segunda nota de uma subida curta. H marca o ligado.
+  Faça o mesmo na volta e use T para testar. H também remove a marca.
+  Para ligar, use notas simples, sem cauda e a até 600 ms de distância.
 • Com uma nota selecionada, setas esquerda e direita deslocam 1 ms.
   Shift aumenta o passo para 10 ms. Ctrl + setas ajusta a duração.
 • Ctrl + Z desfaz. Ctrl + Y refaz. Ctrl + S salva. O arquivo .bak

@@ -4,7 +4,7 @@ Jogo de ritmo local em C++20 e editor de notas separado para Windows x64. A demo
 
 ## Primeira partida
 
-**Jogar** abre a seleção de música e dificuldade. **Carreira** começa em Contagem, na garagem da Nina. Escolha entre ensaiar e divulgar o show. O caixa, a reputação, o entrosamento e o captador mudam o segundo show. A prévia termina no Bar do Viaduto. O progresso fica no banco local `Perfil/carreira.sqlite3`.
+**Jogar** abre a seleção de música e dificuldade. **Carreira** começa em Contagem, na garagem da Nina. Escolha entre ensaiar e divulgar o show. O caixa, a reputação, o entrosamento e o captador mudam o segundo show. A prévia termina no Bar do Viaduto. Use **Triângulo** ou **P** na carreira para alternar entre três bandas com cópias independentes. A primeira mantém o banco local `Perfil/carreira.sqlite3`.
 
 Use **L2, L1, R1, R2 e X** ou **A, S, D, F e G**. A ajuda de ritmo vem ligada e tem recordes separados. No Expert ela aceita até 130 ms de diferença. O jogo também aceita acordes com os dedos chegando em momentos próximos. Em músicas com introdução longa, Triângulo ou P avança para perto do primeiro ataque.
 
@@ -31,6 +31,7 @@ Veja o [manual](docs/LEIA-ME.txt). O jogo procura a biblioteca em `Musicas` ao l
 ## Áudio e controle
 
 - Guitarra isolada, alavanca, falha seletiva e plateia reativa. No editor, use **G** para ouvir a guitarra.
+- Ligados opcionais em Thunderstruck a partir do Normal. A seta para cima pede manter a cor anterior e somar a próxima. Na volta, solte o botão mais alto no pulso. **H** no editor marca a nota selecionada. **T** testa a sequência.
 - Em **Configurações → DualSense**, ajuste inclinação, iluminação, gatilhos, resposta tátil USB, pulso e modo Showman. Microfone opcional, desligado por padrão. [Detalhes e limites](docs/LEIA-ME.txt).
 - [Análise local e arquitetura](docs/arquitetura.md). Para importar com IA, execute `IA/Instalar.cmd` ao lado do jogo com o uv instalado. A primeira instalação baixa as dependências e os pesos. Com a IA instalada, arraste uma música até o editor.
 

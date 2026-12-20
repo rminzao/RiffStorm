@@ -10,9 +10,13 @@ O aplicativo principal é RiffStorm.exe. RiffStormEditor.exe roda separadamente.
 
 ## Tempo, entrada e áudio
 
-O relógio do jogo usa a posição de leitura da faixa em amostras, convertida a milissegundos. A fila de entrada calcula a idade do evento SDL, preserva pressionamentos e solturas na ordem e combina teclado e controle por cor. O quadro termina com uma fotografia das teclas físicas. A posição da pista usa o ajuste de vídeo. O acerto usa o ajuste de áudio. Uma nota é uma tripla com instante em ms, coluna de zero a quatro e duração em ms. Um acorde compartilha o instante.
+O relógio do jogo usa a posição de leitura da faixa em amostras, convertida a milissegundos. A fila de entrada calcula a idade do evento SDL, preserva pressionamentos e solturas na ordem e combina teclado e controle por cor. O quadro termina com uma fotografia das teclas físicas. A posição da pista usa o ajuste de vídeo. O acerto usa o ajuste de áudio. Cada nota contém o instante em ms, a coluna de zero a quatro e a duração em ms. O quarto campo opcional do editor e do jogo SDL é 1 para hammer-on e 2 para pull-off. A ausência de marcação ou 0 indica toque comum. Um acorde compartilha o instante.
 
 O importador local procura IA/.venv/Scripts/python.exe. O modelo htdemucs_6s recebe áudio estéreo, extrai a guitarra e gera cinco mapas. O arquivo faixa.json é publicado ao fim. Confira o procedimento de seleção de âncoras em tools/charts/README.md. A gravação e o mapa precisam ser da mesma edição da música.
+
+## Carreiras independentes
+
+Na primeira vaga, preserve Perfil/carreira.sqlite3. As vagas seguintes guardam o banco em Perfil/Banda2 e Perfil/Banda3. O valor carreiraAtiva de perfil.json escolhe a vaga. As preferências continuam compartilhadas. Em Backups, os marcos registram decisão, garagem, captador e bar. A restauração mantém bancos existentes intactos. Uma cópia local no mesmo disco só cobre alguns tipos de perda.
 
 ## Ponte do palco
 

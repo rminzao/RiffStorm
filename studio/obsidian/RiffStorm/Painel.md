@@ -4,10 +4,15 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**8 de 20 tarefas concluídas** · 10 decisões registradas
+**12 de 22 tarefas concluídas** · 15 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D015 · Reservar quatro segundos para a defesa em Betim|D015 · Reservar quatro segundos para a defesa em Betim]]
+- [[Decisoes/Registro#D014 · Separar as bandas e proteger o cachê|D014 · Separar as bandas e proteger o cachê]]
+- [[Decisoes/Registro#D013 · Mostrar o baterista acima da pista|D013 · Mostrar o baterista acima da pista]]
+- [[Decisoes/Registro#D012 · Distinguir a guitarra das subdivisões da base|D012 · Distinguir a guitarra das subdivisões da base]]
+- [[Decisoes/Registro#D011 · Conservar o gesto que abre uma frase|D011 · Conservar o gesto que abre uma frase]]
 - [[Decisoes/Registro#D010 · Repor as tarefas por entrega|D010 · Repor as tarefas por entrega]]
 - [[Decisoes/Registro#D009 · Separar a sessão de build das credenciais pessoais|D009 · Separar a sessão de build das credenciais pessoais]]
 - [[Decisoes/Registro#D008 · Verificar o conteúdo da captura|D008 · Verificar o conteúdo da captura]]
@@ -21,10 +26,8 @@ Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
 ## Próximas entregas
 
-- **M03 · Arranjos** — Revisar a introdução de Thunderstruck, depois Pitty, Slow Ride, School’s Out, Best Shot e Asfalto. Comparar repetição, distribuição por botão e acorde por dificuldade.
-- **R03 · Ritmo** — Marcar ligados de subida e descida em frases específicas. Preservar o toque convencional e validar a recuperação depois de erro.
 - **P02 · Vistoria** — Comparar latência e leitura entre clientes, em USB e Bluetooth, antes de escolher como integrar a cena ao jogo completo.
-- **C03 · Dados** — Introduzir perfis, backups, migração com teste de restauração, calendário e vínculo entre personagens.
+- **C07 · Dados** — Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 - **C04 · Roteiro** — Escrever ramificações do primeiro contrato, cachê, equipe e repercussão do show da garagem. Voltar a escolhas antigas depois de várias cidades.
 - **C05 · Economia** — Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
 - **B01 · Duelo** — Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
