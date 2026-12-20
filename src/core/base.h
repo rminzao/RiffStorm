@@ -179,9 +179,11 @@ struct Sound {
     GuitarBus guitar;
     void hit(int combo) {
         Lock l(id);
-        guitar.duck = 0;
-        if (combo > 0 && combo % 40 == 0)
-            guitar.cheer = 39690;
+        guitar.hit(combo);
+    }
+    void presence(int combo, bool activePower) {
+        Lock l(id);
+        guitar.presence(combo, activePower);
     }
     void cheer() {
         Lock l(id);
@@ -196,7 +198,7 @@ struct Sound {
     double pos = 0, speed = 1;
     bool playing = false;
     float volume = .76f;
-    int loopA = 0, loopB = 0, effect = 0, crowdFrames = 0;
+    int loopA = 0, loopB = 0, crowdFrames = 0;
     void boo() {
         Lock l(id);
         crowdFrames = 44100;
@@ -227,14 +229,7 @@ struct Sound {
             int k = (int)pos;
             if (playing)
                 guitar.tick();
-            float fx = playing ? guitar.audience() : 0.f;
-            if (effect > 0) {
-                float time = 1 - effect / 6500.f;
-                float a = time * (126.f - 52.f * time);
-                fx += .077f * (sin(a) + .42f * sin(2.09f * a) + .34f * sin(5.11f * a)) * (1 - time);
-            }
-            if (effect > 0)
-                --effect;
+            float fx = playing ? guitar.audience() + guitar.errorSound() : 0.f;
             if (crowdFrames > 0) {
                 // Short, detuned descending crowd vowel. No additional audio files.
                 float t = (44100 - crowdFrames) / 44100.f;
@@ -271,7 +266,7 @@ struct Sound {
         guitar.reset();
         pos = 0;
         playing = false;
-        crowdFrames = effect = loopA = loopB = 0;
+        crowdFrames = loopA = loopB = 0;
         speed = 1;
     }
     int duration() const { return (int)(data.size() / 88.2); }
@@ -300,10 +295,9 @@ struct Sound {
         Lock l(id);
         volume = value / 100.f;
     }
-    void mistake() {
+    void mistake(int kind = 0) {
         Lock l(id);
-        effect = 6500;
-        guitar.duck = 17640;
+        guitar.mistake(kind);
     }
     void loop(int a = 0, int b = 0) {
         Lock l(id);

@@ -612,6 +612,7 @@ void update() {
     int before = game.hits;
     laneEvents.advance(game, t, SDL_GetTicks(), input::keyboard(), input::controller(pad));
     performance::update(t, before, song().bpm, vibration);
+    sound.presence(game.combo, game.boost > t);
     if (game.practice) {
         if (t >= practiceStop || !sound.active())
             startPractice(practiceStart);
