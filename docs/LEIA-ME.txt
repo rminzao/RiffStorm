@@ -91,8 +91,18 @@ escolha CONVERSAR COM JÔ. Você pode adiar a ajuda ou confirmar
 a montagem. Ajudar libera a bancada sem gastar dinheiro e mantém
 a passagem que você fez com Lia.
 
-Em Sete Lagoas o ensaio ainda termina na portaria. Se recusar as
-datas, ele termina na garagem. A prévia não salva o capítulo 2.
+Em Sete Lagoas o ensaio ainda termina na portaria. A prévia não
+salva o capítulo 2.
+
+FITA DA GARAGEM   /   CONTAGEM
+Recuse todas as datas na mesa e escolha ENSAIAR A FITA. Escolha
+Asfalto curta (cerca de 37 s, sem solo) ou integral (1 min 13 s,
+com solo). Na tela de resultado, Quadrado ou R repete a mesma
+versão. X ou Enter troca de versão. Círculo ou Esc sai do ensaio.
+
+O ensaio não grava o microfone, não envia a fita e não paga cachê.
+A seleção de Sabará continua pendente. Se a música parar antes do
+fim, escolha a versão de novo.
 
 DUELO DE BETIM   /   ENSAIO COM JÔ
 
