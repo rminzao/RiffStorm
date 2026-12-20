@@ -1,0 +1,38 @@
+RIFFSTORM    /    MP3 E MP4 NO WINDOWS
+
+1. Extraia a pasta completa. Abra Abrir.cmd com dois cliques.
+2. Cole o link de um vídeo ou escolha uma faixa pelo número. T tenta as seis.
+   A converte um arquivo local. Enter sem preencher sai do programa.
+3. Escolha 1 para MP3 ou 2 para vídeo MP4 com som. Aperte Enter.
+4. Os arquivos vão para Audios ou Videos, junto do script. Se o nome
+   já existir, o script mantém o arquivo anterior.
+
+Para tocar uma faixa no RiffStorm, arraste o MP3 até RiffStormEditor.exe
+já aberto. A importação aceita áudio de 1 segundo a 15 minutos e sugere
+cinco mapas editáveis. Se a música já está no jogo, basta escolher Jogar.
+As opções numeradas apontam para os áudios de estúdio. Para obter um
+clipe com imagens em movimento, cole o link do próprio clipe.
+
+Use apenas conteúdo que você tem autorização para baixar. Envie o link
+de um vídeo por vez. A lista de reprodução é ignorada. Se o YouTube
+pedir verificação ou login, o programa para. Ele não lê os cookies do
+navegador. A conversão local continua disponível pela opção A.
+
+O MP3 usa 320 kb/s quando há conversão. Se o áudio já for MP3, ele é
+copiado na qualidade de origem. A conversão não recupera detalhes da
+gravação original. O MP4 dá preferência a até 1080p, H.264 com som AAC.
+A qualidade disponível depende do vídeo de origem.
+
+LINHA DE COMANDO
+
+Abrir.cmd --listar
+Abrir.cmd --faixa 3 --formato mp3
+Abrir.cmd --url "https://www.youtube.com/watch?v=lhg9bYNLvOg" --formato mp4
+Abrir.cmd --todas --formato mp3
+Abrir.cmd --arquivo "C:\Musicas\show.mp4" --formato mp3 --destino "C:\Musicas"
+
+Em outro PC, instale Python 3.9 ou superior e deixe yt-dlp, ffmpeg e
+ffprobe disponíveis no PATH. Abra um terminal novo depois da instalação.
+O atalho também reconhece o Python local do Codex. O script funciona com
+a biblioteca padrão do Python e os três programas externos. Para executá-lo
+sem o atalho, use python Baixar.py.
