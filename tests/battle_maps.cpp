@@ -1,5 +1,6 @@
 #include "base.h"
 #include "../src/battle/duel.h"
+#include "../src/battle/opponent.h"
 #include <iostream>
 
 namespace {
@@ -7,6 +8,26 @@ using battle::Defense;
 using battle::Duel;
 using battle::Power;
 using battle::Side;
+
+// Exercise the authored sustains and chord transitions with an irregular host
+// clock. The opponent's input tape must not depend on rendering cadence.
+void compareReplays(int level, const Chart &notes) {
+    battle::Opponent live(notes, level, 2006), stepwise(notes, level, 2006);
+    check(live.replay() == stepwise.replay(), "Sequência de Jô mudou");
+    for (int stamp = 0; stamp < 80000; stamp += 311)
+        live.advance(stamp);
+    live.advance(80000);
+    for (int stamp = 0; stamp <= 80000; stamp += 5)
+        stepwise.advance(stamp);
+    const auto &a = live.music();
+    const auto &b = stepwise.music();
+    check(!a.failed && !b.failed && a.held == rhythm::Keys{} && b.held == rhythm::Keys{} &&
+              std::find(a.state.begin(), a.state.end(), 0) == a.state.end(),
+          "Fita de Jô incompleta no fim da segunda rodada");
+    check(a.hits && a.hits == b.hits && a.mistakes == b.mistakes && a.score == b.score && a.best == b.best &&
+              a.hp == b.hp && a.state == b.state,
+          "A cadência mudou o resultado de Jô");
+}
 
 // The generated chart is the sole source of onsets for both musicians.
 // A fully played chord is judged once, irrespective of the number of lanes.
@@ -17,6 +38,7 @@ void playMap(int level, const Chart &notes, bool defend) {
     constexpr Side player = Side::Player, rival = Side::Rival;
     int attacks[2]{}, guards[2]{}, replies[2]{};
     bool armed[2]{};
+    int previews = 0;
     for (size_t i = 0; i < notes.size();) {
         const int t = notes[i].t;
         rhythm::Keys keys{};
@@ -25,6 +47,17 @@ void playMap(int level, const Chart &notes, bool defend) {
         session.step(t - 20, {});
         auto hit = session.step(t, keys);
         check(hit.last == rhythm::Judgement::Perfect && session.hits == int(i), "Ataque incompleto");
+        // A rest in the chart must never skip the checkpoint on the audio clock.
+        while (previews < 2 && t >= 30000 + previews * Duel::roundMs) {
+            const int deadline = 30000 + previews * Duel::roundMs;
+            check(duel.advance(deadline), "Relógio do aviso");
+            const auto view = duel.view(previews == 0 ? player : rival);
+            if (defend)
+                check(view.defense == Defense::Block && !view.warning, "Defesa incompleta");
+            else
+                check(view.warning && view.startsAt == deadline + 4000, "Aviso menor que quatro segundos");
+            ++previews;
+        }
         check(duel.advance(t), "Tempo fora da grade");
         if (t < Duel::introMs)
             continue;
@@ -42,16 +75,11 @@ void playMap(int level, const Chart &notes, bool defend) {
         } else if (local < 14000) {
             if (duel.judge(target, t, defend ? hit.last : rhythm::Judgement::Passed))
                 ++guards[round];
-        } else if (local == 14000) {
-            const auto view = duel.view(target);
-            if (defend)
-                check(view.defense == Defense::Block && !view.warning, "Defesa incompleta");
-            else
-                check(view.warning && view.startsAt == t + 4000, "Aviso menor que quatro segundos");
         } else if (local >= 22000 && local < 26000 && duel.judge(target, t, hit.last)) {
             ++replies[round];
         }
     }
+    check(previews == 2, "Aviso ausente");
     session.step(duel.end(), {});
     duel.advance(duel.end());
     check(session.pct() == 100 && !session.mistakes && !session.broken, "Falha ao tocar o mapa");
@@ -71,6 +99,7 @@ int main() {
         song.dir = fs::current_path();
         for (int level = 0; level < rhythm::levels; ++level) {
             const auto notes = song.load(level);
+            compareReplays(level, notes);
             for (bool defend : {false, true})
                 playMap(level, notes, defend);
             std::cout << diffName[level] << " " << notes.size() << " OK\n";
