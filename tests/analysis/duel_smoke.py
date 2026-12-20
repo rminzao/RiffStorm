@@ -49,7 +49,8 @@ def run(src, root, song, visit=False):
         names = tuple("visita-" + label for label in ("capitulo", "perua", "caixa", "camarim",
                       "contagem", "lia", "vitoria", "horario", "nina", "abertura", "acerto",
                       "bancada", "sinuca", "contrato", "aceite", "pedal", "conector", "recusa", "garagem",
-                      "coxia", "fita", "estrada", "viagem", "festival"))
+                      "coxia", "fita", "estrada", "viagem", "festival", "passagem", "conflito", "montagem",
+                      "revisao-lia", "favor", "baixo"))
     for name in names:
         if (root / (name + ".bmp")).stat().st_size < 1600 * 900 * 3:
             raise RuntimeError("Captura incompleta " + name)

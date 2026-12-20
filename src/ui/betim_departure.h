@@ -110,7 +110,8 @@ inline std::string reminder(const career::betim::Visit &v) {
             route::choice(p, row, std::string("SAIR PARA ") + city + "    /    " + cost);
             break;
         case Key::Done:
-            route::choice(p, row, "SAIR DO ENSAIO");
+            route::choice(p, row,
+                          c.route() == Route::Divinopolis ? "IR À PASSAGEM DE SOM" : "SAIR DO ENSAIO");
             break;
         case Key::None:
             break;

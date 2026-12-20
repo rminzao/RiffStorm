@@ -2,6 +2,8 @@
 #include "../career/legacy.h"
 #include "../ui/betim_table.h"
 #include "../ui/betim_departure.h"
+#include "festival_menu.h"
+#include "../ui/festival.h"
 
 // This rehearsal has no write path into the completed chapter's Store.
 // The normal setlist and tour ignore it unless the player opts in.
@@ -10,7 +12,7 @@ namespace sc = riffstorm::stage::betim;
 namespace cb = career::betim;
 using career::itinerary::Plan;
 using career::itinerary::Transport;
-enum class Part { Trip, Amp, Scene, Duel, Opening, Receipt, Travel };
+enum class Part { Trip, Amp, Scene, Duel, Opening, Receipt, Travel, Festival };
 
 struct Run {
     Plan history;
@@ -22,6 +24,7 @@ struct Run {
     std::optional<sc::VisitSequence> sequence, soundcheck;
     std::optional<table::Controller> desk;
     std::optional<departure::Controller> travel;
+    std::optional<festival::Menu> afternoon;
 
     Run(const Plan &plan, int selection) : history(plan), priorSelection(selection) {}
 
@@ -34,6 +37,8 @@ struct Run {
             return betimui::tablePanel(*desk);
         if (part == Part::Travel)
             return betimui::departurePanel(*travel);
+        if (part == Part::Festival && !afternoon->finished())
+            return betimui::festivalPanel(afternoon->session(), afternoon->review());
         return part == Part::Scene ? betimui::panel(*sequence) : betimui::Panel{};
     }
     void cut(Part next) {
@@ -123,6 +128,21 @@ inline void afterShow(std::optional<int> row) {
         r.cut(Part::Travel);
         return;
     }
+    if (r.part == Part::Travel && row && r.travel->command(*row) == departure::Command::Done &&
+        r.travel->route() == career::booking::Route::Divinopolis) {
+        // Keep the festival decision with this rehearsal. The original
+        // travel history alone cannot tell us if Lia has already rehearsed.
+        r.afternoon.emplace(cb::festival::Session(r.travel->history()));
+        r.cut(Part::Festival);
+        return;
+    }
+    if (r.part == Part::Festival) {
+        if (row ? r.afternoon->choose(*row) : r.afternoon->back())
+            r.cursor = 0;
+        if (r.afternoon->finished())
+            exitPreview();
+        return;
+    }
     const auto navigate = [&](auto &menu, auto last) {
         const bool changed = row ? menu.choose(*row) : menu.back();
         if (changed)
@@ -136,7 +156,7 @@ inline void afterShow(std::optional<int> row) {
 }
 
 inline void backPanel() {
-    if (run->part == Part::Receipt || run->part == Part::Travel)
+    if (run->part == Part::Receipt || run->part == Part::Travel || run->part == Part::Festival)
         return afterShow(std::nullopt);
     exitPreview();
 }
@@ -146,7 +166,7 @@ inline void choose(int index) {
     const auto card = r.panel();
     if (index < 0 || index >= card.count())
         return;
-    if (r.part == Part::Receipt || r.part == Part::Travel)
+    if (r.part == Part::Receipt || r.part == Part::Travel || r.part == Part::Festival)
         return afterShow(index);
     if (r.part == Part::Trip) {
         r.arrival.emplace(r.history.choose(index ? Transport::LeaveWithBeto : Transport::Van));

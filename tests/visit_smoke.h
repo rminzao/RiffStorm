@@ -110,6 +110,7 @@ void testVisit() {
     check(screen == Tour && pv::run->sequence->frame().prompt == sc::Prompt::Saturday,
           "A vitória não abriu a escolha de sábado");
     capture("visita-horario");
+    const auto saturday = *pv::run;
     select(1);
     check(pv::run->sequence->visit().ninaTrustDelta() == -10, "Promessa sem consequência");
     capture("visita-nina");
@@ -316,7 +317,91 @@ void testVisit() {
     check(pv::run->travel->route() == Route::Divinopolis, "Festival perdido");
     capture("visita-festival");
     handle(OK);
+    using Decision = cb::festival::Choice;
+    auto afternoon = [&](int rows, int cents, bool debt) {
+        check(screen == Tour && part(P::Festival) && pv::run->afternoon && pv::run->cursor == 0 &&
+                  pv::run->panel().count() == rows && pv::run->afternoon->count() == rows,
+              "Seleção do festival");
+        const auto &session = pv::run->afternoon->session();
+        check(session.balance() == cents && session.visit().owesJo() == debt &&
+                  !session.visit().date()->receipt() && session.visit().ninaTrustDelta() == 5,
+              "Conta ou promessa alterada na passagem de som");
+        intact();
+    };
+    afternoon(1, 59400, false);
+    capture("visita-passagem");
+    handle(OK);
+    afternoon(2, 59400, false);
+    check(pv::run->afternoon->review() == Decision::ExtraLia, "Cobrou um favor inexistente");
+    handle(Down);
+    handle(OK);
+    afternoon(1, 59400, false);
+    check(pv::run->afternoon->session().liaEncorePossible(), "Ensaio de Lia não confirmado");
+    handle(OK);
     check(screen == Tour && !pv::run, "Fim da viagem ao festival");
+    intact();
+
+    // The same victory with the borrowed amp. Give Jo Saturday but
+    // take the radio interview instead of carrying her equipment.
+    pv::run.emplace(saturday);
+    select(0);
+    handle(OK);
+    select(1);
+    check(pv::run->sequence->readyForOpening(), "Faltou a abertura após a rádio");
+    handle(OK);
+    sound.run(false);
+    check(part(P::Opening) && screen == Play, "Abertura com a caixa de Jô");
+    game.hits = int(game.notes.size());
+    game.state.assign(game.notes.size(), 1);
+    sound.seek(sound.duration());
+    update();
+    handle(OK);
+    handle(OK);
+    atTable(Page::Receipt, 84900);
+    select(1);
+    handle(OK);
+    handle(OK);
+    handle(OK);
+    select(1);
+    atTable(Page::Closed, 84900);
+    handle(OK);
+    handle(OK);
+    select(1);
+    travel(Trip::Arrived, 76900);
+    handle(OK);
+    afternoon(2, 76900, true);
+    capture("visita-conflito");
+    const auto clash = *pv::run;
+    select(0);
+    afternoon(2, 76900, true);
+    check(pv::run->afternoon->review() == Decision::HelpJo, "Revisão de Jô ausente");
+    capture("visita-montagem");
+    handle(Back);
+    afternoon(2, 76900, true);
+    select(1);
+    capture("visita-revisao-lia");
+    handle(OK);
+    afternoon(2, 76900, true);
+    select(0);
+    select(1);
+    afternoon(1, 76900, false);
+    check(pv::run->afternoon->session().choice() == Decision::HelpJo &&
+              !pv::run->afternoon->session().liaEncorePossible(),
+          "Duas escolhas no mesmo horário");
+    capture("visita-favor");
+    handle(OK);
+    check(!pv::run && screen == Tour, "Saída após a montagem");
+    intact();
+
+    pv::run.emplace(clash);
+    select(1);
+    select(1);
+    select(1);
+    afternoon(1, 76900, true);
+    check(pv::run->afternoon->session().liaEncorePossible(), "A passagem não preservou o bis");
+    capture("visita-baixo");
+    handle(Back);
+    check(!pv::run && screen == Tour, "Saída da passagem com Lia");
     intact();
     // Van, no loan. Drop out early. The slot belongs to Jo, with no payment yet.
     handle(OK);
