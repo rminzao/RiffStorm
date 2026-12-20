@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(RiffStorm VERSION 1.3.0 LANGUAGES CXX)
+project(RiffStorm VERSION 2.0.0 LANGUAGES CXX)
 if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "Use MSVC para Windows x64")
 endif()
@@ -17,6 +17,8 @@ set_target_properties(SDL2 PROPERTIES
   IMPORTED_LOCATION "${PROJECT_SOURCE_DIR}/third_party/SDL2/lib/SDL2.dll"
   INTERFACE_INCLUDE_DIRECTORIES "${PROJECT_SOURCE_DIR}/third_party/SDL2/include")
 
+add_library(RiffRhythm SHARED src/bridge/riff.cpp)
+target_compile_definitions(RiffRhythm PRIVATE RIFF_BUILD)
 add_library(riff_audio STATIC src/audio/audio.cpp)
 target_include_directories(riff_audio PUBLIC third_party)
 add_library(riff_core INTERFACE)
@@ -50,6 +52,6 @@ install(FILES "$<TARGET_FILE:SDL2>" docs/LEIA-ME.txt DESTINATION .)
 install(DIRECTORY third_party/licenses/ DESTINATION .)
 install(DIRECTORY assets/Arte DESTINATION .)
 install(DIRECTORY assets/Asfalto DESTINATION Musicas)
-install(FILES tools/analysis/chart.py tools/analysis/import_song.py
+install(FILES tools/analysis/chart.py tools/analysis/fingering.py tools/analysis/import_song.py
               tools/analysis/separate.py tools/analysis/requirements.txt
               tools/analysis/Instalar.cmd DESTINATION IA)
