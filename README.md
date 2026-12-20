@@ -1,6 +1,16 @@
-# RiffStorm
+# RiffStorm · 2.0 em desenvolvimento
 
 Jogo de ritmo local em C++20 e editor de notas separado para Windows x64. A demo autoral **Asfalto** inclui áudio, guitarra isolada e cinco níveis. O controle DualSense é opcional.
+
+## Primeira partida
+
+**Jogar** abre a seleção de música e dificuldade. **Carreira** começa em Contagem, na garagem da Nina. Escolha entre ensaiar e divulgar o show. O caixa, a reputação, o entrosamento e o captador mudam o segundo show. A prévia termina no Bar do Viaduto. O progresso fica no banco local `Perfil/carreira.sqlite3`.
+
+Use **L2, L1, R1, R2 e X** ou **A, S, D, F e G**. A ajuda de ritmo vem ligada e tem recordes separados. No Expert ela aceita até 130 ms de diferença. O jogo também aceita acordes com os dedos chegando em momentos próximos. Em músicas com introdução longa, Triângulo ou P avança para perto do primeiro ataque.
+
+A [garagem 3D no Unity](tools/unity/README.md) é um cliente experimental com Asfalto, teclado e o mesmo núcleo C++ de ritmo. O aplicativo principal em SDL2 continua responsável pelo DualSense, carreira e biblioteca. O [cofre de produção](studio/obsidian/RiffStorm/Projeto.md) organiza [roteiro, frentes de trabalho](studio/obsidian/RiffStorm/Roadmap.md) e [decisões](studio/obsidian/RiffStorm/Decisoes/Registro.md).
+
+![RiffStorm no Windows](studio/obsidian/RiffStorm/Qualidade/Quadros/Pista.png)
 
 ## Como compilar
 
@@ -10,7 +20,7 @@ Para rodar os testes com áudio simulado em diretórios isolados, execute `ctest
 
 ## Organização
 
-- [src/game](src/game) reúne o menu, a pista e as regras de partida. [src/editor](src/editor) contém o editor e a importação.
+- [src/game](src/game) coordena a partida. [src/rhythm](src/rhythm) julga as notas, [src/bridge](src/bridge) expõe a DLL para o palco e [src/career](src/career) registra as decisões em SQLite. [src/editor](src/editor) contém o editor e a importação.
 - [src/core](src/core), [src/audio](src/audio) e [src/ui](src/ui) dão suporte aos dois executáveis.
 - [assets](assets) guarda arte própria e demo. [charts](charts) guarda apenas os mapas das outras gravações. O usuário fornece os áudios.
 - [tools](tools) contém utilitários locais. [tests](tests) contém os testes automatizados.
@@ -18,7 +28,7 @@ Para rodar os testes com áudio simulado em diretórios isolados, execute `ctest
 
 Veja o [manual](docs/LEIA-ME.txt). O jogo procura a biblioteca em `Musicas` ao lado do executável. Não versione gravações pessoais, capas, perfis, modelos treinados ou pacotes compilados.
 
-## Novidades da 1.3
+## Áudio e controle
 
 - Guitarra isolada, alavanca, falha seletiva e plateia reativa. No editor, use **G** para ouvir a guitarra.
 - Em **Configurações → DualSense**, ajuste inclinação, iluminação, gatilhos, resposta tátil USB, pulso e modo Showman. Microfone opcional, desligado por padrão. [Detalhes e limites](docs/LEIA-ME.txt).

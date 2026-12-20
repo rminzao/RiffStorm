@@ -2,19 +2,30 @@
 
 ## Execução
 
-O CMake cria dois aplicativos Win64 independentes. Cada um mantém seu próprio estado de SDL e áudio. A biblioteca estática `riff_audio` compila o decodificador miniaudio uma vez. O alvo de interface `riff_core` reúne dependências, caminhos de cabeçalhos e bibliotecas do Windows. Os cabeçalhos de apresentação que contêm estado global são incluídos uma vez em cada executável.
+O CMake cria o jogo e o editor Win64 independentes, além da biblioteca RiffRhythm para o palco experimental. Cada aplicativo mantém seu próprio estado de SDL e áudio. A biblioteca estática `riff_audio` compila o decodificador miniaudio uma vez. O alvo de interface `riff_core` reúne dependências, caminhos de cabeçalhos e bibliotecas do Windows. Os cabeçalhos de apresentação que contêm estado global são incluídos uma vez em cada executável.
 
 | Módulo | Responsabilidade |
 |---|---|
-| src/core | Dados de música, notas, perfis de dificuldade e transporte com relógio de amostras |
+| src/core | Biblioteca de músicas e transporte com relógio de amostras |
+| src/rhythm | Regras de dificuldade, janelas de acerto, acordes, sustentações e combo em C++ sem SDL |
+| src/bridge | Interface C para consumidores do núcleo em outros ambientes |
+| src/career | Estados de carreira, regras de economia e persistência SQLite por evento |
+| clients/unity | Cena 3D e ensaio Windows x64 com Asfalto |
+| studio/obsidian/RiffStorm | Cofre de produção, decisões, responsáveis, entregas e evidências |
 | src/audio | Decodificação e mistura da guitarra durante a reprodução |
-| src/game | Menus, percurso de uma partida, HUD, pontuação e integração com o controle |
+| src/game | Navegação, partida, treinamento, carreira e integração com o controle |
 | src/editor | Edição temporal, prévia, análise rápida e execução do analisador local |
 | src/ui | SDL, desenho, palco e partículas sincronizadas pelo relógio da música |
-| src/input | Sensores, gestos, luzes, gatilhos e dispositivos de áudio do DualSense |
+| src/input | Fila de eventos com relógio da música, sensores, gestos, luzes, gatilhos e dispositivos de áudio do DualSense |
 | tools/analysis | Separação e detecção de notas fora do processo do jogo |
-| tools/charts | Geração da demo e mapas históricos da versão 1.2 |
+| tools/charts | Geração da demo, arranjos por faixa e preservação do tempo de solos manuais |
 | tools/downloader | Utilitário independente para fontes autorizadas, sem dependência do jogo |
+
+## Dados da carreira
+
+O banco local Perfil/carreira.sqlite3 abre por uma ligação ao winsqlite3.dll do sistema. A versão 1 mantém um evento por escolha, compra e show. O estado é recomposto pelas regras históricas em cada gravação. A transação de escrita relê o estado antes de inserir o evento. O JSON de perfil continua responsável pela calibração e pelos recordes com ou sem assistência.
+
+O [registro da produção](../studio/obsidian/RiffStorm/Decisoes/Registro.md) documenta as razões das mudanças. A [integração do palco](../tools/unity/README.md) explica como usar a mesma DLL no Unity.
 
 ## Biblioteca
 
@@ -37,6 +48,6 @@ O sinal original permanece inalterado fora dos efeitos. Durante um erro, o jogo 
 
 ## Testes e plataforma
 
-O CTest usa diretórios isolados nos testes de interface, exercita sessões completas e verifica movimento, acordes, tempo, mistura e canais hápticos. Para avaliar uma biblioteca já preparada, execute `build/bin/Release/library_test.exe "C:\Jogos\RiffStorm"`. O argumento é a pasta que contém `Musicas`. O teste valida a jogabilidade, sem aferir fidelidade por ouvido.
+O CTest usa diretórios isolados nos testes de interface, exercita sessões completas e verifica movimento, acordes, tempo, mistura e canais hápticos. Para avaliar uma biblioteca já preparada, execute `build/bin/Release/library_test.exe "E:\Jogos\RiffStorm"`. O argumento é a pasta que contém `Musicas`. O teste valida a jogabilidade, sem aferir fidelidade por ouvido.
 
 Os gestos usam acelerômetro e giroscópio da SDL2. Os relatórios específicos para controle Sony PS5 seguem os formatos do [driver SDL2](https://github.com/libsdl-org/SDL/blob/SDL2/src/joystick/hidapi/SDL_hidapi_ps5.c) e do [exemplo da SDL](https://github.com/libsdl-org/SDL/blob/SDL2/test/testgamecontroller.c). A saída tátil USB é experimental e exige quatro canais. Os dois canais dianteiros ficam silenciosos nesse fluxo. O microfone é opcional e usa somente a amplitude local, sem armazenamento.

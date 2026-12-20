@@ -11,6 +11,8 @@ O [cliente Unity](../../clients/unity) é uma cena independente para testar a di
 
 O ensaio usa cinco teclas amostradas a cada quadro. DualSense, calibração de entrada, carreira, mixagem da guitarra isolada, outras músicas e salvamento ainda ficam fora deste cliente. Os gráficos são originais, com malhas procedurais e poses ligadas à batida. A coreografia não simula a digitação real de cada acorde.
 
+O iniciador Tocar-Asfalto.cmd desta pasta pode ser copiado ao lado do player. Ele define a pasta de execução e inicia --demo. O log fica na pasta Logs do próprio player.
+
 ## Compilar
 
 Use o Unity **6000.3.29f1** com Windows Build Support (Mono) e uma licença ativa. O manifesto fixa URP 17.3.0. Configure as pastas de trabalho, de cache e de logs do editor no disco de desenvolvimento antes de rodar o lote.

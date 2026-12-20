@@ -1,4 +1,4 @@
-RIFFSTORM  /  ROCK BRASIL                                     1.3
+RIFFSTORM  /  ROCK BRASIL                                     2.0  /  PRÉVIA
 Windows 10 ou 11 de 64 bits
 
 PRIMEIRA PARTIDA
@@ -9,9 +9,22 @@ PRIMEIRA PARTIDA
    Pressione cada botão para iluminar o alvo correspondente.
 3. Volte ao menu e escolha Jogar > Asfalto. L1 e R1 mudam a dificuldade.
    Comece no Normal. Aperte X para tocar. A primeira nota vem depois da contagem.
-4. Acerte a nota quando o centro dela cruzar a linha branca acima dos botões.
+4. Acerte a nota quando o centro dela cruzar a linha branca no centro dos botões.
    Não precisa palhetar. Mantenha as notas com cauda pressionadas até o fim.
    Nas notas simultâneas, aperte todos os botões indicados juntos.
+
+CARREIRA   /   FITA ISOLANTE
+
+No menu principal, escolha Carreira. Use cima e baixo para escolher e X
+ou Enter para confirmar. A primeira decisão já fica salva. L1/R1 ou
+esquerda/direita mudam o nível antes do show. O primeiro cachê pode
+financiar um captador melhor antes de tocar no Bar do Viaduto.
+O segundo show usa Na Sua Estante quando a faixa local Pitty está
+instalada. A demo usa Asfalto nos dois shows.
+
+A carreira fica em Perfil/carreira.sqlite3. Feche o jogo antes de
+copiar a pasta Perfil e o arquivo perfil.json para um backup.
+A carreira desta prévia inclui dois shows e uma escolha permanente.
 
 CONECTAR O DUALSENSE
 
@@ -65,7 +78,7 @@ Navegar                            Direcional            Setas
 Confirmar                          X                     Enter
 Voltar                             Círculo               Esc
 Mudar nível na setlist             L1 / R1               Esquerda / direita
-Prévia                             Triângulo             P
+Prévia ou pular intro longa        Triângulo             P
 Editar na setlist                  Quadrado              E
 Verde / vermelho / amarelo         L2 / L1 / R1          A / S / D
 Azul / laranja                     R2 / X                F / G
@@ -80,6 +93,19 @@ desempenho zerar, a rodada termina. Só partidas completas valem recorde.
 O perfil.json guarda preferências e recordes separados por música e nível.
 Esta edição preserva os recordes da 1.2 por pasta e nível. A quantidade
 de notas dos mapas refeitos mudou.
+
+AJUDA DE RITMO
+
+Em Configurações, a ajuda começa ligada. Um QUASE conta 40 pontos
+até 45 ms além dos limites de acerto da tabela. BOA vale 70 pontos.
+PERFEITO vale 100. Todos mantêm o combo e recebem o multiplicador.
+Os recordes com e sem ajuda são separados. Em um acorde, os dedos
+podem chegar com até 70 ms de diferença. Uma cor esquecida quebra
+o combo uma vez e você mantém os pontos que já ganhou nas outras.
+
+Com o arquivo de guitarra isolada, o instrumento ganha destaque a
+cada multiplicador, principalmente no 4x e durante o poder. Cada
+erro tem um som diferente. O primeiro acerto recupera a guitarra.
 
 NÍVEIS           CORES    PISTA AUTO     ACERTO      PERFEITO
 Fácil              3         0,85x       ±155 ms       ±75 ms

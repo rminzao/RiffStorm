@@ -1,0 +1,14 @@
+#!/bin/sh
+# Index only generated content. Never stage edits in handwritten notes.
+set -eu
+vault=studio/obsidian/RiffStorm
+if git diff --cached --quiet -- "$vault" tools/studio/vault.py; then
+    exit 0
+fi
+if ! git diff --quiet -- "$vault/Decisoes/Registro.md" "$vault/Roadmap.md" "$vault/Painel.md"; then
+    echo "Há alterações fora do índice nas fontes do painel. Mantendo as edições intactas." >&2
+    exit 1
+fi
+python_bin=$(git config --local --get riffstorm.python || echo python)
+"$python_bin" -B tools/studio/vault.py --write
+git add -- "$vault/Painel.md"

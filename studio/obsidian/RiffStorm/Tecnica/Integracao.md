@@ -1,0 +1,41 @@
+# Integração e reprodução
+
+[[Projeto]] · [[Decisoes/Registro]] · [[Qualidade/Evidencias]]
+
+## Repositório e pastas locais
+
+O repositório contém src para C++, clients/unity para a cena, tests para regressão, charts para mapas sem gravações, assets para os recursos da demo e tools para utilitários. A documentação de produção vive em studio/obsidian/RiffStorm. O diretório pai recebe as pastas build, cache, local, play, tools e work. Nunca misture o instalador com a pasta de jogo de uma pessoa.
+
+O aplicativo principal é RiffStorm.exe. RiffStormEditor.exe roda separadamente. O ensaio em Unity é RiffStormStage.exe com o argumento --demo. O atalho Tocar-Asfalto.cmd faz essa chamada dentro de Palco-Unity. A execução sem argumento abre só a apresentação de palco.
+
+## Tempo, entrada e áudio
+
+O relógio do jogo usa a posição de leitura da faixa em amostras, convertida a milissegundos. A fila de entrada calcula a idade do evento SDL, preserva pressionamentos e solturas na ordem e combina teclado e controle por cor. O quadro termina com uma fotografia das teclas físicas. A posição da pista usa o ajuste de vídeo. O acerto usa o ajuste de áudio. Uma nota é uma tripla com instante em ms, coluna de zero a quatro e duração em ms. Um acorde compartilha o instante.
+
+O importador local procura IA/.venv/Scripts/python.exe. O modelo htdemucs_6s recebe áudio estéreo, extrai a guitarra e gera cinco mapas. O arquivo faixa.json é publicado ao fim. Confira o procedimento de seleção de âncoras em tools/charts/README.md. A gravação e o mapa precisam ser da mesma edição da música.
+
+## Ponte do palco
+
+RiffRhythm é uma DLL x64 com interface C. rs_create copia as triplas e mantém os índices originais. rs_step recebe ms crescentes e uma máscara com cinco bits. rs_state distingue pendente, acertada e perdida. rs_score e rs_combo consultam a sessão. Liberar uma vez com rs_destroy. O palco usa modo de ensaio sem eliminação e o relógio do AudioSource. O jogo completo continua no SDL.
+
+Abra clients/unity no Unity Hub com o editor 6000.3.29f1. A opção RiffStorm → Preparar garagem cria a cena na primeira importação. O procedimento em tools/unity/README.md inclui build, PCM e captura. O lote deve usar um único perfil temporário consistente, com LOCALAPPDATA sob USERPROFILE/AppData/Local. Um perfil isolado precisa de licença válida reconhecida pelo editor. A configuração, a identidade do usuário e os arquivos de licença ficam fora do Git.
+
+## Verificação da entrega
+
+Execute na raiz do repositório, com Visual Studio 2022, CMake e Python 3.10 ou mais recente. O diretório de build abaixo é irmão do repositório.
+
+```powershell
+cmake -S . -B ../build/win -G "Visual Studio 17 2022" -A x64
+cmake --build ../build/win --config Release -- /m:2 /nr:false
+ctest --test-dir ../build/win -C Release --output-on-failure
+../build/win/bin/Release/library_test.exe ../play/RiffStorm-2.0
+python -B tools/studio/vault.py
+```
+
+Com RIFF_KEEP_SMOKE=ON na configuração do CMake, uma execução mantém as capturas para revisão. O padrão exclui a cópia de teste em caso de sucesso. O teste de biblioteca pessoal é local e distinto da demo em CI. Use CMake install somente com destino vazio. Em uma instalação usada, atualize só os binários e os mapas cuja origem ainda coincida com a versão anterior.
+
+## Atualização do cofre
+
+Acrescente uma seção no Registro com o próximo código D seguido de três algarismos, data, motivo, alternativa, consequência e como validar. Registre mudanças de rumo sem apagar a decisão anterior. Uma tarefa no Roadmap começa com a caixa de seleção, uma letra, dois algarismos, um ponto central, o responsável, ponto e o objetivo. Mantenha um link para cada nova nota a partir de Projeto ou de uma nota já conectada.
+
+O comando `python -B tools/studio/vault.py --write` reconstrói somente o Painel e confere links, títulos e arquivos órfãos. O hook opcional em tools/git-hooks/pre-commit faz isso nos commits do cofre. Ative no clone desejado com `git config --local core.hooksPath tools/git-hooks` se ele não tiver outros hooks. Defina riffstorm.python localmente se Python não estiver no PATH. O hook nunca adiciona textos manuais ao índice. A justificativa de cada mudança é escrita pelo responsável, com revisão de integração.
