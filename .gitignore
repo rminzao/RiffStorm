@@ -27,6 +27,9 @@
 *.npy
 .env*
 .venv/
+python.local
+job-*/
+model-cache/
 __pycache__/
 *.pyc
 .cache/

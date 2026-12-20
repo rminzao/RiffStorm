@@ -1,5 +1,6 @@
 #include "partida.h"
 #include "importar.h"
+#include "analysis.h"
 vector<Song> songs;
 int current = 0, diff = 1, sel = -1, speed = 100;
 Chart notes, original;
@@ -217,7 +218,9 @@ void importSong(fs::path p = {}) {
         p = chooseFile();
     if (p.empty())
         return;
-    auto dir = importFile(p);
+    sound.run(false);
+    const bool ai = analysis::available() && !(SDL_GetModState() & KMOD_SHIFT);
+    auto dir = ai ? analysis::import(p) : importFile(p);
     auto v = library();
     int i = 0;
     while (i < v.size() && v[i].dir != dir)
@@ -226,7 +229,8 @@ void importSong(fs::path p = {}) {
     songs = move(v);
     current = -1;
     load(i, diff);
-    toast("Importada com cinco mapas sugeridos. Revise as notas por ouvido.", 3800);
+    toast(ai ? "Guitarra isolada e cinco mapas prontos para revisão." :
+               "Mapa rápido pela mixagem. Use IA/Instalar.cmd para separar a guitarra.", 4500);
 }
 void zoom(int dir) {
     viewMs = clamp(int(viewMs * (dir > 0 ? .75 : 1.33333)), 600, 20000);
@@ -427,7 +431,7 @@ void draw() {
     SDL_Rect logo{0, 0, 345, 150};
     blit(setArt, 0, 0, 230, 99, &logo);
     txt("EDITOR DE NOTAS", 260, 53, 60);
-    chip(1005, 24, 228, 64, "+  IMPORTAR", false, 31);
+    chip(1005, 24, 228, 64, analysis::available() ? "+ IMPORTAR IA" : "+ IMPORTAR", false, 29);
     if (songs.empty()) {
         txt("IMPORTE UMA FAIXA PARA COMEÇAR", 800, 450, 55, yellow, true);
         return;

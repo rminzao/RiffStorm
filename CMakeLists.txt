@@ -29,6 +29,7 @@ add_custom_target(resources ALL
   COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/third_party/licenses" "${RUNTIME}"
   COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:SDL2>" "${PROJECT_SOURCE_DIR}/docs/LEIA-ME.txt" "${RUNTIME}"
   COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DDEST=${RUNTIME}" -P "${PROJECT_SOURCE_DIR}/cmake/demo.cmake"
+  COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DDEST=${RUNTIME}" -P "${PROJECT_SOURCE_DIR}/cmake/analysis.cmake"
   VERBATIM)
 
 function(riff_app name source)

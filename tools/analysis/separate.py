@@ -22,6 +22,9 @@ DIGEST = "34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd"
 
 
 def model():
+    cache = Path(__file__).resolve().parent / "model-cache"
+    if (cache / "checkpoints" / NAME).is_file():
+        torch.hub.set_dir(str(cache))
     dest = Path(torch.hub.get_dir()) / "checkpoints" / NAME
     if not dest.exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
