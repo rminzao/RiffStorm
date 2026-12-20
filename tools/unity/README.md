@@ -49,15 +49,22 @@ ffmpeg -nostdin -n -i "$root\assets\Asfalto\musica.flac" -ac 2 -ar 44100 -c:a pc
 
 ## Validar
 
-A captura precisa de um dispositivo gráfico ativo e funciona com a janela oculta. Após a abertura do player, a câmera renderiza pelo menos três quadros em uma textura dedicada. As letras e o placar usam a própria malha da pista. A exportação exige contraste mínimo de 2% de pixels claros e 2% escuros. O modo automático depende de um dispositivo de áudio ativo. Apenas a fonte do teste é silenciada. Reserve saídas de log distintas para cada execução.
+Use o [validador do ensaio](Validate-Stage.ps1) no PowerShell 7.2 ou posterior para Windows. Ele requer caminhos absolutos em E: ou D: e recusa redirecionamentos de pasta. A versão do player deve incluir a opção `--auto` silenciosa de [AsfaltoSource](../../clients/unity/Assets/RiffStorm/Bridge/AsfaltoSource.cs). Cada execução abre só o player em janela oculta, sem abrir o editor, e imprime uma pasta de evidências exclusiva em `WorkRoot`.
 
 ```powershell
-$player = Join-Path $out 'RiffStormStage.exe'
-& $player -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$work\frame.log" --demo --capture "$work\palco.png" --time-ms 6200 | Out-Host
-if ($LASTEXITCODE -ne 0) { throw "Consulte $work\frame.log" }
-& $player -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$work\auto.log" --auto | Out-Host
-if ($LASTEXITCODE -ne 0) { throw "Consulte $work\auto.log" }
+$stage = 'E:\Projetos\Games\RiffStorm\play\Palco-Unity'
+$work = 'E:\Projetos\Games\RiffStorm\work'
+.\tools\unity\Validate-Stage.ps1 -StageRoot $stage -WorkRoot $work -Mode All
 ```
+
+| Modo | Verificação |
+| --- | --- |
+| `Capture` | Executa `--demo --capture` congelado aos 6.200 ms, sem tocar som. Confere `frame.log`, três ou mais quadros da câmera e `palco.png` em 1280 × 720. A luminosidade é recalculada no arquivo e deve corresponder ao contador `lit` do player. |
+| `Auto` | Executa `--auto` com a fonte silenciada. Exige posição de áudio positiva, 212 acertos de 212, combo 212 e 96.200 pontos em `auto.log`. |
+| `All` | Roda a captura e depois a reprodução automática na mesma pasta de evidências. |
+| `VerifyLogs` | Lê os dois logs e o PNG sem executar o jogo. Passe em `-WorkRoot` a pasta de evidências impressa por uma execução `All`. |
+
+O limite padrão é de 150 segundos por processo. Ajuste com `-TimeoutSeconds`. Se o tempo se esgotar, o validador encerra apenas o player que iniciou. Um código de saída diferente de zero, uma exceção no log, eventos ausentes, fora de ordem ou duplicados reprovam a rodada.
 
 A captura registra `STAGE_CAPTURE_OK 6200 ms 1280x720`. Confira se a pista tem cinco alvos alinhados com as letras, se os personagens estão visíveis e se os materiais carregaram. O teste completo deve produzir estas mensagens com a demo vigente.
 
