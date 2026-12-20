@@ -4,6 +4,7 @@
 #include <atomic>
 #include <cstdint>
 #include <cstdlib>
+#include <optional>
 #include <stdexcept>
 #include <utility>
 
@@ -89,6 +90,47 @@ class Session {
 
     int horizon() const { return 175000 / scroll; }
     int window() const { return hitWindow(level, assist); }
+    struct PartialChord {
+        int stamp, deadline, hit, total;
+        bool operator==(const PartialChord &) const = default;
+    };
+
+    // For a positive finger label only, after the Session has stepped. Use
+    // judge time, never the display offset. Report heads, not held tails.
+    [[nodiscard]] std::optional<PartialChord> partialChord(int now) const {
+        const int span = window();
+        if (failed || now < last || std::int64_t(now) - last > 2 * span + chordGraceMs)
+            return std::nullopt;
+
+        // A later tap can reuse an earlier chord's colour. Inspect the small
+        // range live at the last award, including notes expired since then.
+        // Leave the normal label intact if two groups could own that tap.
+        int first = firstActive;
+        while (first && groups[first - 1].time >= last - span - chordGraceMs)
+            --first;
+        std::optional<PartialChord> result;
+        for (int i = first; i < int(groups.size()) && groups[i].time <= last + span; ++i) {
+            const auto &g = groups[i];
+            if (!g.started || last > g.deadline)
+                continue;
+            int hit = 0;
+            bool recent = false;
+            for (int j = g.first; j < g.past; ++j) {
+                if (state[j] == 1) {
+                    ++hit;
+                    recent |= attack[notes[j].l] == last;
+                }
+            }
+            if (!recent)
+                continue;
+            if (result || g.penalized || now > g.deadline || hit == g.past - g.first)
+                return std::nullopt;
+            result = PartialChord{g.time, g.deadline, hit, g.past - g.first};
+        }
+        return result;
+    }
+
+
     int multiplier(int t) const { return std::min(4, 1 + combo / 10) * (boost > t ? 2 : 1); }
     int pct() const { return notes.empty() ? 0 : 100 * (hits - broken) / int(notes.size()); }
 
