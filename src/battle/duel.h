@@ -1,6 +1,7 @@
 #pragma once
 #include "../rhythm/session.h"
-#include "side.h"
+#include "charge_rules.h"
+#include <optional>
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -9,9 +10,8 @@
 
 namespace battle {
 enum class Arrangement { Rehearsal, Stage };
-enum class Power { None, Invert, Shake, Riff, Difficulty, String };
+enum class Power { None, Invert, Shake, Riff, Difficulty, String, Steal };
 enum class Phase { Intro, Charge, Arm, Guard, Preview, Impact, Response, Result, Finished, Failed };
-enum class Defense { None, Block, Reverse };
 
 struct Options {
     int level = 1;
@@ -43,7 +43,7 @@ struct View {
 // The two-track prototype can use two rounds. The complete arrangement has four.
 class Duel {
   public:
-    static constexpr int introMs = 16000, roundMs = 32000, maxCharges = 2, maxRounds = 4;
+    static constexpr int introMs = 16000, roundMs = 32000, maxCharges = ChargeBalances::limit, maxRounds = 4;
 
     static constexpr int armAt = 8000, guardAt = 10000, previewAt = 14000, impactAt = 18000;
     static constexpr int shakeEnd = 19000, impactEnd = 22000, replyEnd = 26000, resultAt = 30000;
@@ -71,6 +71,9 @@ class Duel {
 
     int time() const { return now; }
     int end() const { return introMs + count * roundMs; }
+
+    bool canReverse(Side side) const { return settings[checked(side)].reverse; }
+    std::optional<TransferReceipt> lastSteal() const { return transfer; }
 
     void setShake(int percent) { settings[0].shakePercent = std::clamp(percent, 0, 100); }
     void setReturn(bool enabled) { settings[0].reverse = enabled; }
@@ -113,6 +116,12 @@ class Duel {
             }
             if (crosses(previewAt) && round.power != Power::None)
                 resolveDefense(round);
+            // A late frame may cross defence, impact and the next charge
+            // phrase. Commit on the original downbeat, once, in this order.
+            if (crosses(impactAt) && round.power == Power::Steal) {
+                transfer = charge_detail::resolve(base + impactAt, turn(index), round.defense, {charges});
+                charges = transfer->after.total;
+            }
             if (crosses(replyEnd) && round.power == Power::Riff && round.defense != Defense::Block &&
                 round.reply.hits() >= 3)
                 bonus[id(round.target)] += 4;
@@ -126,7 +135,7 @@ class Duel {
     bool attack(Side side, Power power) {
         if (phase() != Phase::Arm || paused || side != turn(current()) ||
             (power != Power::Invert && power != Power::Shake && power != Power::Riff &&
-             power != Power::Difficulty && power != Power::String))
+             power != Power::Difficulty && power != Power::String && power != Power::Steal))
             return false;
         auto &round = history[current()];
         if (round.power != Power::None || charges[id(side)] == 0)
@@ -134,9 +143,10 @@ class Duel {
         --charges[id(side)];
         round.power = power;
         round.target = other(side);
-        round.endsAt = start(current()) + (power == Power::Shake  ? shakeEnd
-                                           : power == Power::Riff ? replyEnd
-                                                                  : impactEnd);
+        round.endsAt = start(current()) + (power == Power::Shake   ? shakeEnd
+                                           : power == Power::Riff  ? replyEnd
+                                           : power == Power::Steal ? impactAt
+                                                                   : impactEnd);
         return true;
     }
 
@@ -296,6 +306,7 @@ class Duel {
     bool paused = false;
     Side failed = Side::None;
     std::array<int, 2> charges{}, bonus{};
+    std::optional<TransferReceipt> transfer;
     std::array<Round, maxRounds> history{};
 
     static int start(int index) { return introMs + index * roundMs; }

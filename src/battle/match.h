@@ -1,5 +1,6 @@
 #pragma once
 #include "groups.h"
+#include "steal_preview.h"
 #include "string_effect.h"
 #include "variation_input.h"
 #include "variation_replay.h"
@@ -26,10 +27,11 @@ template <class Player> class Match {
     Power selected = Power::Shake;
 
     explicit Match(Player &game, int shakePercent = 100, std::uint32_t seed = 2006, bool reverse = true,
-                   Arrangement version = Arrangement::Rehearsal, bool enableString = false)
+                   Arrangement version = Arrangement::Rehearsal, bool enableString = false,
+                   bool enableSteal = false)
         : duel({game.level, shakePercent, reverse}, {game.level, shakePercent, true}, Duel::rounds(version)),
           player(game), rival(game.notes, game.level, seed), groups(duel, game.notes, rival.music().notes),
-          strings(game.notes, game.level, version), stringEnabled(enableString) {
+          strings(game.notes, game.level, version), stringEnabled(enableString), stealEnabled(enableSteal) {
         if (version == Arrangement::Stage && !game.notes.empty() && game.notes.back().t >= duel.end())
             throw std::invalid_argument("Use roundChart before starting the four-round match");
         // Only the human attacks in the even-numbered rounds. Validate both
@@ -73,6 +75,16 @@ template <class Player> class Match {
                strings.available(playerRound());
     }
     const StringEffect &stringEffect() const { return strings; }
+
+    bool stealAvailable() const {
+        return stealEnabled && status == Outcome::Playing && duel.time() < duel.end();
+    }
+    StealPreview stealPreview() const {
+        if (!stealAvailable())
+            return {};
+        return previewSteal(duel, Side::Player, duel.canReverse(Side::Rival));
+    }
+    std::optional<TransferReceipt> lastSteal() const { return duel.lastSteal(); }
 
     std::optional<rhythm::Note> extraNote(Side side) const {
         if (status == Outcome::Playing)
@@ -128,12 +140,15 @@ template <class Player> class Match {
                 if (selectable(selected) && duel.attack(Side::Player, selected))
                     stringArmed = selected == Power::String;
             } else {
-                constexpr std::array powers{Power::Invert, Power::Shake, Power::Riff, Power::Difficulty,
-                                            Power::String};
+                // UI order is independent of the stable Power values.
+                constexpr std::array powers{Power::Invert, Power::Shake,      Power::Riff,
+                                            Power::Steal,  Power::Difficulty, Power::String};
                 const int direction = action.command == Command::Previous ? -1 : 1;
                 const int count = int(powers.size());
+                int index = int(std::find(powers.begin(), powers.end(), selected) - powers.begin());
                 do {
-                    selected = powers[(int(selected) - 1 + direction + count) % count];
+                    index = (index + direction + count) % count;
+                    selected = powers[index];
                 } while (!selectable(selected));
             }
         }
@@ -156,7 +171,7 @@ template <class Player> class Match {
     Opponent rival;
     Groups groups;
     StringEffect strings;
-    const bool stringEnabled;
+    const bool stringEnabled, stealEnabled;
     bool stringArmed = false;
     std::array<std::optional<Call>, Duel::maxRounds / 2> calls;
     rhythm::Keys physical{};
@@ -176,6 +191,8 @@ template <class Player> class Match {
             return extraAvailable();
         if (power == Power::String)
             return stringAvailable();
+        if (power == Power::Steal)
+            return stealAvailable();
         return true;
     }
 
