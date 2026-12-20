@@ -421,6 +421,33 @@ void testVisit() {
     check(screen == Play && !game.failed && !game.hits && pv::run->attempt->index == 1, "Repetir em BH");
     complete();
     pay(98900, 124100, true);
+    {
+        using DPage = tour::sabara::dario::Page;
+        using DChoice = tour::sabara::dario::Choice;
+        auto meeting = [&](DPage current) {
+            check(part(P::Dario) && pv::run->dario->page() == current &&
+                      pv::run->show->history().balance() == 124100 &&
+                      pv::run->favor->history().visit()->owesJo() && !pv::run->cursor,
+                  "Dário alterou o caixa, o favor ou o cursor");
+            intact();
+        };
+        meeting(DPage::Offer);
+        capture("visita-dario");
+        select(1);
+        meeting(DPage::Review);
+        check(pv::run->dario->review() == DChoice::Dismiss, "Revisou outra opção");
+        capture("visita-dispensar");
+        handle(Back);
+        meeting(DPage::Offer);
+        check(!pv::run->dario->choice(), "Voltar dispensou Dário");
+        handle(OK);
+        meeting(DPage::Review);
+        select(1);
+        meeting(DPage::Heard);
+        check(pv::run->dario->choice() == DChoice::Listen, "Dário não fez a proposta");
+        capture("visita-ouvir-dario");
+        handle(OK);
+    }
     check(part(P::Favor) && pv::run->favor->page() == tour::sabara::Page::Offer, "Favor de BH");
     capture("visita-encontro");
     handle(OK);

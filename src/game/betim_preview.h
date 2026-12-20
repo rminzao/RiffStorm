@@ -11,6 +11,7 @@
 #include "../ui/sabara.h"
 #include "../ui/sabara_favor.h"
 #include "../ui/sabara_cable.h"
+#include "../ui/sabara_dario.h"
 #include "../ui/lia_focus.h"
 #include "../audio/lia_reprise.h"
 #include "../ui/garage_tape.h"
@@ -26,7 +27,7 @@ using career::itinerary::Plan;
 using career::itinerary::Transport;
 enum class Part {
     Trip, Amp, Scene, Duel, Opening, Receipt, Travel, Festival,
-    Program, ContractSong, Payment, Sabara, Listen, Favor, Cable, Tape, Take
+    Program, ContractSong, Payment, Sabara, Listen, Dario, Favor, Cable, Tape, Take
 };
 
 // Keep the actual folder IDs and song indices paired. A repeated ID or
@@ -70,6 +71,7 @@ struct Run {
     std::optional<Catalog> catalog;
     setlist::Attempt attempt;
     std::optional<betimui::SabaraReview> review;
+    std::optional<sabara::dario::Menu> dario;
     std::optional<sabara::Menu> favor;
     std::optional<sabara::cable::Menu> cable;
     sabara::entry::View entry;
@@ -104,7 +106,9 @@ struct Run {
             return betimui::settlementPanel(show->settlement(), true);
         if (part == Part::Sabara) {
             auto panel = betimui::sabaraPanel(*review);
-            if (review->atSummary() && !favor->finished())
+            if (review->atSummary() && sabara::dario::Menu::eligible(show->history()))
+                betimui::route::choice(panel, 0, "FALAR COM DÁRIO");
+            else if (review->atSummary() && !favor->finished())
                 betimui::route::choice(panel, 0, "CONVERSAR COM JÔ");
             else if (review->atSummary() && cable && !cable->finished())
                 betimui::route::choice(panel, 0, "FALAR COM A OUTRA BANDA");
@@ -119,6 +123,8 @@ struct Run {
             const auto audio = sound.snapshot();
             return betimui::sabaraReprisePanel(*review, entry, std::clamp(audio.now, 0, 5999), true);
         }
+        if (part == Part::Dario)
+            return betimui::sabaraDarioPanel(*dario);
         if (part == Part::Favor)
             return betimui::sabaraFavorPanel(*favor);
         if (part == Part::Cable)
@@ -274,6 +280,20 @@ inline bool interruptPassage() {
 
 inline void sabaraChoice(std::optional<int> index) {
     auto &r = *run;
+    auto nextEncounter = [&] {
+        if (!r.favor->finished())
+            return r.cut(Part::Favor);
+        if (r.cable && !r.cable->finished())
+            return r.cut(Part::Cable);
+        exitPreview();
+    };
+    if (r.part == Part::Dario) {
+        if (index ? r.dario->choose(*index) : r.dario->back())
+            r.cursor = 0;
+        if (r.dario->finished())
+            nextEncounter();
+        return;
+    }
     if (r.part == Part::Cable) {
         if (index ? r.cable->choose(*index) : r.cable->back())
             r.cursor = 0;
@@ -299,11 +319,10 @@ inline void sabaraChoice(std::optional<int> index) {
         // Back on the first page must still leave the rehearsal.
         if (!index)
             return exitPreview();
-        if (!r.favor->finished())
-            return r.cut(Part::Favor);
-        if (r.cable && !r.cable->finished())
-            return r.cut(Part::Cable);
-        exitPreview();
+        r.dario.emplace(r.show->history(), true);
+        if (!r.dario->finished())
+            return r.cut(Part::Dario);
+        nextEncounter();
     }
 }
 
@@ -423,7 +442,8 @@ inline void afterShow(std::optional<int> row) {
 inline void backPanel() {
     if (run->part == Part::Listen)
         return stopPassage();
-    if (run->part == Part::Sabara || run->part == Part::Favor || run->part == Part::Cable)
+    if (run->part == Part::Sabara || run->part == Part::Dario ||
+        run->part == Part::Favor || run->part == Part::Cable)
         return sabaraChoice(std::nullopt);
     if (run->part == Part::Receipt || run->part == Part::Travel || run->part == Part::Festival)
         return afterShow(std::nullopt);
@@ -451,7 +471,8 @@ inline void choose(int index) {
     }
     if (r.part == Part::Payment)
         return paymentChoice(index);
-    if (r.part == Part::Sabara || r.part == Part::Favor || r.part == Part::Cable)
+    if (r.part == Part::Sabara || r.part == Part::Dario ||
+        r.part == Part::Favor || r.part == Part::Cable)
         return sabaraChoice(index);
     if (r.part == Part::Trip) {
         r.arrival.emplace(r.history.choose(index ? Transport::LeaveWithBeto : Transport::Van));

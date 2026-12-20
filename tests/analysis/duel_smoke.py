@@ -70,7 +70,7 @@ def run(src, root, song, visit=False, stem=False, bass=None):
                       "passagem", "lia-pedal", "conflito", "montagem",
                       "revisao-lia", "favor", "baixo", "sete", "risco", "empate", "bilheteria", "portaria",
                       "programa", "bh", "intervalo", "saideira", "repetir", "comissao", "cache",
-                      "sabara", "sabara-lia", "encontro", "entrada", "rever", "quitar",
+                      "sabara", "sabara-lia", "dario", "dispensar", "ouvir-dario", "encontro", "entrada", "rever", "quitar",
                       "emprestar", "guardar", "revisar-cabo", "procurar-cabo", "fita-vermelha",
                       "versoes", "versao-solo", "curta", "tomada", "tomada-falha", "solo", "solo-fim",
                       "sem-fita"))
