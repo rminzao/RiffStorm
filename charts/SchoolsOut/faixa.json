@@ -1,1 +1,6 @@
-{"titulo": "School's Out", "artista": "Alice Cooper", "bpm": 135, "audio": "musica.mp3"}
+{
+  "titulo": "School's Out",
+  "artista": "Alice Cooper",
+  "bpm": 135,
+  "audio": "musica.flac"
+}

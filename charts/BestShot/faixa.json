@@ -1,1 +1,6 @@
-{"titulo": "Hit Me With Your Best Shot", "artista": "Pat Benatar", "bpm": 127, "audio": "musica.mp3"}
+{
+  "titulo": "Hit Me With Your Best Shot",
+  "artista": "Pat Benatar",
+  "bpm": 127,
+  "audio": "musica.flac"
+}
