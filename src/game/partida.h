@@ -112,9 +112,12 @@ struct Round {
 float laneX(float lane, float y) {
     return 800 + (lane - 2) * (36 + .237f * (y - 231));
 }
-float atY(float ms) {
-    float a = 1 - ms / game.horizon();
+float noteY(float ms, int horizon) {
+    float a = 1 - ms / horizon;
     return 231 + 523 * a * (.49f + .51f * a);
+}
+float atY(float ms) {
+    return noteY(ms, game.horizon());
 }
 void gem(float x, float y, float r, C c) {
     glow(x, y, r * 2.2f, r * 1.4f, alpha(c, 215));
@@ -139,7 +142,8 @@ void gem(float x, float y, float r, C c) {
     stroke(x - r * .5f, y - r * .26f, x + r * .46f, y - r * .26f, r * .06f, white);
     glow(x - r * .26f, y - r * .13f, r * .65f, r * .43f, alpha(white, 155));
 }
-void highway(int t, Song &s) {
+void highway(int t, Song &s, int visualLead = 0) {
+    const int displayTime = t + visualLead;
     show::draw(t, s, t < game.boost);
     float beat = 60000.f / s.bpm;
     bool power = t < game.boost;
@@ -158,8 +162,8 @@ void highway(int t, Song &s) {
         if (i == 0 || i == 5)
             stroke(laneX(l, 231), 231, laneX(l, 900), 900, 3, power ? cyan : white);
     }
-    for (int j = int(t / beat) - 1; j <= int((t + game.horizon()) / beat) + 1; j++) {
-        float d = j * beat - t;
+    for (int j = int(displayTime / beat) - 1; j <= int((displayTime + game.horizon()) / beat) + 1; j++) {
+        float d = j * beat - displayTime;
         if (d > game.horizon() || d < -240)
             continue;
         band(atY(d), atY(d) + 2, alpha(white, j % 4 ? 38 : 90));
@@ -182,7 +186,7 @@ void highway(int t, Song &s) {
     glow(800, 754, 620, 16, white);
     for (int i = int(game.notes.size()) - 1; i >= 0; i--) {
         Note n = game.notes[i];
-        int d = n.t - t;
+        int d = n.t - displayTime;
         if (d > game.horizon() || d + n.d < -150)
             continue;
         C c = paint[n.l];

@@ -1,6 +1,9 @@
 #include "partida.h"
 #include "performance.h"
-enum Screen { Menu, Setlist, Play, Paused, Results, Settings };
+#include "calibration.h"
+enum Screen { Menu, Setlist, Play, Paused, Results, Settings, Calibrate };
+calibration::Session calibrationRun;
+int videoOffset = 0;
 Screen screen = Menu;
 int pick = 0, sel = 0, diff = 1, volume = 75, offset = 0, setting = 0;
 bool vibration = true;
@@ -41,6 +44,7 @@ void persist() {
         return;
     prefs["volume"] = volume;
     prefs["atraso"] = offset;
+    prefs["videoMs"] = videoOffset;
     prefs["vibrar"] = vibration;
     for (int i = 0; i < ds::Count; ++i)
         prefs["dualsense"][ds::keys[i]] = performance::options[i];
@@ -95,6 +99,45 @@ void pauseRound() {
     pick = 0;
     sound.run(false);
 }
+void openCalibration() {
+    sound.run(false);
+    calibrationRun = {};
+    calibrationRun.horizon = 175000 / scrollSpeed();
+    expiry = 0;
+    screen = Calibrate;
+}
+void calibrationInput(Action a) {
+    auto &c = calibrationRun;
+    if (a == Back || (c.phase == calibration::Done && a == OK && ticks() >= c.nextStart)) {
+        sound.run(false);
+        screen = Menu;
+        pick = 0;
+        return;
+    }
+    if (a != OK && a != Pause)
+        return;
+    if (!c.running) {
+        if (volume == 0 && !testing) {
+            c.notice = "Aumente o volume em Configurações antes de iniciar.";
+            return;
+        }
+        c.start();
+    } else if (c.tap(sound.now())) {
+        const auto prior = prefs;
+        int oldA = offset, oldV = videoOffset;
+        offset = c.audio;
+        videoOffset = c.video;
+        try {
+            persist();
+        } catch (...) {
+            prefs = prior;
+            offset = oldA;
+            videoOffset = oldV;
+            c.phase = calibration::Watch;
+            c.notice = "Falha ao salvar. Confira a pasta de instalação.";
+        }
+    }
+}
 void handle(Action a) {
     if (a == None)
         return;
@@ -133,7 +176,7 @@ void handle(Action a) {
             return;
         }
         if (a == Up || a == Down)
-            setting = (setting + dir + 7) % 7;
+            setting = (setting + dir + 8) % 8;
         else if (dir || a == OK) {
             if (setting == 0) {
                 volume = clamp(volume + dir * 5, 0, 100);
@@ -161,6 +204,9 @@ void handle(Action a) {
                 padRow = 0;
             }
             if (setting == 6) {
+                openCalibration();
+            }
+            if (setting == 7) {
                 screen = Menu;
                 persist();
             }
@@ -262,8 +308,8 @@ void click(bool move) {
                 }
             return;
         }
-        for (int i = 0; i < 7; i++)
-            if (over(238, 235 + i * 56, 1070, 53)) {
+        for (int i = 0; i < 8; i++)
+            if (over(238, 235 + i * 49, 1070, 47)) {
                 setting = i;
                 handle(mx < 905 ? Left : Right);
                 return;
@@ -348,23 +394,24 @@ void settings() {
     small(pad ? string("Controle   /   ") + SDL_GameControllerName(pad)
               : "Conecte o DualSense via USB de dados ou Bluetooth",
           245, 209, 23, cyan);
-    string names[] = {"VOLUME",    "ATRASO DO ÁUDIO", "VIBRAÇÃO", "TELA CHEIA", "VELOCIDADE DA PISTA",
-                      "DUALSENSE", "VOLTAR"};
+    string names[] = {"VOLUME",    "ATRASO DO ÁUDIO",        "VIBRAÇÃO", "TELA CHEIA", "VELOCIDADE DA PISTA",
+                      "DUALSENSE", "CALIBRAR ÁUDIO E VÍDEO", "VOLTAR"};
     string vals[] = {to_string(volume) + " %",
                      to_string(offset) + " ms",
                      vibration ? "LIGADA" : "DESLIGADA",
                      "F11",
                      scrollOverride ? scrollLabel(scrollOverride) : "AUTO",
                      "AJUSTAR",
+                     "INICIAR",
                      ""};
-    for (int i = 0; i < 7; i++) {
-        int y = 235 + 56 * i;
+    for (int i = 0; i < 8; i++) {
+        int y = 235 + 49 * i;
         if (i == setting)
-            tape(236, y, 1109, 52);
+            tape(236, y, 1109, 46);
         C c = i == setting ? black : white;
-        txt(names[i], 265, y + 32, 35, c);
-        if (i != 6)
-            txt("<     " + vals[i] + "     >", 905, y + 32, 33, c, true);
+        txt(names[i], 265, y + 25, 32, c);
+        if (i != 7)
+            txt("<     " + vals[i] + "     >", 955, y + 25, 31, c, true);
     }
     small(setting == 4
               ? "Esquerda e direita ajustam a pista. X ou Enter restaura o automático. O áudio mantém o "
@@ -472,10 +519,12 @@ void draw() {
         title();
     if (screen == Settings)
         settings();
+    if (screen == Calibrate)
+        calibrationRun.draw();
     if (screen == Setlist)
         setlist();
     if (screen == Play || screen == Paused)
-        highway(sound.now() - offset, song());
+        highway(sound.now() - offset, song(), videoOffset);
     if (screen == Play && performance::options[ds::Showman] && pad && !game.practice) {
         const auto &s = performance::show;
         bool fresh = sound.now() - offset - s.last < 800;
@@ -535,6 +584,8 @@ void draw() {
     }
 }
 void update() {
+    if (screen == Calibrate && calibrationRun.running && !sound.active())
+        calibrationRun.stop("Faltaram alguns toques. Inicie a etapa novamente.");
     if (screen != Play) {
         performance::stop();
         return;
@@ -741,6 +792,32 @@ void test() {
     shot("dualsense");
     handle(Back);
     check(!padPage, "Retorno DualSense");
+    setting = 6;
+    handle(OK);
+    check(screen == Calibrate && !calibrationRun.running, "Abrir calibração");
+    draw();
+    shot("calibracao");
+    for (int pass = 0; pass < 2; pass++) {
+        auto &c = calibrationRun;
+        c.nextStart = 0;
+        calibrationInput(OK);
+        check(c.running && !c.tap(0), "Pré-contagem");
+        if (pass) {
+            sound.seek(c.first() - 155);
+            draw();
+            shot("calibracao-video");
+        }
+        for (int i = 0; i < 16; i++) {
+            int error = i == 2 ? 240 : pass ? -15 : 43;
+            int time = c.first() + c.period() * i + error;
+            bool done = c.tap(time);
+            check(done == (pass == 1 && i == 15), "Conclusão de etapa");
+            check(!c.tap(time + 12), "Toque duplicado");
+        }
+    }
+    check(calibrationRun.audio == 43 && calibrationRun.video == -15, "Medianas");
+    check(noteY(0, calibrationRun.horizon) == 754, "Alvo");
+    report << "Calibração OK\n";
     report << "OK\n";
 }
 void run() {
@@ -754,6 +831,7 @@ void run() {
                 scrollOverride = 0;
             volume = clamp(prefs.value("volume", 75), 0, 100);
             offset = clamp(prefs.value("atraso", 0), -300, 300);
+            videoOffset = clamp(prefs.value("videoMs", 0), -300, 300);
             vibration = prefs.value("vibrar", true);
             if (prefs.contains("dualsense") && prefs["dualsense"].is_object())
                 for (int i = 0; i < ds::Count; ++i)
@@ -767,6 +845,8 @@ void run() {
         test();
         return;
     }
+    if (wcsstr(GetCommandLineW(), L"--calibrar"))
+        openCalibration();
     while (!quit) {
         auto start = ticks();
         SDL_Event e;
@@ -782,6 +862,17 @@ void run() {
                 }
                 if (e.type == SDL_QUIT)
                     quit = true;
+                if (screen == Calibrate) {
+                    if (calibrationRun.running &&
+                        ((hadPad && !pad) ||
+                         (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST)))
+                        calibrationRun.stop("Etapa pausada. Inicie novamente quando estiver pronto.");
+                    else if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
+                        calibrationInput(OK);
+                    else
+                        calibrationInput(action(e));
+                    continue;
+                }
                 if (screen == Play && ((hadPad && !pad) || (e.type == SDL_WINDOWEVENT &&
                                                             e.window.event == SDL_WINDOWEVENT_FOCUS_LOST)))
                     pauseRound();

@@ -102,6 +102,21 @@ em Configurações. Se ouve antes, diminua. Ajuste em passos de 5 ms.
 Use essa opção para corrigir o sistema inteiro e o editor para uma
 nota específica.
 
+CALIBRAÇÃO INTERATIVA
+
+Em Configurações, escolha Calibrar áudio e vídeo. Também é possível
+iniciar o jogo com o argumento --calibrar. Use o mesmo controle e a
+mesma saída de som das partidas. X, Enter ou clique esquerdo iniciam
+cada etapa e registram os toques.
+
+1. Acompanhe 16 bipes pelo som. Se perder um, continue no próximo.
+2. Inicie a etapa silenciosa. Toque 16 vezes quando o centro da nota
+   cruzar a linha branca. A mediana de cada etapa é salva no perfil.
+
+Esc ou Círculo cancela antes da conclusão sem substituir os ajustes.
+Toques muito irregulares exigem repetir só a etapa atual. Os valores
+incluem a sua percepção do ritmo e a resposta do equipamento.
+
 EDITOR DE NOTAS
 
 Abra RiffStormEditor.exe ou selecione Editar notas na setlist.
