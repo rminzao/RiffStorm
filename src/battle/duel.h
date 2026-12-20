@@ -9,7 +9,7 @@
 namespace battle {
 enum class Arrangement { Rehearsal, Stage };
 enum class Side { Player, Rival, None };
-enum class Power { None, Invert, Shake, Riff };
+enum class Power { None, Invert, Shake, Riff, Difficulty };
 enum class Phase { Intro, Charge, Arm, Guard, Preview, Impact, Response, Result, Finished, Failed };
 enum class Defense { None, Block, Reverse };
 
@@ -125,7 +125,8 @@ class Duel {
     // supplies safe phrase boundaries around every invertible section.
     bool attack(Side side, Power power) {
         if (phase() != Phase::Arm || paused || side != turn(current()) ||
-            (power != Power::Invert && power != Power::Shake && power != Power::Riff))
+            (power != Power::Invert && power != Power::Shake && power != Power::Riff &&
+             power != Power::Difficulty))
             return false;
         auto &round = history[current()];
         if (round.power != Power::None || charges[id(side)] == 0)

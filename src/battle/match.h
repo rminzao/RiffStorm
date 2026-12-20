@@ -1,7 +1,10 @@
 #pragma once
 #include "groups.h"
-#include "opponent.h"
+#include "variation_input.h"
+#include "variation_replay.h"
 #include <deque>
+#include <optional>
+#include <span>
 
 namespace battle {
 enum class Command { Previous, Next, Arm };
@@ -24,10 +27,26 @@ template <class Player> class Match {
     explicit Match(Player &game, int shakePercent = 100, std::uint32_t seed = 2006, bool reverse = true,
                    Arrangement version = Arrangement::Rehearsal)
         : duel({game.level, shakePercent, reverse}, {game.level, shakePercent, true}, Duel::rounds(version)),
-          player(game),
-          rival(game.notes, game.level, seed), groups(duel, game.notes, rival.music().notes) {
+          player(game), rival(game.notes, game.level, seed), groups(duel, game.notes, rival.music().notes) {
         if (version == Arrangement::Stage && !game.notes.empty() && game.notes.back().t >= duel.end())
             throw std::invalid_argument("Use roundChart before starting the four-round match");
+        // Only the human attacks in the even-numbered rounds. Validate both
+        // possible recipients before offering a power or spending a charge.
+        for (int r = 1; r < Duel::rounds(version); r += 2) {
+            auto plan = planVariation(game.notes, game.level, r, version);
+            if (!plan)
+                continue;
+            auto replay = planVariationReplay(*plan, rival, seed);
+            if (!replay || replay->state == VariationPlay::Blocked)
+                continue;
+            auto &call = calls[r / 2].emplace(*plan);
+            if (replay->state == VariationPlay::Played) {
+                const auto edge = std::lower_bound(replay->tape.begin(), replay->tape.end(), replay->press,
+                                                   [](const auto &e, int t) { return e.ms < t; });
+                call.edges.assign(edge, edge + 2);
+            }
+        }
+        physical = game.held;
         player.observe(true);
         rival.judge().observe(true);
         player.safeIntro = rival.judge().safeIntro = Duel::introMs;
@@ -39,6 +58,31 @@ template <class Player> class Match {
     int attacks(Side side) const { return complete.at(int(side)); }
     int perfectAttacks(Side side) const { return perfect.at(int(side)); }
     Outcome result() const { return status; }
+
+    // The selector previews the next player call, including the count-in.
+    bool extraAvailable() const {
+        if (status != Outcome::Playing || duel.time() >= duel.end())
+            return false;
+        const int round = std::max(0, duel.time() - Duel::introMs) / Duel::roundMs;
+        return calls[round / 2].has_value();
+    }
+
+    std::optional<rhythm::Note> extraNote(Side side) const {
+        if (status == Outcome::Playing)
+            for (const auto &call : calls)
+                if (call && call->target == side && call->input && !call->input->result())
+                    return call->plan.extra();
+        return std::nullopt;
+    }
+
+    std::optional<VariationHit> lastExtra(Side side) const {
+        std::optional<VariationHit> last;
+        for (const auto &call : calls)
+            if (call && call->target == side && call->input)
+                if (auto hit = call->input->result())
+                    last = hit;
+        return last;
+    }
 
     void pause() {
         commands.clear();
@@ -66,15 +110,20 @@ template <class Player> class Match {
             commands.pop_front();
             if (action.at < duel.time())
                 continue;
-            advanceTo(action.at, player.held);
+            advanceTo(action.at, physical);
             if (stopped())
                 return;
+            const bool compatible = extraAvailable();
             if (action.command == Command::Arm) {
-                duel.attack(Side::Player, selected);
+                if (selected != Power::Difficulty || compatible)
+                    duel.attack(Side::Player, selected);
             } else {
-                constexpr Power powers[]{Power::Invert, Power::Shake, Power::Riff};
+                constexpr std::array powers{Power::Invert, Power::Shake, Power::Riff, Power::Difficulty};
                 const int direction = action.command == Command::Previous ? -1 : 1;
-                selected = powers[(int(selected) - 1 + direction + 3) % 3];
+                const int count = int(powers.size());
+                do {
+                    selected = powers[(int(selected) - 1 + direction + count) % count];
+                } while (selected == Power::Difficulty && !compatible);
             }
         }
         advanceTo(t, keys);
@@ -85,9 +134,18 @@ template <class Player> class Match {
         int at;
         Command command;
     };
+    struct Call {
+        explicit Call(Variation shape) : plan(shape) {}
+        Variation plan;
+        std::vector<Opponent::Transition> edges;
+        Side target = Side::None;
+        std::optional<VariationInput> input;
+    };
     Player &player;
     Opponent rival;
     Groups groups;
+    std::array<std::optional<Call>, Duel::maxRounds / 2> calls;
+    rhythm::Keys physical{};
     std::deque<Timed> commands;
     Outcome status = Outcome::Playing;
     int next = 0;
@@ -102,19 +160,99 @@ template <class Player> class Match {
 
     bool stopped() const { return status != Outcome::Playing || duel.view(Side::Player).paused; }
 
+    rhythm::Session &session(Side side) {
+        return side == Side::Player ? static_cast<rhythm::Session &>(player) : rival.judge();
+    }
+
+    // Settle a held early hit at its nominal time, a late press when it
+    // lands and a missing note at expiry, even across a very long frame.
+    int nextStep() {
+        int until = nextCut();
+        for (auto &call : calls) {
+            if (!call || !call->input || call->input->result())
+                continue;
+            const int stamp = call->plan.extra().t;
+            const int expiry = stamp + session(call->target).window() + 1;
+            auto split = [&](int t) {
+                if (t > duel.time())
+                    until = std::min(until, t);
+            };
+            split(stamp);
+            split(expiry);
+            if (call->target == Side::Rival && !call->edges.empty())
+                split(call->edges.front().ms);
+        }
+        return until;
+    }
+
     void advanceTo(int t, const rhythm::Keys &keys) {
-        while (nextCut() < t && !stopped())
-            judge(nextCut(), player.held);
-        if (!stopped())
-            judge(t, keys);
+        while (!stopped()) {
+            const int cut = nextStep();
+            if (cut >= t) {
+                judge(t, keys);
+                return;
+            }
+            judge(cut, physical);
+        }
+    }
+
+    rhythm::Keys route(Side side, int t, rhythm::Keys keys) {
+        // A pick held into the response must stay masked until its real
+        // release, even if another call is armed several bars later.
+        for (auto &call : calls)
+            if (call && call->target == side && call->input) {
+                call->input->step(t, keys);
+                keys = call->input->baseKeys();
+            }
+        return keys;
+    }
+
+    void settleExtra() {
+        for (auto &call : calls) {
+            if (!call || !call->input)
+                continue;
+            if (auto hit = call->input->take()) {
+                auto &music = session(hit->target);
+                if (hit->penalty) {
+                    ++music.mistakes;
+                    music.combo = 0;
+                    music.hp = std::max(0, music.hp - hit->penalty);
+                    if (!music.practice && !music.hp)
+                        music.failed = true;
+                } else {
+                    // The duel shares a streak and the lane effects with
+                    // the track. No chart hit, points or power are minted.
+                    const int lane = call->plan.extra().l;
+                    music.attack[lane] = music.flash[lane] = hit->resolvedAt();
+                    ++music.combo;
+                    music.best = std::max(music.best, music.combo);
+                    music.hp = std::min(100, music.hp + 2);
+                    ++complete[int(hit->target)];
+                    perfect[int(hit->target)] += hit->result == rhythm::Judgement::Perfect;
+                }
+            }
+        }
     }
 
     void judge(int t, const rhythm::Keys &keys) {
-        player.step(t, keys);
-        rival.advance(t);
+        physical = keys;
+        player.step(t, route(Side::Player, t, physical));
+        std::span<const Opponent::Transition> extra;
+        for (const auto &call : calls)
+            if (call && call->target == Side::Rival)
+                extra = call->edges;
+        rival.advance(t, extra, [this](int at, const rhythm::Keys &snapshot) {
+            return route(Side::Rival, at, snapshot);
+        });
+        settleExtra();
         groups.consume(Side::Player, player.events);
         groups.consume(Side::Rival, rival.judge().events);
+        const int previous = duel.time();
         groups.advance(t);
+        constexpr int secondPair = Duel::introMs + 2 * Duel::roundMs;
+        if (previous < secondPair && t >= secondPair && t < duel.end() && selected == Power::Difficulty &&
+            !extraAvailable())
+            selected = Power::Shake;
         for (const auto &event : groups.resolved()) {
             if (event.stamp < Duel::introMs)
                 continue;
@@ -141,12 +279,16 @@ template <class Player> class Match {
             duel.attack(Side::Rival, round == 0 ? Power::Invert : Power::Riff);
         if (at == Duel::previewAt) {
             const int base = t - at;
+            const auto preview = duel.view(Side::Player);
+            auto &call = calls[round / 2];
+            if (preview.power == Power::Difficulty && preview.target != Side::None && call) {
+                call->target = preview.target;
+                call->input.emplace(call->plan, call->target, session(call->target));
+            }
             for (auto side : {Side::Player, Side::Rival}) {
                 const auto layout = duel.mapping(side, base + Duel::impactAt);
                 if (layout.inverted) {
-                    rhythm::Session &target =
-                        side == Side::Player ? static_cast<rhythm::Session &>(player) : rival.judge();
-                    target.mirror(base + Duel::impactAt, base + Duel::impactEnd, layout.penalty);
+                    session(side).mirror(base + Duel::impactAt, base + Duel::impactEnd, layout.penalty);
                 }
             }
         }

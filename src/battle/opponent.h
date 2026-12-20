@@ -5,6 +5,7 @@
 #include <compare>
 #include <cstdint>
 #include <random>
+#include <span>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -33,17 +34,32 @@ class Opponent {
     // Feed an absolute audio position. Late frames replay all intermediate
     // transitions at their original timestamps instead of coalescing taps.
     bool advance(int ms) {
+        return advance(ms, {}, [](int, const rhythm::Keys &keys) { return keys; });
+    }
+
+    // A power may add a press and release in a verified gap. Read them on
+    // the same clock without changing the original tape or its cursor.
+    template <class Route> bool advance(int ms, std::span<const Transition> extra, Route route) {
         if (ms < 0 || ms < now)
             return false;
         if (ms == now)
             return true;
-        while (cursor < tape.size() && tape[cursor].ms <= ms) {
-            const auto &event = tape[cursor++];
-            session.step(event.ms, event.keys);
-            now = event.ms;
+        auto play = [&](const Transition &edge) {
+            physical = edge.keys;
+            session.step(edge.ms, route(edge.ms, physical));
+            now = edge.ms;
+        };
+        for (const auto &edge : extra) {
+            if (edge.ms <= now || edge.ms > ms)
+                continue;
+            while (cursor < tape.size() && tape[cursor].ms < edge.ms)
+                play(tape[cursor++]);
+            play(edge);
         }
+        while (cursor < tape.size() && tape[cursor].ms <= ms)
+            play(tape[cursor++]);
         if (now != ms)
-            session.step(ms, session.held);
+            session.step(ms, route(ms, physical));
         now = ms;
         return true;
     }
@@ -68,6 +84,7 @@ class Opponent {
 
     rhythm::Session session;
     std::vector<Transition> tape;
+    rhythm::Keys physical{};
     std::size_t cursor = 0;
     int now = -1;
 
