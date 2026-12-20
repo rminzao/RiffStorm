@@ -1,4 +1,5 @@
 // UI contract only. Instrument the chapter's real draw calls without a window.
+#include <algorithm>
 #include <array>
 #include <iostream>
 #include <map>
@@ -177,13 +178,44 @@ void terms(const Panel &p, Route route) {
               "One-night commission");
 }
 
+void simulate(Controller &c, const Panel &offer) {
+    const auto history = c.history();
+    check(offer.buttons[0].text.starts_with("REVISAR") && offer.buttons[1].text == "SIMULAR A BILHETERIA",
+          "Review or preview order");
+    check(c.choose(offer.hit(96, 668)), "Enter simulation");
+    const auto floor = inspect(c, Page::Simulation, Key::Back);
+    check(floor.role.starts_with("SIMULAÇÃO") && floor.continuation.starts_with("Prejuízo   −R$ 80") &&
+              floor.buttons[0].text == "VOLTAR À PROPOSTA" && !c.choose(1),
+          "Simulation guessed sales or offered a contract");
+    check(c.simulation().set(32) &&
+              inspect(c, Page::Simulation, Key::Back).continuation.starts_with("Equilíbrio   R$ 0"),
+          "Break-even");
+    check(c.simulation().set(133), "Hypothetical tickets");
+    const auto ahead = inspect(c, Page::Simulation, Key::Back);
+    check(ahead.continuation.starts_with("Lucro   +R$ 252,50") && ahead.context.ends_with("+R$ 0,50") &&
+              ahead.context.starts_with(c.visit().canChoose(Route::BeloHorizonte) ? "Proposta de BH"
+                                                                                  : "BH só como referência"),
+          "Risk or benchmark");
+    check(c.choose(ahead.hit(96, 577)), "Back to offer");
+    const auto same = inspect(c, Page::Offer, Key::Review, Key::Simulate);
+    check(same.title == offer.title && same.context == offer.context && same.detail == offer.detail,
+          "Projection replaced contract terms");
+    check(c.choose(1) && c.simulation().projection().payers == 0 && c.back() && c.page() == Page::Offer &&
+              !c.visit().date() && std::ranges::equal(c.history().events(), history.events()) &&
+              c.visit().balance() == history.balance(),
+          "Simulation changed history");
+}
+
 void sign(Controller c, int row, Route route) {
     const auto before = c.visit().balance();
     check(c.choose(row), "Proposal");
-    const auto offer = inspect(c, Page::Offer, Key::Review);
+    const auto offer =
+        inspect(c, Page::Offer, Key::Review, route == Route::SeteLagoas ? Key::Simulate : Key::None);
     terms(offer, route);
-    if (route == Route::SeteLagoas)
+    if (route == Route::SeteLagoas) {
         check(offer.amp.starts_with("SEM GARANTIA"), "Guarantee invented");
+        simulate(c, offer);
+    }
     check(c.choose(0), "Review");
     const auto review = inspect(c, Page::Confirm, Key::Back, Key::Sign);
     terms(review, route);

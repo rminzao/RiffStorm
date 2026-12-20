@@ -1,6 +1,7 @@
 #pragma once
 #include "../career/betim_recap.h"
 #include "../career/betim_workshop.h"
+#include "sete_preview.h"
 #include <array>
 #include <optional>
 #include <utility>
@@ -20,6 +21,7 @@ enum class Page {
     Pool,
     Offers,
     Offer,
+    Simulation,
     Confirm,
     Refusals,
     RefuseDario,
@@ -41,6 +43,7 @@ enum class Command {
     SeteLagoas,
     BeloHorizonte,
     Review,
+    Simulate,
     Refusals,
     RefuseDario,
     RefuseAll,
@@ -67,6 +70,7 @@ class Controller {
     Visit receipt;
     History log;
     workshop::Board options;
+    std::optional<tour::sete::Preview> risk;
     std::vector<Step> path{{Page::Receipt}};
 
     Rows proposals() const {
@@ -96,7 +100,9 @@ class Controller {
         case Page::Offers:
             return proposals();
         case Page::Offer:
-            return {Review};
+            return {Review, path.back().focus == Key::SeteLagoas ? Simulate : None};
+        case Page::Simulation:
+            return {Back};
         case Page::Confirm:
             return {Back, Sign};
         case Page::Refusals:
@@ -184,6 +190,9 @@ class Controller {
     Visit visit() const { return log.visit().value(); }
     const History &history() const { return log; }
     const workshop::Board &board() const { return options; }
+    // The projection belongs to a single visit to the simulation page.
+    tour::sete::Preview &simulation() { return risk.value(); }
+    const tour::sete::Preview &simulation() const { return risk.value(); }
     std::optional<workshop::Option> focus() const {
         if (const auto key = path.back().focus)
             return options.get(*key);
@@ -200,6 +209,8 @@ class Controller {
     bool back() {
         if (page() == Page::Exit)
             return false;
+        if (page() == Page::Simulation)
+            risk.reset();
         if (path.size() > 1)
             path.pop_back();
         else
@@ -234,6 +245,14 @@ class Controller {
                 if (button == command)
                     return open(Page::Offer, key);
             return false;
+        case Command::Simulate: {
+            auto fresh = tour::sete::Preview::open(log);
+            if (!fresh)
+                return false;
+            open(Page::Simulation, Key::SeteLagoas);
+            risk = std::move(fresh);
+            return true;
+        }
         case Command::Review:
             return open(Page::Confirm, path.back().focus);
         case Command::Refusals:

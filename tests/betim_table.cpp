@@ -182,6 +182,51 @@ void shopping() {
     closed(table, Route::Divinopolis, 67'400, false);
 }
 
+void noProjection(const Controller &table) {
+    try {
+        (void)table.simulation();
+    } catch (const std::bad_optional_access &) {
+        return;
+    }
+    throw std::runtime_error("Retained a hypothetical audience outside its page");
+}
+
+void consult(Controller &table, const Plan &plan) {
+    const auto original = table.history();
+    const Controller &view = table;
+    page(table, Page::Offer, Command::Review, Command::Simulate);
+    noProjection(table);
+    for (bool button : {true, false}) {
+        choose(table, 1, Command::Simulate);
+        page(table, Page::Simulation, Command::Back);
+        repeat(table);
+        require(table.focus()->route == Route::SeteLagoas && view.simulation().projection().payers == 0 &&
+                    table.simulation().jump(1) && view.simulation().projection().payers == 32,
+                "Expected a fresh, mutable projection of Beto's date");
+        require(table.simulation().set(132) && table.simulation().adjust(1) &&
+                    view.simulation().projection().vsBH == 50 &&
+                    view.simulation().projection().balance == 127'250,
+                "Missing ticket comparison");
+        auto copy = table;
+        require(copy.simulation().set(200) && view.simulation().projection().payers == 133,
+                "A copied table shares a mutable projection");
+        const auto resumed = Controller::resume(plan, table.history());
+        require(resumed.page() == Page::Receipt, "Saved an unconfirmed simulation");
+        noProjection(resumed);
+        same(resumed, original);
+        if (button)
+            choose(table, 0, Command::Back);
+        else
+            require(table.back(), "Cannot leave ticket simulation");
+        page(table, Page::Offer, Command::Review, Command::Simulate);
+        noProjection(table);
+        require(table.focus()->route == Route::SeteLagoas && !table.visit().date() &&
+                    table.focus()->available(),
+                "Simulation lost, changed or signed the offer");
+        same(table, original);
+    }
+}
+
 void gateAndDebt() {
     const Plan plan(promotion);
     const auto visit = arrive(plan, true, Reply::RehearseWithLia, Result::Won, Slot::Saturday, Exit::Radio);
@@ -202,12 +247,15 @@ void gateAndDebt() {
     const auto details = table.focus().value();
     require(details.minNet == -8'000 && details.maxNet == 42'000 && details.breakEven == 32,
             "Hidden ticket risk");
+    consult(table, plan);
     choose(table, 0, Command::Review);
     require(table.focus()->route == Route::SeteLagoas && table.focus()->cost == 0 && !table.board().selected,
             "Review auto-signed");
     choose(table, 0, Command::Back);
     require(table.page() == Page::Offer && table.back(), "Did not return to offers");
     choose(table, 1, Command::BeloHorizonte);
+    page(table, Page::Offer, Command::Review);
+    require(!table.choose(1), "BH received a ticket simulation");
     require(table.focus()->terms.commission == 2'800 && table.focus()->minNet == 25'200,
             "Manager fee hidden");
     choose(table, 0, Command::Review);
@@ -286,7 +334,7 @@ int main() {
         lostReferral();
         declineDirectly();
         require(std::ranges::all_of(visited, [](bool hit) { return hit; }), "Untested page");
-        std::cout << "Betim table OK: 15 pages, 3 dates, 2 refusals, spending, return and repeat input\n";
+        std::cout << "Betim table OK: 16 pages, 3 dates, 2 refusals, spending, return and repeat input\n";
     } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';
         return 1;

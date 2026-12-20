@@ -215,15 +215,34 @@ inline void choose(int index) {
     r.afterLine();
 }
 
+inline bool simulating() {
+    return run->part == Part::Receipt && run->desk->page() == table::Page::Simulation;
+}
+inline void adjustProjection(int delta) {
+    auto &projection = run->desk->simulation();
+    if (delta == -2 || delta == 2)
+        projection.jump(delta / 2);
+    else
+        projection.adjust(delta);
+}
 inline void handlePanel(Action action, int direction) {
     if (action == Back)
         return backPanel();
+    if (direction && simulating())
+        return adjustProjection((action == Up || action == Down) ? 2 * direction : direction);
     if (direction)
         run->cursor = run->panel().move(run->cursor, direction);
     if (action == OK)
         choose(run->cursor);
 }
 inline void mouse(bool move) {
+    if (simulating()) {
+        if (const int delta = betimui::seteAdjustmentAt(mx, my)) {
+            if (!move)
+                adjustProjection(delta);
+            return;
+        }
+    }
     const int index = run->panel().hit(mx, my);
     if (index == betimui::Panel::back && !move)
         return backPanel();
@@ -282,5 +301,7 @@ inline void drawPanel() {
     if (run->part == Part::Scene && run->sequence->readyForOpening())
         card.title = "ABERTURA   /   ASFALTO";
     betimui::draw(card, run->cursor, profile);
+    if (simulating())
+        betimui::drawSeteAdjustments();
 }
 } // namespace tour::preview

@@ -2,6 +2,7 @@
 #include "../game/betim_table.h"
 #include "../stage/betim_contract.h"
 #include "betim_route.h"
+#include "sete_preview.h"
 
 // The controller owns the menu history, decisions and workshop board. As for
 // the travel cards, send clicked row indices to choose() and the footer to back().
@@ -64,6 +65,8 @@ inline std::string rowText(Key key, const std::optional<Option> &focus) {
         return "BELO HORIZONTE    /    DÁRIO";
     case Key::Review:
         return "REVISAR ANTES DE ASSINAR";
+    case Key::Simulate:
+        return "SIMULAR A BILHETERIA";
     case Key::Refusals:
         return "VER OPÇÕES DE RECUSA";
     case Key::RefuseDario:
@@ -236,6 +239,8 @@ inline void refusals(Panel &p, const Visit &v, Page page, bool referred) {
     case Page::Offers:
         papers(p, v);
         break;
+    case Page::Simulation:
+        return setePreviewPanel(controller.simulation());
     case Page::Offer:
     case Page::Confirm:
         p.title = page == Page::Confirm ? "ASSINAR A DATA?" : city(*focus->route);

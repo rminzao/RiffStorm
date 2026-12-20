@@ -23,7 +23,7 @@ void check(bool ok, const char *message) {
 }
 
 struct Coverage {
-    int origins{}, states{}, edges{}, choices{}, returns{}, longestBack{};
+    int origins{}, states{}, edges{}, choices{}, simulations{}, returns{}, longestBack{};
 } coverage;
 
 Action actionFor(const events::Command &event) {
@@ -155,6 +155,22 @@ struct Graph {
         check(balance == board.balance && balance == state.history().balance() &&
                   balance == current.balance(),
               "Unexplained change of cash");
+        if (state.page() == Page::Offer) {
+            const bool sete = state.focus()->route == Route::SeteLagoas;
+            check(state.command(0) == Command::Review &&
+                      state.command(1) == (sete ? Command::Simulate : Command::None),
+                  "Simulation offered on the wrong date or hidden on Beto's offer");
+        }
+        if (state.page() == Page::Simulation) {
+            const auto quote = state.simulation().projection();
+            check(state.count() == 1 && state.command(0) == Command::Back &&
+                      state.focus()->route == Route::SeteLagoas && state.focus()->available() &&
+                      current.referral() == booking::Referral::Beto && !signedDate &&
+                      quote.before == balance && quote.payers == 0 &&
+                      quote.bhAvailable == board.get(Action::BeloHorizonte).available(),
+                  "Stale or unavailable simulation after a purchase or manager decision");
+            ++coverage.simulations;
+        }
         if (state.page() == Page::Offers) {
             int shown = 0;
             for (const auto &[key, button] :
@@ -173,7 +189,18 @@ struct Graph {
     void transition(const Controller &state, int row) {
         auto next = state;
         const auto command = state.command(row);
+        // Count navigation states only. Change the local hypothesis before
+        // leaving to verify its value cannot affect the next offer or sale.
+        if (state.page() == Page::Simulation)
+            check(next.simulation().set(133), "Missing ticket control");
         check(next.choose(row), "Visible choice failed");
+        if (command == Command::Simulate)
+            check(next.page() == Page::Simulation && next.simulation().projection().payers == 0,
+                  "Simulation did not start with a fresh projection");
+        if (state.page() == Page::Simulation)
+            check(next.page() == Page::Offer && next.focus()->route == Route::SeteLagoas &&
+                      next.command(1) == Command::Simulate && next.board().balance == state.board().balance,
+                  "Simulation lost its parent or applied the hypothesis");
         ++coverage.edges;
         const auto before = state.history().events();
         const auto after = next.history().events();
@@ -250,7 +277,8 @@ void explore() {
             }
         }
     }
-    check(coverage.origins == 36 && coverage.choices > 0 && coverage.returns > 0, "Incomplete exploration");
+    check(coverage.origins == 36 && coverage.choices > 0 && coverage.simulations > 0 && coverage.returns > 0,
+          "Incomplete exploration");
 }
 } // namespace
 
@@ -259,7 +287,8 @@ int main() {
         explore();
         std::cout << "Table graph OK: " << coverage.origins << " starts, " << coverage.states << " states, "
                   << coverage.edges << " transitions, " << coverage.choices << " confirmations, "
-                  << coverage.returns << " repeated states, max Back " << coverage.longestBack << '\n';
+                  << coverage.simulations << " simulations, " << coverage.returns
+                  << " repeated states, max Back " << coverage.longestBack << '\n';
     } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';
         return 1;
