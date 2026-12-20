@@ -1,7 +1,7 @@
 #include "partida.h"
 #include "performance.h"
 #include "calibration.h"
-enum Screen { Menu, Setlist, Play, Paused, Results, Settings, Calibrate };
+enum Screen { Menu, Setlist, Play, Paused, Results, Settings, Calibrate, Tour };
 calibration::Session calibrationRun;
 int videoOffset = 0;
 Screen screen = Menu;
@@ -40,7 +40,7 @@ void startPractice(int position) {
     sound.run(true);
 }
 vector<Song> songs;
-string items[] = {"JOGAR", "EDITOR DE NOTAS", "CONFIGURAÇÕES", "SAIR"};
+string items[] = {"JOGAR", "CARREIRA", "EDITOR DE NOTAS", "CONFIGURAÇÕES", "SAIR"};
 J prefs = J::object();
 void persist() {
     if (testing)
@@ -143,19 +143,26 @@ void calibrationInput(Action a, int age = 0) {
         }
     }
 }
+#include "tour.h"
 void handle(Action a) {
     if (a == None)
         return;
     int dir = (a == Up || a == Left || a == LB) ? -1 : (a == Down || a == Right || a == RB) ? 1 : 0;
+    if (screen == Tour) {
+        tour::handle(a, dir);
+        return;
+    }
     if (screen == Menu) {
         if (dir)
-            pick = (pick + 4 + dir) % 4;
+            pick = (pick + 5 + dir) % 5;
         if (a == OK) {
             if (pick == 0)
                 loadList();
             else if (pick == 1)
+                tour::enter();
+            else if (pick == 2)
                 editor();
-            else if (pick == 2) {
+            else if (pick == 3) {
                 screen = Settings;
                 setting = 0;
             } else
@@ -276,14 +283,29 @@ void handle(Action a) {
                 startPractice(sound.now() - 5000);
             } else
                 startPractice(practiceStart);
-        } else if (a == OK && pick == 3)
-            loadList();
-        else if (a == Pause || a == Back || a == OK) {
+        } else if (a == OK && pick == 3) {
+            if (tour::playing)
+                tour::enter();
+            else
+                loadList();
+        } else if (a == Pause || a == Back || a == OK) {
             screen = Play;
             game.held = laneEvents.reset(pad);
             sound.run(true);
         }
     } else if (screen == Results) {
+        if (tour::playing) {
+            if (a == Back || a == OK || a == Restart) {
+                tour::settle();
+                if (game.failed && a != Back)
+                    play();
+                else if (a == Back)
+                    tour::leave();
+                else
+                    tour::enter();
+            }
+            return;
+        }
         if (a == OK || a == Restart)
             play();
         if (a == Back)
@@ -294,9 +316,13 @@ int first() {
     return max(0, min(sel - 2, int(songs.size()) - 5));
 }
 void click(bool move) {
+    if (screen == Tour) {
+        tour::click(move);
+        return;
+    }
     if (screen == Menu) {
-        for (int i = 0; i < 4; i++)
-            if (over(36, 350 + 89 * i, 510, 81)) {
+        for (int i = 0; i < 5; i++)
+            if (over(36, 340 + 82 * i, 510, 76)) {
                 pick = i;
                 if (!move)
                     handle(OK);
@@ -343,10 +369,10 @@ void click(bool move) {
 }
 void title() {
     blit(menuArt);
-    for (int i = 0; i < 4; i++) {
-        int y = 350 + 89 * i;
+    for (int i = 0; i < 5; i++) {
+        int y = 340 + 82 * i;
         if (pick == i)
-            tape(36, y, 505, 81);
+            tape(36, y, 505, 76);
         txt(items[i], 69, y + 39, 53, i == pick ? black : white, false, 444);
     }
     box(30, 778, 601, 92, alpha(black, 209));
@@ -535,6 +561,8 @@ void draw() {
     SDL_RenderClear(ren);
     if (screen == Menu)
         title();
+    if (screen == Tour)
+        tour::draw();
     if (screen == Settings)
         settings();
     if (screen == Calibrate)
@@ -560,7 +588,8 @@ void draw() {
         box(0, 0, 1600, 900, alpha(black, 185));
         txt("PAUSA", 800, 291, 97, yellow, true);
         string opts[] = {"CONTINUAR", game.practice ? "JOGAR FAIXA INTEIRA" : "REINICIAR",
-                         game.practice ? "REPETIR TRECHO" : "TREINAR TRECHO", "VOLTAR À SETLIST"};
+                         game.practice ? "REPETIR TRECHO" : "TREINAR TRECHO",
+                         tour::playing ? "VOLTAR À CARREIRA" : "VOLTAR À SETLIST"};
         small("Treino repete 10 segundos sem eliminação ou recorde.", 800, 370, 21, white, true);
         for (int i = 0; i < 4; i++)
             chip(570, 405 + i * 88, 460, 76, opts[i], pick == i, 35);
@@ -575,7 +604,12 @@ void draw() {
                 " NOTAS",
             800, 268, 30, white, true);
         txt(to_string(game.score), 800, 371, 111, white, true);
-        if (performance::show.points)
+        if (tour::playing)
+            small(tour::pending ? "Erro ao salvar. Confirme para tentar de novo."
+                                : "Cachê   R$ " + to_string(game.failed ? 0 : tour::band.lastPay) +
+                                      "     /     Caixa   R$ " + to_string(tour::band.cash),
+                  800, 618, 22, yellow, true);
+        else if (performance::show.points)
             small("SHOWMAN   +" + to_string(performance::show.points) + "   /   Pontos de palco", 800, 618,
                   22, cyan, true);
         if (game.failed)
@@ -597,6 +631,13 @@ void draw() {
         small("Acerto   " + to_string(game.pct()) + "%        Perfeitas   " + to_string(game.perfect) +
                   "        Maior combo   " + to_string(game.best),
               800, 576, 26, cyan, true);
+        if (tour::playing) {
+            chip(417, 660, 365, 72,
+                 string(pad ? "X    " : "ENTER    ") + (game.failed ? "TENTAR DE NOVO" : "CONTINUAR"), true,
+                 29);
+            chip(818, 660, 365, 72, pad ? "CÍRCULO    MENU" : "ESC    MENU", false, 30);
+            return;
+        }
         chip(417, 660, 365, 72, pad ? "X    TOCAR DE NOVO" : "ENTER    TOCAR DE NOVO", true, 30);
         chip(818, 660, 365, 72, pad ? "CÍRCULO    SETLIST" : "ESC    SETLIST", false, 30);
     }
@@ -622,10 +663,12 @@ void update() {
         sound.run(false);
         sound.boo();
         screen = Results;
+        tour::result();
         return;
     }
     if (!sound.active()) {
         screen = Results;
+        tour::result();
         prefs[recordID(game.assist)] = max(game.score, prefs.value(recordID(game.assist), 0));
         persist();
     }
@@ -849,6 +892,54 @@ void test() {
     }
     game.reset({{48465, 0, 0}}, 4);
     check(canSkipIntro(0) && !canSkipIntro(introTarget()) && introTarget() == 46465, "Pular intro");
+    screen = Menu;
+    pick = 1;
+    handle(OK);
+    check(screen == Tour && tour::band.stage == career::Stage::Decision, "Carreira");
+    draw();
+    shot("garagem");
+    handle(OK);
+    check(tour::band.chemistry == 65 && tour::band.stage == career::Stage::Garage, "Ensaio");
+    handle(OK);
+    check(tour::playing && screen == Play, "Iniciar garagem");
+    pauseRound();
+    pick = 3;
+    handle(OK);
+    check(screen == Tour && !tour::playing && !tour::band.cash, "Sair do show");
+    handle(OK);
+    sound.run(false);
+    game.failed = true;
+    update();
+    check(screen == Results && !tour::band.cash, "Derrota sem pagamento");
+    handle(OK);
+    for (int gig = 0; gig < 2; ++gig) {
+        sound.run(false);
+        game.hits = int(game.notes.size());
+        game.state.assign(game.notes.size(), 1);
+        sound.seek(sound.duration());
+        update();
+        check(screen == Results && !tour::pending && !game.failed, "Fechar show");
+        handle(OK);
+        if (gig == 0) {
+            check(tour::band.cash == 200 && tour::band.stage == career::Stage::Club, "Cachê");
+            draw();
+            shot("bar");
+            handle(Down);
+            handle(OK);
+            check(tour::band.cash == 50 && tour::band.guitar == 2, "Captador");
+            handle(Back);
+            handle(OK);
+            check(tour::band.cash == 50 && tour::band.guitar == 2, "Retomar");
+            handle(OK);
+        }
+    }
+    check(screen == Tour && tour::band.stage == career::Stage::Complete && tour::band.cash == 675,
+          "Fim de capítulo");
+    draw();
+    shot("capitulo");
+    handle(OK);
+    check(screen == Menu, "Voltar");
+    report << "Carreira OK\\n";
     report << "Calibração OK\n";
     report << "OK\n";
 }
