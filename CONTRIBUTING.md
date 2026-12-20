@@ -27,13 +27,35 @@ A suíte da prévia inclui testes de ritmo, carreira, restauração de saves, du
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64 "-DPython3_EXECUTABLE=$((Get-Command python).Source)"
 ```
 
+### Se o teste de migração falhar no Windows
+
+O teste `career.migration` cria bancos descartáveis em pastas aninhadas. Em uma compilação com caminho longo, o processo auxiliar falhou com `Test helper failed`. O mesmo executável passou em um caminho mais curto. Para conferir esse caso, escolha um diretório de build curto e novo, como `E:\rs-build`. Ajuste a unidade conforme sua máquina. O teste cria os próprios dados e dispensa qualquer save pessoal.
+
+```powershell
+$build = 'E:\rs-build'
+cmake -S . -B $build -G "Visual Studio 17 2022" -A x64
+cmake --build $build --config Release --target migration_test
+ctest --test-dir $build -C Release -R '^career\.migration$' --output-on-failure
+```
+
+Para executar a suíte completa nesse diretório, compile novamente sem `--target migration_test` e execute o CTest sem o filtro `-R`.
+
 ### Verificações opcionais
 
 - O comando `python -B tools/studio/vault.py` confere os links e o painel do [cofre](studio/obsidian/RiffStorm/Projeto.md). Se alterar os dados usados pelo painel, execute `python -B tools/studio/vault.py --write` e revise o diff gerado.
 - A [receita de Betim](tools/charts/BETIM.md) usa o ambiente de áudio para a síntese e a conferência dos arquivos. A execução dos testes Python com o interpretador básico pode pular os casos que dependem dos módulos de áudio.
 - O [cliente de ensaio no Unity](tools/unity/README.md) tem instruções próprias de compilação e validação.
 
-Para verificar uma biblioteca preparada, passe a pasta que contém `Musicas` ao validador. A demo [Asfalto](assets/Asfalto) inclui cinco mapas. Do Fácil ao Insano, eles têm 85, 153, 212, 287 e 458 notas.
+Para incluir os dois testes de áudio no CTest, prepare o ambiente da receita de Betim. Na raiz do projeto, configure o build antes de compilar.
+
+```powershell
+$pythonAudio = (Resolve-Path -LiteralPath '.\.venv\Scripts\python.exe').Path
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 "-DRIFF_AUDIO_PYTHON=$pythonAudio"
+```
+
+### Validação dos mapas
+
+Para verificar uma biblioteca preparada, passe a pasta que contém `Musicas` ao validador. A demo [Asfalto](assets/Asfalto) inclui cinco mapas. Do Fácil ao Insano, eles têm 85, 153, 212, 279 e 353 notas.
 
 ```powershell
 .\build\bin\Release\library_test.exe .\build\bin\Release

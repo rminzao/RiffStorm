@@ -391,7 +391,7 @@ FAIXAS
 
 O pacote básico inclui Asfalto, uma composição instrumental original.
 Duração 1min13s, 144 BPM. Os mapas seguem os eventos da composição.
-Fácil 85 notas, Normal 153, Difícil 212, Expert 287, Insano 458.
+Fácil 85 notas, Normal 153, Difícil 212, Expert 279, Insano 353.
 
 O ensaio opcional de Betim inclui Deixa o três vazio, instrumental
 original a 120 BPM. A faixa dura 1min22s. O duelo com Jô dura 1min20s.
