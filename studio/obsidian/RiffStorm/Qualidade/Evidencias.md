@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 161 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 177 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -71,7 +71,7 @@ O histórico descartável percorreu 45 pontos de retomada. A montagem do resumo 
 
 ## Bancada, contrato e partida
 
-O ensaio completo de interface produziu 56 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
+O ensaio completo de interface produziu 58 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
 
 ![[Qualidade/Quadros/Pedal.png]]
 
@@ -85,7 +85,7 @@ O teste de navegação percorreu 9.276 estados e 20.870 transições a partir de
 
 ## A nota devolvida por Jô
 
-O duelo com a faixa local produziu 26 capturas. No Insano, com a semente 2019, a partida armou **Palhetada extra** aos 56.500 ms e Jô devolveu aos 62.000 ms. O aviso de quatro segundos antecedeu a frase dos 66 s. A nota de L1 aos 67.500 ms sobreviveu à pausa. No teste do acerto, o toque virtual levou o combo de 17 a 18. No teste sem o toque, o combo caiu a zero e o desempenho de 100 a 93. A pontuação da música permaneceu em 71.600 no instante do julgamento nos dois casos.
+O duelo com a faixa local produziu 32 capturas. No Insano, com a semente 2019, a partida armou **Palhetada extra** aos 56.500 ms e Jô devolveu aos 62.000 ms. O aviso de quatro segundos antecedeu a frase dos 66 s. A nota de L1 aos 67.500 ms sobreviveu à pausa. No teste do acerto, o toque virtual levou o combo de 17 a 18. No teste sem o toque, o combo caiu a zero e o desempenho de 100 a 93. A pontuação da música permaneceu em 71.600 no instante do julgamento nos dois casos.
 
 ![[Qualidade/Quadros/Palhetada.png]]
 
@@ -186,3 +186,17 @@ A saída da mesa levou a banda de volta a Contagem com R$ 674. Em Difícil, o te
 - A cronologia passou por 32 reaberturas e quatro reversões de transação em seis bases descartáveis. O calendário aceitou 24 pares coerentes e recusou 264 cruzamentos entre origens e ordens de escolhas diferentes.
 - O levantamento de Sete Lagoas varreu 33.229 origens da primeira etapa. Seis amostras renderam 50.652 cenários de bilheteria e 1.272 caminhos de volta à garagem. Esses números descrevem simulações.
 - A prova de Curto-circuito comparou 300 execuções da versão curta e 600 da longa nos cinco níveis. Em 60 controles sem subdivisão de tempo, a defesa já tinha encerrado antes da entrega do corte. A longa permanece em estudo.
+
+### Curto-circuito e entrada em Betim
+
+O mapa Insano com ajuda, duas cargas e devolução ligada foi executado no cliente de três maneiras. O corte aos 25 s terminou em 26,5 s sem custo. Errar o vermelho custou uma carga e permitiu bloquear. Tentar reservar apenas aos 25.890 ms não armou o corte e a defesa devolveu a inversão a Jô. A perda de foco com 1.250 ms de atraso voltou ao tempo da solicitação. O botão já segurado na retomada não gerou novo ataque.
+
+![[Qualidade/Quadros/CorteReserva.png]]
+![[Qualidade/Quadros/CorteSucesso.png]]
+![[Qualidade/Quadros/CorteFalha.png]]
+
+A contagem de carreira mostra as baquetas levantadas aos 1.150 ms, o quarto ataque aos 1.500 ms e a indicação de palco estático no canto superior. São poses do instrumento já disponível. Uma atuação específica da personagem e a avaliação física da latência continuam pendentes.
+
+![[Qualidade/Quadros/TempoVazio.png]]
+![[Qualidade/Quadros/TempoEstatico.png]]
+![[Qualidade/Quadros/TempoQuatro.png]]

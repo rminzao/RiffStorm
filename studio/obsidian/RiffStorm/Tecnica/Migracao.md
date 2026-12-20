@@ -121,3 +121,9 @@ O ensaio ainda começa em um Plan da v1. Não aplique a migração ao perfil. Ai
 Em contract_trial_interruption, um processo auxiliar abre uma transação em slot-1.trial de uma pasta de teste isolada e termina antes da confirmação. A prova exige que a cópia e o diário conservem seus bytes e que o outro slot continue íntegro. É proibido apagar o diário para forçar a reabertura.
 
 contract_timeline projeta o plano da primeira etapa ou o histórico de Betim com um registro opcional do festival. O local de uma ajuda só aparece se estiver documentado. Depois de reabrir a cópia, uma passagem independente precisa ser fornecida de novo. Mesmas escolhas e mesmo caixa não identificam uma banda. Compare os identificadores da banda, da pessoa e da viagem no arquivo antes de usar a evidência.
+
+### Recuperação da evidência do festival
+
+A prova contract_archive_identity exige três identidades e duas vagas. Mesmo que a posição de dez decisões, o recibo e o caixa sejam idênticos, a lembrança só pode ser lida com o relatório reaberto da mesma origem e a primeira confirmação. Em contract_atomic_trial, interromper a segunda gravação deixa uma lacuna. A prova conjunta usa o SQLite de uma cópia descartável e não é um migrador.
+
+Um teste local fora da distribuição verificou que as fotografias do banco preservam as linhas e as escolhas. Ao trocar a identidade física, a conferência da reserva recusa a retomada. O procedimento de restauração precisa verificar novamente a origem, a revisão e a lembrança numa nova reserva. Não retirar a verificação de identidade para aceitar o arquivo.

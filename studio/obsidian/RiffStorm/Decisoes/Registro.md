@@ -327,3 +327,31 @@ A cronologia combina as decisões confirmadas com o registro da passagem de som.
 2026-12-20 · B01
 
 As duas palhetadas de corte já existem nos mapas. Um quadro atrasado pode saltar as duas e chegar à defesa com o resultado da reserva ainda pendente. Para evitar essa inversão, o teste separa os instantes de ataque e expiração e compara os eventos com a execução em passos de 5 ms. A reserva pertence à tentativa, enquanto o saldo pertence ao duelo. O cartão só pode dizer que a carga foi gasta depois que o núcleo efetuar o débito. A ativação no cliente fica para a integração seguinte.
+
+## D053 · Usar os ataques reais para interromper a inversão
+2026-12-20 · B13
+
+A abertura de Jô oferece uma escolha. Quem guarda a carga segue com a defesa e pode devolver. Quem reserva antes da primeira janela de acerto precisa tocar as duas palhetadas para interromper a inversão. Uma falha consome uma carga e mantém apenas a possibilidade de bloquear. O Triângulo e a tecla P servem tanto para reservar nessa hora quanto para atacar no turno da banda.
+
+A recompensa do corte é conservar a carga e evitar o ataque. Ela não soma outra nota, não dobra a pontuação e não cura. A primeira captura exibiu dois pedidos diferentes ao mesmo tempo, dois de dois para o corte e dois de três para o escudo. O cartão central agora espera o resultado do corte. Se ele falhar, o escudo reaparece com a instrução de bloqueio.
+
+## D054 · Fazer a pausa valer no instante em que foi pedida
+2026-12-20 · B01
+
+Com uma perda de foco recebida 1.250 ms depois da ação, o juiz parava aos 25 s e o som aos 26,25 s. Retomar nessa posição cobrava duas notas sem dar chance de tocá-las. Agora a pausa do duelo interrompe o dispositivo e reposiciona a faixa no instante da ação, com o último julgamento como limite. Antes do início da contagem, mantém o preparo da faixa.
+
+Outro erro apareceu quando um botão mudou de estado na pausa. A primeira ação depois da volta podia reproduzir uma soltura e uma nova pressão. Match e Session agora compartilham a mesma leitura do controle ao retomar. Uma tecla já segurada não vale como novo ataque.
+
+## D055 · Deixar a contagem da bateria visível
+2026-12-20 · P03
+
+O placar e o aviso de escudo cobriam as baquetas no intervalo vazio. Mover o instrumento exigiria duas trocas de posição em dois segundos. Mantivemos o kit no lugar e adiamos o placar central só durante a contagem animada de abertura da carreira. A pose da bateria segura as duas baquetas no alto entre 1.000 e 1.499 ms. No quarto tempo, o movimento volta. A esteira e os acertos continuam ativos durante toda a entrada. O modo estático mantém a dica de escudo e o texto VAZIO.
+
+Ao alternar o palco com F8, o aviso anterior cobria os cinco botões. Na faixa e na pausa, o aviso curto ocupa a parte inferior do logotipo e desaparece ao mudar de partida ou depois de 2,3 segundos. Os avisos de erro e menus continuam no lugar anterior.
+
+## D056 · Testar caixa e lembrança juntos sem migrar o perfil
+2026-12-20 · C07
+
+Com duas confirmações, uma falha após o pagamento de Divinópolis permitiu reabrir a cópia com R$ 1.150 e sem saber se Lia passou o som. A prova de transação única em dados descartáveis volta a R$ 800 se a confirmação ainda não ocorreu. Se apenas a resposta se perdeu, o reenvio preserva os R$ 1.150 e a escolha de Lia. O teste usa uma tabela experimental e uma linha de acerto calculada pelas regras existentes.
+
+O adaptador de gravação conjunta continua em um laboratório local separado. A revisão automática recusou sua inclusão no código de carreira por risco de compatibilidade. A reserva de uma cópia depende da identidade física do arquivo. Mesmo uma fotografia SQLite íntegra no mesmo caminho não basta para retomar a gravação. A versão 1 não recebeu mudanças de esquema. Antes de integrar, é preciso testar a restauração em nova reserva e proteger a gravação por versões antigas.

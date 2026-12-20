@@ -74,3 +74,9 @@ O acerto em tour::settlement::Controller separa revisão de confirmação. O rot
 Em betim_preview.h, o caminho Declined abre Tape e depois Take. Cada tentativa refaz o catálogo e usa play com o corte escolhido. Só após bind a ficha chega ao HUD. Ao trocar, cancelar ou falhar na leitura, tapeCard restaura a seleção e reconstrói o catálogo. Se a faixa estiver ausente, a única linha sai da visita.
 
 Em jogo.cpp, processe treino antes da entrega da tomada. O término da fita passa por garage::Controller::report antes de qualquer gravação de recorde ou acerto. Para repetir, use uma ficha nova e uma nova geração da Session. A geração não muda ao tocar, pausar ou retomar. As provas ficam em garage_take_edges, garage_take_maps e career.visit_smoke.
+
+### Interrupção do ataque de Jô
+
+A prévia ativa o último parâmetro de battle::Match. Em cada ataque de Jô o planejador procura as duas palhetadas e confere a distância até a defesa. Match::nextStep inclui o limite de reserva, as notas e os primeiros instantes de erro. Depois de Groups::advance, a tentativa lê o lote dos dois lados. Duel::settleCut aplica o resultado uma única vez. O HUD consulta o resultado e não altera cargas.
+
+Para reproduzir a falha de foco, dispare a pausa com idade de 1.250 ms quando o áudio estiver em 26.250 ms, com o último julgamento em 25.000 ms e ajuste de tempo zero. input::duelPause deve parar em 25.000 ms. Ao voltar, Match::resume recebe o estado atual de LaneEvents. Esse tratamento é específico do duelo na velocidade normal.

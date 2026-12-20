@@ -55,7 +55,9 @@
 - [x] C22 · Carreira. Depois de recusar todas as ofertas, ensaiar a fita da garagem, alternar entre as duas versões e poder repetir sem gerar cachê ou aprovação.
 - [x] B12 · Duelo. Mostrar a carga em risco e validar o roubo, inclusive cancelamento após uma devolução perfeita, no cliente.
 - [x] C23 · Dados. Conferir os vínculos do itinerário ao reabrir cópias e recusar uma cópia com diário pendente sem alterar o original.
-- [ ] B13 · Duelo. Reservar uma carga para Curto-circuito, cortar com as duas palhetadas e manter só o bloqueio em caso de falha.
+- [x] B13 · Duelo. Reservar uma carga para Curto-circuito, cortar com as duas palhetadas e manter só o bloqueio em caso de falha.
+- [x] P06 · Palco. Liberar a vista da bateria no terceiro tempo, confirmar o modo estático e proteger a leitura dos botões ao alternar o palco.
+- [ ] B14 · Duelo. Conferir a recuperação de Improviso com quatro oportunidades reais, interrupção e limite de desempenho, antes de ativar o poder.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

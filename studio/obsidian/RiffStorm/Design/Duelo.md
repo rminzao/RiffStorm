@@ -176,3 +176,11 @@ Errar mantém o timbre abafado até os 70 s. O erro de ritmo já conta, sem outr
 Do tremor, vá duas vezes para a direita e confira os saldos. Triângulo ou P arma o ataque entre 56 e 58 segundos. Jô termina a defesa aos 62 s. A troca vale aos 66 s e o recibo fica até os 70 s. Se ela devolver o ataque contra quem já gastou a última carga, as duas pessoas recuperam o custo. Se ela apenas bloquear, o jogador perde o que gastou para armar.
 
 A versão curta só tem duas rodadas. A carga que sobra no fim do segundo ataque não vira ponto nem muda o vencedor. A duração longa continua como teste musical.
+
+### Curto-circuito na prévia
+
+Toque a frase de carga de 16 a 24 s. Quando a inversão vier, Triângulo ou P reserva uma carga antes da primeira janela de ritmo. O aviso mostra as cores. Acerte verde aos 26 s e vermelho aos 26,5 s para interromper. O verde é L2 ou A. O vermelho é L1 ou S. Uma falha mantém o escudo e retira a devolução só nessa rodada. A preferência global permanece como estava.
+
+Compare três opções com o mesmo mapa. Com o corte bem feito, não há inversão e o saldo fica intacto. Com corte perdido, o bloqueio simples ainda evita a inversão. Sem reservar, uma defesa perfeita ainda devolve o golpe. O instante limite de reserva depende da dificuldade e da ajuda. Espere a indicação na tela.
+
+Os compassos 10 e 11 continuam sem acordes reais para o poder de notas duplas. A melodia de recuperação dos compassos 12 e 13 tem quatro ataques em cada nível. O estudo de Improviso ainda não aparece no seletor.
