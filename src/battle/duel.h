@@ -34,7 +34,7 @@ struct View {
     Defense defense = Defense::None;
     int round = 0, charges = 0, bonus = 0;
     int startsAt = 0, endsAt = 0;
-    int guardHits = 0, replyHits = 0;
+    int guardHits = 0, replyHits = 0, replySettled = 0;
     bool paused = false, warning = false, active = false, staticEdges = false;
     float edgePixels = 0;
     CutResult cut = CutResult::None;
@@ -294,6 +294,11 @@ class Duel {
         v.endsAt = round.endsAt;
         v.warning = now < v.startsAt;
         v.active = !v.warning;
+        // A stray key can settle an attack before the correct finger arrives.
+        // Expose only completed decisions for the responding human.
+        if (side == Side::Player && side == v.target && v.active &&
+            v.power == Power::Riff && v.phase == Phase::Response)
+            v.replySettled = std::popcount(round.reply.seen);
         if (v.active && v.power == Power::Shake && v.target == side) {
             v.staticEdges = settings[i].shakePercent == 0;
             v.edgePixels = 4.f * settings[i].shakePercent / 100.f;

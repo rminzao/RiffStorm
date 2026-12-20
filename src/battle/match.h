@@ -4,6 +4,7 @@
 #include "guard_preview.h"
 #include "improv_choice.h"
 #include "riff_preview.h"
+#include "riff_response.h"
 #include "steal_preview.h"
 #include "string_effect.h"
 #include "variation_input.h"
@@ -115,12 +116,34 @@ template <class Player> class Match {
     std::optional<RiffPreview> riffCall() const {
         return status == Outcome::Playing ? riffPreview(duel, riffs) : std::nullopt;
     }
+    std::optional<RiffResponse> riffResponse() const {
+        return status == Outcome::Playing ? battle::riffResponse(duel, player) : std::nullopt;
+    }
     std::optional<GuardPreview> guardMarks() const {
         if (status != Outcome::Playing)
             return std::nullopt;
         return guardPreview(duel, guards, cutAttempt(), player.assist, player.state);
     }
     bool cutAvailable() const { return cut && cut->plan().defender == Side::Player && cut->available(duel); }
+    // An early finger has already been received. Only Groups can settle
+    // the pick at its nominal time, including a possible stray button.
+    bool cutPending() const {
+        if (status != Outcome::Playing || !cut || cut->paused() || cut->state() != CutState::Reserved ||
+            cut->plan().defender != Side::Player || player.failed || player.notes.size() != player.state.size())
+            return false;
+        const auto v = duel.view(Side::Player);
+        if (v.paused || !v.warning || v.target != Side::Player)
+            return false;
+        const int now = duel.time();
+        for (const auto &pick : cut->plan().notes) {
+            if (now < pick.t - player.window() || now >= pick.t)
+                continue;
+            const auto it = std::lower_bound(player.notes.begin(), player.notes.end(), pick);
+            return it != player.notes.end() && *it == pick &&
+                   player.state[static_cast<std::size_t>(it - player.notes.begin())] == 1;
+        }
+        return false;
+    }
 
     bool improvAvailable() const {
         return status == Outcome::Playing && duel.time() < duel.end() &&
