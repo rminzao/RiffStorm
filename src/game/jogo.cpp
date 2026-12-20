@@ -730,15 +730,16 @@ void draw() {
         calibrationRun.draw();
     if (screen == Setlist)
         setlist();
-    using tour::preview::sc::Count;
     const auto &careerVisit = tour::preview::run;
-    const auto countIn = rehearsal && careerVisit && careerVisit->part == tour::preview::Part::Duel
-                             ? careerVisit->sequence->frame().count
-                             : Count::None;
-    const auto countView = betimui::countPresentation(countIn, show::animated);
+    const auto *careerTake = rehearsal && careerVisit && careerVisit->part == tour::preview::Part::Duel &&
+                               careerVisit->sequence
+                           ? &careerVisit->sequence->sequence()
+                           : nullptr;
+    const auto countView = betimui::stagePresentation(careerTake, show::animated);
     if (screen == Play || screen == Paused)
         highway(sound.now() - offset, song(), videoOffset, performance::whammyAmount,
-                rehearsal ? rehearsal->extraNote(battle::Side::Player) : std::nullopt, countView.drumRest);
+                rehearsal ? rehearsal->extraNote(battle::Side::Player) : std::nullopt, countView.drumRest,
+                countView.lastChordMs);
     if (screen == Play && rehearsal) {
         // Let Nina count in. The central shield covers her sticks until the fourth beat.
         const auto *cut = rehearsal->cutAttempt();
@@ -1363,6 +1364,8 @@ void run() {
                     quit = true;
                 if (interrupted && screen == Play) {
                     pauseRound(input::age(SDL_GetTicks(), e.common.timestamp));
+                    focus.ignoreBatch = true;
+                } else if (interrupted && screen == Tour && tour::preview::interruptPassage()) {
                     focus.ignoreBatch = true;
                 } else if (interrupted && screen == Calibrate && calibrationRun.running) {
                     calibrationRun.stop("Etapa pausada. Inicie novamente quando estiver pronto.");

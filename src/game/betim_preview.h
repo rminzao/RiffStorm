@@ -11,6 +11,8 @@
 #include "../ui/sabara.h"
 #include "../ui/sabara_favor.h"
 #include "../ui/sabara_cable.h"
+#include "../ui/sabara_reprise.h"
+#include "../audio/lia_reprise.h"
 #include "../ui/garage_tape.h"
 #include "../ui/garage_take_result.h"
 #include "../ui/garage_recording.h"
@@ -24,7 +26,7 @@ using career::itinerary::Plan;
 using career::itinerary::Transport;
 enum class Part {
     Trip, Amp, Scene, Duel, Opening, Receipt, Travel, Festival,
-    Program, ContractSong, Payment, Sabara, Favor, Cable, Tape, Take
+    Program, ContractSong, Payment, Sabara, Listen, Favor, Cable, Tape, Take
 };
 
 // Keep the actual folder IDs and song indices paired. A repeated ID or
@@ -70,6 +72,8 @@ struct Run {
     std::optional<betimui::SabaraReview> review;
     std::optional<sabara::Menu> favor;
     std::optional<sabara::cable::Menu> cable;
+    sabara::entry::View entry;
+    std::vector<float> passage;
     std::optional<garage::Controller> room;
     garage::Attempt take;
     int beforeTape = 0;
@@ -104,7 +108,16 @@ struct Run {
                 betimui::route::choice(panel, 0, "CONVERSAR COM JÔ");
             else if (review->atSummary() && cable && !cable->finished())
                 betimui::route::choice(panel, 0, "FALAR COM A OUTRA BANDA");
+            if (review->atSummary() && betimui::sabara_ui::hasReprise(entry) && passage.empty())
+                panel.notice = "Ensaio sem salvar. Passagem feita, áudio indisponível.";
+            betimui::offerSabaraReprise(panel, *review, entry, !passage.empty());
             return panel;
+        }
+        if (part == Part::Listen) {
+            // The callback can end between tick() and draw(). Keep the
+            // stop button for this frame so a click never advances the story.
+            const auto audio = sound.snapshot();
+            return betimui::sabaraReprisePanel(*review, entry, std::clamp(audio.now, 0, 5999), true);
         }
         if (part == Part::Favor)
             return betimui::sabaraFavorPanel(*favor);
@@ -149,7 +162,8 @@ inline void begin() {
 }
 
 inline void exitPreview() {
-    sound.run(false);
+    if (!sound.stopLia())
+        sound.run(false);
     rehearsal.reset();
     sel = run->priorSelection;
     run.reset();
@@ -233,12 +247,29 @@ inline void paymentChoice(int index) {
             r.cable.emplace(*r.favor);
         const bool ask = r.cable && !r.cable->finished();
         r.review.emplace(r.show->history(), r.show->record(), ask);
+        r.entry = sabara::entry::project(r.favor->history(), r.favor->record());
+        const int betim = indexOf(L"Betim");
+        if (betim >= 0 && betimui::sabara_ui::hasReprise(r.entry))
+            r.passage = decodeLiaReprise(L"Producao/Betim/baixo.flac", songs[betim].audio.c_str());
         return r.cut(Part::Sabara);
     }
     if (desk.choose(index))
         r.cursor = 0;
     if (desk.page() == settlement::Page::Exit)
         exitPreview();
+}
+
+inline void stopPassage(bool interrupted = false) {
+    sound.stopLia(interrupted);
+    run->cut(Part::Sabara);
+    run->cursor = 1; // A second press replays instead of accepting the next event.
+}
+
+inline bool interruptPassage() {
+    if (!run || run->part != Part::Listen)
+        return sound.stopLia(true); // Also silence a manual fade already in progress.
+    stopPassage(true);
+    return true;
 }
 
 inline void sabaraChoice(std::optional<int> index) {
@@ -256,6 +287,10 @@ inline void sabaraChoice(std::optional<int> index) {
         if (r.favor->finished())
             exitPreview();
         return;
+    }
+    if (index && *index == 1 && r.review->atSummary() && !r.passage.empty()) {
+        sound.playLia(r.passage);
+        return r.cut(Part::Listen);
     }
     if (index ? r.review->choose(*index) : r.review->back())
         r.cursor = 0;
@@ -386,6 +421,8 @@ inline void afterShow(std::optional<int> row) {
 }
 
 inline void backPanel() {
+    if (run->part == Part::Listen)
+        return stopPassage();
     if (run->part == Part::Sabara || run->part == Part::Favor || run->part == Part::Cable)
         return sabaraChoice(std::nullopt);
     if (run->part == Part::Receipt || run->part == Part::Travel || run->part == Part::Festival)
@@ -398,6 +435,8 @@ inline void choose(int index) {
     const auto card = r.panel();
     if (index < 0 || index >= card.count())
         return;
+    if (r.part == Part::Listen)
+        return stopPassage();
     if (r.part == Part::Receipt || r.part == Part::Travel || r.part == Part::Festival)
         return afterShow(index);
     if (r.part == Part::Tape) {
@@ -504,6 +543,11 @@ inline void tick(bool focused) {
     const Uint64 now = ticks();
     const auto elapsed = std::min<Uint64>(now - r.lastFrame, 150);
     r.lastFrame = now;
+    if (r.part == Part::Listen) {
+        if (!sound.snapshot().active)
+            stopPassage();
+        return;
+    }
     if (!focused || r.part != Part::Scene)
         return;
     auto &take = *r.sequence;

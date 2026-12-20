@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "charts")
 import betim
 
 
-def run(src, root, song, visit=False, stem=False):
+def run(src, root, song, visit=False, stem=False, bass=None):
     for name in ("RiffStorm.exe", "SDL2.dll"):
         shutil.copy2(src / name, root / name)
     shutil.copytree(src / "Arte", root / "Arte")
@@ -34,6 +34,12 @@ def run(src, root, song, visit=False, stem=False):
             shutil.copy2(dest / "silencio.wav", dest / "guitarra.wav")
     if visit:
         shutil.copytree(src / "Musicas" / "Asfalto", root / "Musicas" / "Asfalto")
+    if bass:
+        if not visit or not song:
+            raise ValueError("O baixo requer a visita e a faixa completa de Betim.")
+        production = root / "Producao" / "Betim"
+        production.mkdir(parents=True)
+        shutil.copy2(bass, production / "baixo.flac")
     flag = "--teste-visita" if visit else "--teste-duelo"
     result = subprocess.run([str(root / "RiffStorm.exe"), flag], cwd=root, timeout=80)
     for file in ("erro-teste.txt", "teste-jogo.txt"):
@@ -55,7 +61,7 @@ def run(src, root, song, visit=False, stem=False):
                  "duelo-improviso-seis", "duelo-improviso-dez")
     if visit:
         names = tuple("visita-" + label for label in ("capitulo", "perua", "caixa", "camarim",
-                      "contagem", "estatico", "quatro", "lia", "vitoria", "horario", "nina", "abertura", "acerto",
+                      "contagem", "estatico", "quatro", "lia", "lia-estatico", "vitoria", "horario", "nina", "abertura", "acerto",
                       "bancada", "sinuca", "contrato", "aceite", "pedal", "custo-cabo", "conector",
                       "recusa", "garagem", "coxia", "fita", "estrada", "viagem", "festival",
                       "passagem", "lia-pedal", "conflito", "montagem",
@@ -65,6 +71,8 @@ def run(src, root, song, visit=False, stem=False):
                       "emprestar", "guardar", "revisar-cabo", "procurar-cabo", "fita-vermelha",
                       "versoes", "versao-solo", "curta", "tomada", "tomada-falha", "solo", "solo-fim",
                       "sem-fita"))
+        if bass:
+            names += ("visita-ouvir-lia", "visita-baixo-lia", "visita-tres-lia", "visita-quatro-lia")
     elif song or stem:
         names += tuple("duelo-corda-" + label for label in
                        ("selecao", "aviso", "quebrada", "erro", "reparada", "automatica"))
@@ -80,12 +88,13 @@ if __name__ == "__main__":
     parser.add_argument("src", type=Path)
     parser.add_argument("--keep", type=Path)
     parser.add_argument("--song", type=Path)
+    parser.add_argument("--bass", type=Path)
     parser.add_argument("--visit", action="store_true")
     parser.add_argument("--stem", action="store_true")
     args = parser.parse_args()
     if args.keep:
         args.keep.mkdir(exist_ok=False)
-        run(args.src.resolve(), args.keep.resolve(), args.song, args.visit, args.stem)
+        run(args.src.resolve(), args.keep.resolve(), args.song, args.visit, args.stem, args.bass)
     else:
         with tempfile.TemporaryDirectory(prefix="riff-duel-") as tmp:
-            run(args.src.resolve(), Path(tmp), args.song, args.visit, args.stem)
+            run(args.src.resolve(), Path(tmp), args.song, args.visit, args.stem, args.bass)

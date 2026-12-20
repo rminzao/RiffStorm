@@ -132,7 +132,22 @@ void testVisit() {
     sound.seek(80500);
     pv::track(80500, false);
     check(betimui::highwayCue(pv::run->sequence->sequence(), true).visible(), "Cadê o respiro da Lia?");
-    capture("visita-lia");
+    {
+        const auto &take = pv::run->sequence->sequence();
+        const auto pose = betimui::stagePresentation(&take, show::animated);
+        check(screen == Play && sound.now() == 80500 && take.frame().shot == "BET-07" &&
+                  pose.lastChordMs == 500 && pose.showDuelHud && !pose.drumRest &&
+                  sound.now() - game.last >= 470,
+              "Respiro encoberto ou fora de hora");
+        capture("visita-lia");
+        toggleStage();
+        check(!show::animated && betimui::stagePresentation(&take, false).lastChordMs == -1 &&
+                  betimui::highwayCue(take, false) == betimui::highwayCue(take, true) && sound.now() == 80500,
+              "F8 alterou o respiro");
+        capture("visita-lia-estatico");
+        toggleStage();
+        stageNotice = {};
+    }
     sound.seek(sound.duration());
     update();
     check(screen == Results && rehearsal->result() == battle::Outcome::Win, "Vitória em Betim");
@@ -290,6 +305,59 @@ void testVisit() {
         for (int i = 0; i < 12 && !pv::run->review->atSummary(); ++i)
             handle(OK);
         check(pv::run->review->atSummary(), "Resumo de Sabará");
+        const bool liaPassed = pv::run->entry.afternoon == sc::sabara::Afternoon::ExtraLia;
+        const bool withAudio = liaPassed && fs::is_regular_file("Producao/Betim/baixo.flac");
+        check(liaPassed == (after == 94400), "Histórico errado da passagem");
+        check(pv::run->panel().count() == (withAudio ? 2 : 1) &&
+                  !pv::run->passage.empty() == withAudio,
+              "Passagem sem áudio ou histórico");
+        if (withAudio) {
+            // The device is SDL dummy. Freeze its thread while stepping the
+            // actual callback manually, including the stop envelope and EOF.
+            SDL_PauseAudioDevice(sound.id, 1);
+            auto render = [](int frames) {
+                std::vector<float> buf(frames * 2);
+                sound.render(buf.data(), frames);
+            };
+            auto returned = [&] {
+                check(part(P::Sabara) && pv::run->review->atSummary() && pv::run->cursor == 1 &&
+                          pv::run->show->history().balance() == after && pv::run->panel().count() == 2,
+                      "A passagem alterou a viagem");
+                intact();
+            };
+            capture("visita-ouvir-lia");
+            select(1);
+            pv::tick(false);
+            check(part(P::Listen) && sound.active() && sound.duration() == 6000 &&
+                      pv::run->panel().title == "SÓ O BAIXO",
+                  "A escuta não começou pelo baixo");
+            capture("visita-baixo-lia");
+            render(3 * 44100);
+            check(pv::run->panel().title == "TRÊS VAZIO", "Tempo de silêncio incorreto");
+            capture("visita-tres-lia");
+            render(22050);
+            check(pv::run->panel().title == "ENTRA A BANDA", "Tempo da guitarra incorreto");
+            capture("visita-quatro-lia");
+            handle(Back);
+            returned();
+            render(256);
+            check(!sound.active(), "A parada manual não encerrou");
+            handle(OK);
+            render(1024);
+            check(pv::interruptPassage() && !sound.active(), "A passagem continuou sem foco");
+            returned();
+            handle(OK);
+            render(6 * 44100);
+            check(!sound.active() && sound.now() == 6000, "A escuta ultrapassou a cauda");
+            pv::tick(true);
+            returned();
+            handle(OK);
+            render(6 * 44100);
+            handle(OK);
+            returned();
+            SDL_PauseAudioDevice(sound.id, 0);
+            handle(Up);
+        }
         handle(OK);
         intact();
     };
@@ -790,6 +858,9 @@ void testVisit() {
     pv::run.emplace(std::move(lia));
     reachSabara();
     select(1);
+    check(pv::run->entry.afternoon == sc::sabara::Afternoon::ExtraLia &&
+              pv::run->panel().count() == (fs::is_regular_file("Producao/Betim/baixo.flac") ? 2 : 1),
+          "Dívida apagou o registro de Lia");
     handle(OK);
     check(part(P::Favor), "Jô não cobrou a ajuda após o ensaio de Lia");
     handle(OK);
