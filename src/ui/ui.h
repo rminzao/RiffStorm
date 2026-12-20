@@ -252,11 +252,15 @@ void commonEvent(SDL_Event e) {
     if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_F11 && !e.key.repeat)
         fullscreen();
 }
-void present() {
+void drawToast(int top) {
     if (ticks() < expiry) {
-        box(235, 809, 1130, 56, alpha(black, 245));
-        small(message, 800, 837, 22, cyan, true, 1100);
+        box(235, top, 1130, 56, alpha(black, 245));
+        small(message, 800, top + 28, 22, cyan, true, 1100);
     }
+}
+
+void present(int toastTop = 809) {
+    drawToast(toastTop);
     if (cache.size() > 175)
         for (auto i = cache.begin(); i != cache.end();) {
             if (i->second.last + 450 < ticks()) {

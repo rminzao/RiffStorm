@@ -11,7 +11,7 @@
 #include "../ui/sabara.h"
 #include "../ui/sabara_favor.h"
 #include "../ui/sabara_cable.h"
-#include "../ui/sabara_reprise.h"
+#include "../ui/lia_focus.h"
 #include "../audio/lia_reprise.h"
 #include "../ui/garage_tape.h"
 #include "../ui/garage_take_result.h"
@@ -596,6 +596,9 @@ inline void result(Action a) {
 }
 
 inline void drawPanel() {
+    if (run->part == Part::Listen)
+        return betimui::drawLiaFocus(*run->review, run->entry, std::clamp(sound.snapshot().now, 0, 5999),
+                                    run->cursor, profile, show::animated);
     auto card = run->panel();
     if (run->part == Part::Scene && run->sequence->readyForOpening())
         card.title = "ABERTURA   /   ASFALTO";

@@ -72,7 +72,36 @@ C alpha(C c, int) {
 }
 void blit(int) {
 }
-void box(int x, int y, int w, int h, C) {
+// Record the source and destination passed to blit without creating textures.
+struct SDL_Rect {
+    int x, y, w, h;
+};
+namespace show {
+struct {
+    int bass = 1;
+} artSet;
+}
+bool matte = false;
+int stills = 0, sourceX = -1;
+void blit(int texture, int x, int y, int w, int h, SDL_Rect *src) {
+    check(matte && texture == show::artSet.bass && texture && src && sourceX == -1, "Unexpected bass draw");
+    check((src->x == 60 || src->x == 504) && src->y == 235 && src->w == 208 && src->h == 180 &&
+              src->x + src->w <= (src->x < 443 ? 443 : 887) && src->y + src->h <= 443,
+          "Exposed the face or crossed a cell");
+    check(w == 2 * src->w && h == 2 * src->h && px(x) > px(1082) && px(y) > px(430) &&
+              px(x + w) < px(1550) && px(y + h) < px(854),
+          "Stretched or clipped hand");
+    sourceX = src->x;
+    ++stills;
+}
+void box(int x, int y, int w, int h, C color) {
+    if (x == 1082 && y >= 414) {
+        check(color == black && y == 430 && w == 468 && h == 424 && px(y) - px(414) >= 12,
+              "Focus covers the equipment card");
+        for (const auto &label : labels)
+            check(px(x) >= label.x + label.w || px(y) >= label.y + label.h, "Focus covers a label");
+        matte = true;
+    }
     check(x >= 0 && y >= 0 && x + w <= 1600 && y + h <= 900, "Panel outside canvas");
 }
 void tape(int x, int y, int w, int h) {
@@ -115,7 +144,7 @@ void chip(int x, int y, int w, int h, const std::string &s, bool active, int siz
 }
 } // namespace
 
-#include "../src/ui/sabara_reprise.h"
+#include "../src/ui/lia_focus.h"
 #include "../src/career/betim_recap.h"
 
 namespace {
@@ -161,7 +190,57 @@ void geometry(const Panel &p, int count) {
             }
 }
 
+void focus(const SabaraReview &review, const tour::sabara::entry::View &entry) {
+    using betimui::sabara_ui::bassPose;
+    check(bassPose(-1, true) < 0 && bassPose(6000, false) < 0, "Outside the clip");
+    int frames = 0;
+    for (int t = 0; t < 6000; ++t) {
+        check(bassPose(t, false) == 0, "F8 moved the hand");
+        const int pose = bassPose(t, true);
+        check(pose == 0 || pose == 1, "Invalid bass exposure");
+        if ((t >= 1000 && t < 1500) || (t >= 3000 && t < 3500) || t >= 3880)
+            check(pose == 0, "Attack during silence or decay");
+        frames += pose;
+    }
+    check(frames == 6 * 125, "Wrong total attack time");
+    for (int onset : {0, 500, 1500, 1750, 2000, 3500})
+        check(bassPose(onset - 1, true) <= 0 && bassPose(onset, true) == 1 &&
+                  bassPose(onset + 124, true) == 1 && bassPose(onset + 125, true) == 0,
+              "Attack off the recorded beat");
+
+    for (int canvas : {1600, 1280})
+        for (bool moving : {false, true})
+            for (int ms : {-1, 0, 124, 125, 500, 1000, 1500, 1750, 2000, 2999, 3000, 3499, 3500,
+                           3625, 3879, 3880, 5999, 6000}) {
+                repriseCanvas = canvas;
+                matte = false;
+                sourceX = -1;
+                labels.clear();
+                betimui::drawLiaFocus(review, entry, ms, 0, 0, moving);
+                if (ms < 0 || ms >= 6000) {
+                    check(!matte && sourceX == -1 && labels.empty(), "Focus outside playback");
+                    continue;
+                }
+                const auto card = sabaraReprisePanel(review, entry, ms, true);
+                check(matte && sourceX == (bassPose(ms, moving) ? 504 : 60) &&
+                          labels.at(2).text == card.title && selectedY == 577,
+                      "Title, picking hand and stop control lost sync");
+            }
+    show::artSet.bass = 0;
+    labels.clear();
+    matte = false;
+    sourceX = -1;
+    betimui::drawLiaFocus(review, entry, 3500, 0, 0, true);
+    check(!matte && sourceX == -1 && labels.at(2).text == "ENTRA A BANDA", "Missing atlas lost the card");
+    show::artSet.bass = 1;
+}
+
 void hidden(const SabaraReview &review, const tour::sabara::entry::View &entry) {
+    labels.clear();
+    matte = false;
+    sourceX = -1;
+    betimui::drawLiaFocus(review, entry, 3500, 0, 0, true);
+    check(!matte && sourceX == -1 && labels.empty(), "Drew a hand without a confirmed memory");
     const auto original = review.panel();
     auto p = original;
     check(!offerSabaraReprise(p, review, entry, true) && p.count() == original.count() &&
@@ -191,7 +270,7 @@ void listen(const History &h, const festival::Record &memory) {
     if (band.owesJo())
         betimui::route::choice(summary, 0, "CONVERSAR COM JÔ");
     else if (band.hasConnector())
-        betimui::route::choice(summary, 0, "CONVERSAR SOBRE O CABO");
+        betimui::route::choice(summary, 0, "FALAR COM A OUTRA BANDA");
     const auto first = summary.buttons[0];
     check(!offerSabaraReprise(summary, review, entry, false) && summary.count() == 1, "Audio unavailable");
     auto occupied = summary;
@@ -203,6 +282,8 @@ void listen(const History &h, const festival::Record &memory) {
               summary.buttons[1].text == "OUVIR A PASSAGEM COM LIA    /    6 S",
           "Original action or duration lost");
     geometry(summary, 2);
+    if (valid == 0)
+        focus(review, entry);
     check(!sabaraReprisePanel(review, entry, 0, false).visible &&
               !sabaraReprisePanel(review, entry, 3550, false).visible,
           "Mute or interrupted clip left a panel");
@@ -293,7 +374,7 @@ int main() try {
         {{Decision, int(career::Choice::Promote)}, {Garage, 80}, {Club, 90}}};
     for (const auto &plan : {Plan(upgraded), Plan(regular)})
         visit(plan);
-    std::cout << valid << " confirmed, " << skipped << " unavailable, " << drawings << " layouts, " << checks
+    std::cout << valid << " confirmed, " << stills << " hand poses, " << skipped << " unavailable, " << drawings << " layouts, " << checks
               << " checks, " << cache.size() << " labels. Widths " << titleWidth << "/760 title, "
               << bodyWidth << "/754 body, " << buttonWidth << "/746 button, min font " << minFont << " px\n";
     return 0;

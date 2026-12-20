@@ -709,6 +709,11 @@ void setlist() {
     }
 }
 show::StageNotice stageNotice;
+int toastTop() {
+    // The visit panels have a back and confirm legend centred on y=805.
+    return screen == Tour && tour::preview::run ? 844 : 809;
+}
+
 void toggleStage() {
     show::animated = !show::animated;
     if (screen == Play || screen == Paused)
@@ -823,7 +828,8 @@ void draw() {
                 rehearsal->result() == battle::Outcome::Win, rehearsal->result() == battle::Outcome::Tie,
                 game.hp, rehearsal->opponent().hp, rehearsal->attacks(battle::Side::Player),
                 rehearsal->attacks(battle::Side::Rival), rehearsal->perfectAttacks(battle::Side::Player),
-                rehearsal->perfectAttacks(battle::Side::Rival), tour::preview::run.has_value());
+                rehearsal->perfectAttacks(battle::Side::Rival), tour::preview::run.has_value(),
+                game.failed || rehearsal->opponent().failed);
             return;
         }
         box(358, 97, 884, 690, alpha(black, 236));
@@ -1400,7 +1406,7 @@ void run() {
             toast(err.what(), 4500);
         }
         draw();
-        present();
+        present(toastTop());
         if (ticks() - start < 4)
             SDL_Delay(4);
     }
