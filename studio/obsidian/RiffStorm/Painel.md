@@ -4,10 +4,11 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**8 de 20 tarefas concluídas** · 9 decisões registradas
+**8 de 20 tarefas concluídas** · 10 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D010 · Repor as tarefas por entrega|D010 · Repor as tarefas por entrega]]
 - [[Decisoes/Registro#D009 · Separar a sessão de build das credenciais pessoais|D009 · Separar a sessão de build das credenciais pessoais]]
 - [[Decisoes/Registro#D008 · Verificar o conteúdo da captura|D008 · Verificar o conteúdo da captura]]
 - [[Decisoes/Registro#D007 · Produção e acervo separados|D007 · Produção e acervo separados]]

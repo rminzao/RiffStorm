@@ -48,3 +48,8 @@ O primeiro player retornou sucesso e gravou um PNG inteiramente preto. O log ind
 2026-12-20 · Corrige a configuração do primeiro lote de Unity
 
 A instalação no D abriu o editor, mas uma segunda execução de build retornou 198. O editor e o cliente de licença usavam raízes diferentes no perfil temporário. O lote passou a tratar AppData/Local e AppData/Roaming como filhos do mesmo perfil isolado. A compilação seguinte terminou com código zero. Não alterar a instalação do Hub nem guardar arquivos de licença no projeto. Ao reproduzir o lote, confirmar primeiro o perfil e a ativação oficial.
+
+## D010 · Repor as tarefas por entrega
+2026-12-20 · Substitui a espera entre lotes
+
+A primeira equipe encerrou as tarefas em horários diferentes. Esperar um disparo periódico para redistribuir trabalho deixou especialistas sem tarefa mesmo com partes independentes prontas para iniciar. Cada frente recebe uma reserva de trabalho delimitada. O especialista entrega o resultado parcial por mensagem e avança para o próximo recorte compatível. O coordenador repõe essa reserva, revisa e integra sem depender do encerramento da equipe inteira. As verificações programadas servem para recuperar interrupções. Acompanhar pelos relatórios e pelos testes publicados. A execução depende da disponibilidade da sessão e da máquina.

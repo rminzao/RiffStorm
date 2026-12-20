@@ -30,3 +30,24 @@ Guardar referência do insumo, versão do modelo, parâmetros, semente quando di
 ## Passagem de trabalho
 
 Entregar arquivos exatos, teste executado, medição antes e depois e pendências observáveis. Reaproveitar evidência somente se entradas, parâmetros, dependências e código do teste não mudaram. Em alterações no motor compartilhado, executar os dois consumidores antes da publicação. Encerrar processos próprios e remover apenas os temporários gerados pela tarefa.
+
+## Como manter a fila andando
+
+Planejar pelo menos dois recortes independentes por agente antes de iniciar o primeiro. Reservar arquivos por pessoa, nomear o responsável pela integração e combinar um caso de teste com valor esperado. Quando uma decisão bloquear um recorte, enviar o motivo e assumir o próximo que estiver livre. Se a reserva acabar, pedir reposição ao coordenador no próprio relatório.
+
+1. Ao concluir um recorte, enviar uma mensagem imediata ao coordenador com a tarefa, o ponto de partida, os caminhos modificados, o resultado do teste, as limitações e o próximo trabalho assumido. Não esperar os outros agentes.
+2. Enquanto o especialista executa o segundo recorte, o coordenador recebe a mensagem, revisa o primeiro, combina retornos específicos e repõe a fila com uma tarefa sem conflito. Uma aprovação pede evidência observável.
+3. Ao mudar uma interface compartilhada, enviar o contrato assim que definido. Os consumidores podem avançar em paralelo. Só o integrador altera o arquivo de build, instala binários no diretório do jogador e publica commits.
+4. Quando sobrar apenas uma tarefa indivisível, destinar os demais à revisão independente, aos casos de regressão ou ao próximo item autorizado. Não gerar uma nova cena ou repetir uma separação de áudio para ocupar uma vaga.
+5. A verificação programada detecta uma interrupção. O avanço normal ocorre por mensagem de entrega. Nenhum segundo coordenador deve duplicar reservas ou disputar o repositório.
+
+### Ordem de reposição
+
+| Frente | Primeiro recorte | Próxima entrega independente | Reposição |
+| --- | --- | --- | --- |
+| Mapas | Introdução de Thunderstruck | Estrofes de Pitty, depois Slow Ride | School's Out, Best Shot e Asfalto |
+| Núcleo | Técnicas opcionais, sem mudar as triplas da DLL | Testes de soltura e recuperação em várias cadências | Recuperação e migração de carreira C03 |
+| Palco e vistoria | Validação silenciosa da cena de 6200 ms | Revisão da câmera com o quadro existente | Testes de integração entre editor e jogo |
+| Integração | Persistência das técnicas e visualização na pista | Edição das técnicas e trecho jogável | Conferir biblioteca, atualizar cofre e publicar |
+
+A ordem muda com resultados, dependências e bloqueios. Registre entregas em [[Qualidade/Evidencias]] e decisões em [[Decisoes/Registro]]. Para saber se um item já terminou, consulte [[Roadmap]].
