@@ -380,7 +380,7 @@ template <class Player> class Match {
                     music.hp = std::max(0, music.hp - hit->penalty);
                     if (!music.practice && !music.hp)
                         music.failed = true;
-                } else {
+                } else if (!music.failed) {
                     // The duel shares a streak and the lane effects with
                     // the track. No chart hit, points or power are minted.
                     const int lane = call->plan.extra().l;
