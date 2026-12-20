@@ -1,5 +1,6 @@
 #pragma once
 #include "palco.h"
+#include "stage_fx.h"
 struct Round {
     int level = 1, scroll = 100, lanes = 4;
     bool practice = false, failed = false;
@@ -9,6 +10,7 @@ struct Round {
     int score = 0, combo = 0, best = 0, hits = 0, perfect = 0, power = 0, boost = -9999, hp = 55,
         broken = 0;
     int flash[5]{}, end[5]{}, last = -5000;
+    int attack[5]{};
     bool held[5]{};
     string msg;
     C tint = white;
@@ -26,6 +28,7 @@ struct Round {
         for (int i = 0; i < 5; i++) {
             held[i] = down(i);
             flash[i] = end[i] = -5000;
+            attack[i] = -5000;
         }
     }
     void miss(int t, string s) {
@@ -77,6 +80,7 @@ struct Round {
         if (boost <= t)
             power = min(100, power + 3);
         flash[l] = last = t;
+        attack[l] = t;
         end[l] = notes[j].d ? notes[j].t + notes[j].d : -5000;
         tint = clean ? yellow : cyan;
         msg = clean ? "PERFEITO!" : "BOA!";
@@ -171,6 +175,9 @@ void highway(int t, Song &s) {
              alpha(black, 195));
     }
     band(750, 757, power ? cyan : white);
+    if (power)
+        for (float lane : {-.5f, 4.5f})
+            fx::discharge(laneX(lane,231),231,laneX(lane,890),890,t,int(lane*2));
     glow(800, 754, 620, 16, white);
     for (int i = int(game.notes.size()) - 1; i >= 0; i--) {
         Note n = game.notes[i];
@@ -203,19 +210,12 @@ void highway(int t, Song &s) {
         oval(x, 811, 68, 34, c);
         oval(x, 811, 63, 29, game.held[l] ? shade(c, .57f) : black);
         txt(pad ? keyName[l] : string(1, "ASDFG"[l]), x, 809, 37, white, true);
-        if (lit) {
-            float k = 1 - age / 245.f;
-            float cx = laneX(l, 754);
-            glow(cx, 738, 110, 135, alpha(c, 255 * k));
-            for (int j = 0; j < 16; j++) {
-                float p = fmodf(t * .003f + j * .219f, 1.f), a = cx + sin(j * 18.f + p * 3) * 34;
-                glow(a, 751 - p * 108 * k, 24 * (1 - p) + 5, 56 * k,
-                     alpha(j % 3 ? paint[4] : yellow, 255 * (1 - p)));
-                stroke(a, 754 - p * 140 * k, a + 2, 747 - p * 140 * k, 2, alpha(white, (1 - p) * 210));
-            }
-            gem(cx, 754, 50, c);
-        }
+        int elapsed = t-game.attack[l];
+        if (elapsed >= 0 && (elapsed < 320 || game.end[l]>t))
+            fx::burst(laneX(l,754),754,l,c,elapsed,game.end[l]>t,power,t);
     }
+    if (game.last <= t && t-game.last < 245 && game.tint.r == red.r && game.tint.g == red.g)
+        glow(800,757,645,80,alpha(red,195*(1-(t-game.last)/245.f)));
     if (game.last <= t && t - game.last < 470) {
         txt(game.msg, 802, 657, 32, black, true);
         txt(game.msg, 800, 655, 32, game.tint, true);
