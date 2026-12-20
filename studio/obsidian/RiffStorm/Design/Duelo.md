@@ -160,3 +160,7 @@ O instante final de cada intervalo já pertence à próxima etapa. No Fácil, an
 O período de confirmação de poder de quem joga vai de 56 s até antes de 58 s. Use as setas ou o direcional para escolher e confirme com P ou Triângulo. Quadrado ou E continua disponível para o poder da guitarra. A pausa congela os dois lados. A inversão mantém o botão da sustentação até soltar a nota. A revanche reinicia a disputa com a mesma semente.
 
 A composição de quatro rodadas em estudo termina aos 152 s. Nos oito segundos restantes depois de 144 s cabem quatro compassos a 120 BPM. Oito compassos de desempate, como previa a ideia inicial, exigiriam uma faixa de pelo menos 160 s. A grade de quatro compassos será avaliada separadamente antes de mudar o roteiro ou o instrumental.
+
+### Palhetada extra na prévia
+
+É a primeira parte do poder 3. Selecione com o direcional e confirme com Triângulo quando tiver carga. Se Jô devolver, a prévia de quatro segundos identifica o alvo e a nota vem marcada com **+**. Toque o botão indicado uma vez. No Fácil ela cai aos 66,5 s. Nos outros níveis cai aos 67,5 s. O erro quebra a sequência e desconta a penalidade do nível uma vez. O acerto melhora o desempenho em dois pontos até o limite de cem. A segunda parte da variação e os demais efeitos do roteiro continuam em estudo. Ver [[Decisoes/Registro]].

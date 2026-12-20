@@ -45,10 +45,10 @@ Planejar pelo menos dois recortes independentes por agente antes de iniciar o pr
 
 | Frente | Primeiro recorte | Próxima entrega independente | Reposição |
 | --- | --- | --- | --- |
-| Música | Preservar os ataques até 80 s em uma grade maior | Conferir quatro rodadas nas cinco dificuldades e a saída de quatro compassos | Medir a folga entre solturas e ataques antes de qualquer nova gravação |
-| Núcleo | Calcular as decisões de Betim a partir da história da garagem | Conferir as três indicações possíveis e os valores de bilheteria em centavos | Validar o reencontro em uma fita de decisões reproduzível antes de evoluir o banco |
-| Palco e vistoria | Marcar os oito planos de [[Equipe/Arte]] com relógios de cena e música | Verificar cortes, figurino, empréstimo e guitarra nas duas rotas de viagem | Conferir continuidade na apresentação do jogo com movimento desligado |
-| Integração | Publicar o ensaio curto de [[Design/Duelo]] e proteger a partida comum | Revisar as três entregas em Release | Resolver a retomada de uma reserva interrompida em pasta de ensaio e verificar a compatibilidade dos eventos |
+| Música | Exercitar a corda rompida com os dois alvos e conservando o julgamento da gravação | Comparar o retorno do timbre em blocos de áudio, sem saída sonora | Medir a recuperação com pausa, alavanca e solo sem regravar a faixa |
+| Núcleo | Distinguir a montagem com Jô e a passagem extra com Lia em memória | Reabrir a decisão depois da viagem e do acerto | Verificar o reencontro em Sabará sem adiantar o próximo cachê |
+| Palco e vistoria | Medir os avisos de corda fora da pista, inclusive sem movimento | Mostrar os dois caminhos do festival usando o histórico confirmado | Verificar falas de Nina e Lia em cada combinação de dívida e promessa |
+| Integração | Validar a viagem após a assinatura no cliente real | Verificar a escolha no festival sem alterar o banco da v1 | Ligar novos poderes individualmente após testes de entrada, som e leitura |
 
 ### Como retomar uma entrega
 

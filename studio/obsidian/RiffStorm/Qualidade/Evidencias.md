@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 62 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 81 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -68,6 +68,28 @@ A outra trajetória usou a perua, sofreu eliminação, reservou o domingo e saiu
 ![[Qualidade/Quadros/Contagem.png]]
 
 O histórico descartável percorreu 45 pontos de retomada. A montagem do resumo confirmou 36 trajetórias e 252 prefixos. A gravação experimental manteve o acerto de 133 pagantes em R$ 1.272,50 no caminho de Sete Lagoas. A coda foi ensaiada com intervalos de quadro de 5 e 311 ms. A variação de dificuldade coincidiu nas 30 chamadas em Python e C++. Esses sistemas ainda são exclusivos dos testes.
+
+## Bancada, contrato e partida
+
+O ensaio completo de interface produziu 24 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
+
+![[Qualidade/Quadros/Pedal.png]]
+
+![[Qualidade/Quadros/Recusa.png]]
+
+O teste aproveitou uma cópia desse mesmo instante em memória para comparar a recusa de tudo com a ida ao festival. Na garagem sobraram R$ 674. Assinar para Divinópolis e voltar da revisão conservou esse saldo. Confirmar a partida descontou R$ 80 uma vez. No festival havia R$ 594, sem receber o próximo cachê. Os dois percursos mantiveram a carreira original e as preferências da cópia de teste.
+
+![[Qualidade/Quadros/Viagem.png]]
+
+O teste de navegação percorreu 9.060 estados e 20.222 transições a partir de 36 origens. Foram necessários até sete comandos de voltar para sair. Os testes de armazenamento usaram arquivos .trial, com reabertura depois de compras, recusas, assinatura, despesa e acerto simulado. Ver [[Tecnica/Migracao]].
+
+## A nota devolvida por Jô
+
+O duelo produziu 15 capturas. No Insano, com a semente 2019, a partida armou **Palhetada extra** aos 56.500 ms e Jô devolveu aos 62.000 ms. O aviso de quatro segundos antecedeu a frase dos 66 s. A nota de L1 aos 67.500 ms sobreviveu à pausa. No teste do acerto, o toque virtual levou o combo de 17 a 18. No teste sem o toque, o combo caiu a zero e o desempenho de 100 a 93. A pontuação da música permaneceu em 71.600 no instante do julgamento nos dois casos.
+
+![[Qualidade/Quadros/Palhetada.png]]
+
+As medições GDI cobrem 280 painéis de bancada e contrato e 92 telas de viagem. A prova em SDL usou controle virtual, saída de áudio simulada e uma segunda execução com a cópia local da faixa original. A corda rompida foi testada como observadora dos julgamentos em quadros regulares e irregulares. Falta conferir o timbre combinado com a apresentação.
 
 ## Betim em memória
 

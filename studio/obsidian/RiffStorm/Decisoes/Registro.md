@@ -199,3 +199,31 @@ A antecipação permitida pode fazer a entrada de 144 s chegar ainda na quarta r
 A chamada de Betim tem cinco palhetadas audíveis. Cada mapa usa quatro. No Fácil, a variação acrescenta a palhetada aos 500 ms da frase. Nos outros níveis, usa a repetição aos 1.500 ms. O terceiro tempo continua em silêncio. O segundo compasso já usa todas as palhetadas. Uma sustentação de 640 ms cabe na gravação curta, desde que anunciada antes da frase. Os três primeiros acertos podem removê-la. Não exigir uma cauda que só apareça de surpresa no último instante.
 
 O ensaio de entrada separa o ataque adicional do julgamento normal e conserva os índices das notas. A fita atual de Jô não tem as entradas extras. Dar o poder ao jogador agora cobraria erros inevitáveis da adversária. A versão instalada continua oferecendo inversão, tremor e desafio de riff, com defesa e devolução.
+
+## D035 · Uma palhetada a mais na mesma frase
+2026-12-20 · B08, revisão da D034
+
+O ensaio curto agora oferece **Palhetada extra**. O nome descreve a ação que se vê na pista. A intervenção aproveita uma palhetada que já existe na gravação. A duração de 640 ms continua só no estudo, pois exigiria uma segunda decisão de leitura durante a frase. Não aumentamos a quantidade de teclas nem estreitamos a janela. O terceiro tempo fica livre.
+
+Jô recebe uma tentativa própria com o mesmo perfil de execução e uma sequência aleatória separada. Assim, mexer na variação preserva a fita original da adversária. Antes de exibir o poder, a partida procura espaço para os dois possíveis alvos. Uma edição incompatível tira o poder da seleção. Após a defesa, a pista e o juiz consultam a mesma nota. Uma falha tira desempenho e quebra o combo uma vez. O acerto vale um ataque da disputa e avança o combo. A nota adicional não infla as estatísticas de acerto da música.
+
+## D036 · Separar escolha, despesa e acerto
+2026-12-20 · C15 e C16, bancada, mesa de sinuca e viagem
+
+O recibo de Asfalto documenta o que a banda ganhou. Mesmo depois de comprar uma peça, o recibo precisa continuar certo. A bancada calcula o saldo atual a partir do histórico e mostra quanto restará antes de aceitar. Voltar ou selecionar uma peça já instalada não debita de novo. O caminho de recusa fica na mesa. Dispensar Dário sozinho mantém uma indicação válida. Recusar todas as datas leva à garagem.
+
+Assinar reserva a data. O botão inicial da confirmação de viagem é **Voltar** para evitar que uma segunda pressão gaste R$ 80. Até a viagem gratuita de BH registra uma partida. Na chegada, ninguém recebeu pelo novo show. Sete Lagoas mostra a faixa de risco e o ponto de equilíbrio. Exibir pré-vendas depende de uma fonte de dados sobre ingressos. Não inferimos público da dificuldade escolhida.
+
+O primeiro teste da rota de domingo confirmou duas vezes a tela de resultado e passou direto pelo recibo. Corrigimos o roteiro do teste. A fala sobre carregar o amplificador só existe quando a banda tomou a caixa emprestada. A diferença entre os dois caminhos permanece no jogo.
+
+## D037 · Reabrir a partir de decisões confirmadas
+2026-12-20 · C07, experiência em pasta descartável
+
+Uma retomada reconstrói o recibo ou a decisão final. Uma compra não confirmada e a posição do cursor não são fatos da carreira. Conferir o saldo é insuficiente, já que marcos diferentes podem acabar no mesmo valor. A reconstituição compara os marcos da garagem e todos os eventos econômicos. No ensaio de banco, o livro confere também os identificadores da vaga, músico, banda e carreira. A história em memória, sozinha, não distingue duas bandas com marcos idênticos.
+
+O capítulo 2 continua sem gravação no perfil. A montagem com Jô em Divinópolis já cabe no evento de reencontro. A passagem extra com Lia precisa de informação adicional antes de qualquer migração. Manter a chegada como limite da prévia evita que uma escolha inventada substitua a decisão do jogador. Ver [[Tecnica/Migracao]].
+
+## D038 · Testar a corda rompida como observadora do ritmo
+2026-12-20 · B09, modelo em teste
+
+Dois ataques já julgados no primeiro compasso podem reparar a corda. Observar o resultado musical consolidado evita contar dedos de um acorde como ataques e impede uma segunda cobrança. Se o alvo não completa o reparo, o efeito termina no compasso 12. O poder segue fora da seleção até que o aviso, a marcação e o timbre da guitarra passem juntos pelo cliente. O teste do modelo não demonstra que o efeito soa bem.

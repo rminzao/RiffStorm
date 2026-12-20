@@ -4,6 +4,8 @@
 
 **Proposta de roteiro e economia para o capítulo 2, Primeira Dose.** Depois da abertura em Betim, MG. A data exata fica em aberto. Ofertas, falas e repercussões abaixo são material para ensaio.
 
+**Disponível no ensaio local.** A bancada e o contrato podem ser jogados depois de Asfalto. Confira a peça, a proposta ou a recusa antes de confirmar. A prévia chega ao novo local ou volta à garagem. Para jogar os próximos shows, ainda faltam repertório, bilheteria e as cenas seguintes. Os testes de acerto usam valores de público explícitos. Ver [[Qualidade/Evidencias]].
+
 ## A mesa de sinuca
 
 O dono do galpão já tirou a luz do palco. Sobrou uma lâmpada verde em cima da sinuca. Nina conta o cachê de Betim numa caçapa. A cada nota de dinheiro, a esteira da caixa da bateria chia.

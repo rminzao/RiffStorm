@@ -97,3 +97,9 @@ Ajustes pendentes de balanceamento incluem os limites da confiança, os efeitos 
 A prévia da carreira no executável lê a lógica v1 e conserva a visita em memória. O teste de banco é separado. Em src/career, betim_events.h reproduz os comandos e compara os saldos. betim_recap.h reconstitui os seis eventos de uma visita concluída. betim_trial.h usa somente a reserva de teste da origem consolidada e o relatório da importação. O vínculo inclui carreira, banda, músico, vaga e histórico. A leitura e a escrita comparam a revisão e usam uma transação por conexão. Não reaplicar o saldo do bar como novo depósito.
 
 O calendário em betim_calendar.h recebe datas da campanha. Os dados da história incluem apresentações concluídas e outros eventos identificados, na ordem em que ocorreram. A produção da agenda e a integração com as viagens futuras ainda estão em aberto. A ativação de uma versão nova no perfil exige conservar e validar os mecanismos de recuperação da v1.
+
+## Reabertura da bancada e da viagem
+
+O teste career.betim_table_trial usa somente arquivos .trial. A partir do sexto evento confirmado, Controller::resume confere a origem da abertura, os comandos seguintes e o estágio do contrato. A reabertura não repete compras. O controlador de viagem aceita o contrato ou uma partida já feita. Depois do recebimento ele recusa a história, pois a data já passou.
+
+Em career.betim_departure_trial, a gravação de 133 pagantes sobrevive à reabertura. A tentativa concorrente com 132 é recusada. Repetir a despesa original depois do acerto devolve o estado atual sem regravar o livro. Esse teste encerra o show com dados fornecidos pela própria prova. O jogo só chega ao local. O esquema de eventos e os bancos da versão 1 permanecem intactos.

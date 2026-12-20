@@ -41,6 +41,12 @@
 - [x] P05 · Interface. Apresentar transporte, amplificador, camarim, horário, saída, contagem, respiro e acerto no cliente SDL.
 - [x] B06 · Ritmo. Testar o encaixe das entradas da coda em 144 s sem cobrar o mesmo botão duas vezes.
 - [x] B07 · Música. Verificar no arranjo a palhetada extra do poder de dificuldade e ensaiar a separação das entradas em teste.
+- [x] C15 · Carreira. Jogar a bancada, comparar propostas e recusar ou assinar após Asfalto em [[Design/PrimeiroContrato]].
+- [x] C16 · Carreira. Rever o custo, confirmar a viagem e chegar ao local sem adiantar o próximo cachê. Conservar o caminho da garagem.
+- [x] B08 · Ritmo. Oferecer a palhetada extra após verificar os dois alvos e testar acerto e erro pelo cliente.
+- [x] B09 · Ritmo. Simular a corda rompida a partir dos dois ataques reais e medir o retorno à frase em quadros irregulares.
+- [ ] B10 · Áudio e palco. Aplicar o timbre e o aviso da corda rompida ao alvo correto. Verificar ausência de efeito sem guitarra isolada.
+- [ ] C17 · Carreira. Distinguir o favor de Jô e a passagem extra de Lia em Divinópolis. Conferir a consequência em Sabará e a reabertura.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 
