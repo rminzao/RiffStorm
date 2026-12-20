@@ -1,6 +1,6 @@
 #pragma once
 #include "../career/legacy.h"
-#include "../ui/betim_route.h"
+#include "../ui/betim_table.h"
 
 // This rehearsal has no write path into the completed chapter's Store.
 // The normal setlist and tour ignore it unless the player opts in.
@@ -19,6 +19,7 @@ struct Run {
     Uint64 lastFrame = 0;
     std::optional<cb::Visit> arrival;
     std::optional<sc::VisitSequence> sequence, soundcheck;
+    std::optional<table::Controller> desk;
 
     Run(const Plan &plan, int selection) : history(plan), priorSelection(selection) {}
 
@@ -28,7 +29,7 @@ struct Run {
         if (part == Part::Amp)
             return betimui::ampPanel(*arrival);
         if (part == Part::Receipt)
-            return betimui::receiptPanel(sequence->visit());
+            return betimui::tablePanel(*desk);
         return part == Part::Scene ? betimui::panel(*sequence) : betimui::Panel{};
     }
     void cut(Part next) {
@@ -37,9 +38,11 @@ struct Run {
         lastFrame = ticks();
     }
     void afterLine() {
-        if (sequence->frame().prompt == sc::Prompt::Results && sequence->visit().openingPlayed())
+        if (sequence->frame().prompt == sc::Prompt::Results && sequence->visit().openingPlayed()) {
+            if (!desk)
+                desk.emplace(history, sequence->visit());
             cut(Part::Receipt);
-        else
+        } else
             cut(Part::Scene);
     }
 };
@@ -107,15 +110,28 @@ inline void restart() {
         run->sequence = run->soundcheck;
 }
 
+inline void tableAction(std::optional<int> row) {
+    auto &desk = *run->desk;
+    const bool changed = row ? desk.choose(*row) : desk.back();
+    if (desk.page() == table::Page::Exit)
+        return exitPreview();
+    if (changed)
+        run->cursor = 0;
+}
+
+inline void backPanel() {
+    if (run->part == Part::Receipt)
+        return tableAction(std::nullopt);
+    exitPreview();
+}
+
 inline void choose(int index) {
     auto &r = *run;
     const auto card = r.panel();
     if (index < 0 || index >= card.count())
         return;
-    if (r.part == Part::Receipt) {
-        exitPreview();
-        return;
-    }
+    if (r.part == Part::Receipt)
+        return tableAction(index);
     if (r.part == Part::Trip) {
         r.arrival.emplace(r.history.choose(index ? Transport::LeaveWithBeto : Transport::Van));
         r.cut(Part::Amp);
@@ -146,7 +162,7 @@ inline void choose(int index) {
 
 inline void handlePanel(Action action, int direction) {
     if (action == Back)
-        return exitPreview();
+        return backPanel();
     if (direction)
         run->cursor = run->panel().move(run->cursor, direction);
     if (action == OK)
@@ -155,7 +171,7 @@ inline void handlePanel(Action action, int direction) {
 inline void mouse(bool move) {
     const int index = run->panel().hit(mx, my);
     if (index == betimui::Panel::back && !move)
-        return exitPreview();
+        return backPanel();
     if (index >= 0) {
         run->cursor = index;
         if (!move)

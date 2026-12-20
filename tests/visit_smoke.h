@@ -85,16 +85,19 @@ void testVisit() {
           "A pausa do três não apareceu");
     capture("visita-contagem");
     // Feed every real chord through both judges. No forced outcome.
-    for (size_t i = 0; i < game.notes.size();) {
-        const int t = game.notes[i].t;
-        rehearsal->step(t - 20, {});
-        rhythm::Keys keys{};
-        do {
-            keys[game.button(game.notes[i++].l, t)] = true;
-        } while (i < game.notes.size() && game.notes[i].t == t);
-        rehearsal->step(t, keys);
-    }
-    rehearsal->step(80000, {});
+    auto winDuel = [] {
+        for (size_t i = 0; i < game.notes.size();) {
+            const int t = game.notes[i].t;
+            rehearsal->step(t - 20, {});
+            rhythm::Keys keys{};
+            do {
+                keys[game.button(game.notes[i++].l, t)] = true;
+            } while (i < game.notes.size() && game.notes[i].t == t);
+            rehearsal->step(t, keys);
+        }
+        rehearsal->step(80000, {});
+    };
+    winDuel();
     sound.seek(80500);
     pv::track(80500, false);
     check(betimui::highwayCue(pv::run->sequence->sequence(), true).visible(), "Cadê o respiro da Lia?");
@@ -147,8 +150,120 @@ void testVisit() {
     handle(OK);
     check(part(P::Receipt) && !pv::run->sequence->finishOpening(), "Acerto duplicado");
     capture("visita-acerto");
+    using Page = tour::table::Page;
+    using Route = career::booking::Route;
+    auto atTable = [&](Page page, int cents) {
+        check(part(P::Receipt) && pv::run->desk && pv::run->desk->page() == page &&
+                  pv::run->cursor == 0 && pv::run->desk->board().balance == cents &&
+                  pv::run->desk->count() == pv::run->panel().count(),
+              "Página, seleção ou saldo da bancada divergente");
+        intact();
+    };
+    handle(OK);
+    atTable(Page::Bench, 98900);
+    capture("visita-bancada");
+    handle(OK);
+    handle(OK);
+    atTable(Page::Pedal, 98900);
+    check(pv::run->desk->focus()->block == cb::workshop::Block::Favor &&
+              pv::run->panel().count() == 1, "Compra liberada sem devolver o favor");
+    mx = 157;
+    my = 799;
+    click(false);
+    atTable(Page::Guitar, 98900);
+    handle(Back);
+    select(1);
+    atTable(Page::Pool, 98900);
+    capture("visita-sinuca");
+    handle(OK);
+    check(pv::run->panel().count() == 1, "Promessa quebrada conservou a indicação");
+    handle(OK);
+    atTable(Page::Offer, 98900);
+    capture("visita-contrato");
+    handle(OK);
+    atTable(Page::Confirm, 98900);
+    handle(Back);
+    atTable(Page::Offer, 98900);
+    check(!pv::run->desk->visit().date(), "Voltar assinou o contrato");
+    handle(OK);
+    handle(Down);
+    handle(OK);
+    atTable(Page::Closed, 98900);
+    const auto date = pv::run->desk->visit().date();
+    check(date && date->route() == Route::BeloHorizonte && !date->departed() && !date->receipt(),
+          "Assinatura antecipou a viagem ou o cachê");
+    capture("visita-aceite");
     handle(OK);
     check(screen == Tour && !pv::run && !rehearsal, "Fim da prévia");
+    intact();
+
+    // Win with the band's own amp, give Saturday to Jo and refuse a date.
+    handle(OK);
+    select(0);
+    select(0);
+    handle(OK);
+    select(0);
+    handle(OK);
+    handle(OK);
+    sound.run(false);
+    check(part(P::Duel) && rehearsal, "Disputa da promessa cumprida");
+    winDuel();
+    sound.seek(sound.duration());
+    update();
+    check(screen == Results && rehearsal->result() == battle::Outcome::Win, "Segunda vitória");
+    handle(OK);
+    select(0);
+    handle(OK);
+    select(0);
+    check(pv::run->sequence->readyForOpening() && pv::run->sequence->visit().slot() == cb::Slot::Sunday,
+          "A banda não cedeu o sábado");
+    handle(OK);
+    sound.run(false);
+    check(part(P::Opening), "Faltou a abertura de domingo");
+    game.hits = int(game.notes.size());
+    game.state.assign(game.notes.size(), 1);
+    sound.seek(sound.duration());
+    update();
+    handle(OK);
+    atTable(Page::Receipt, 78900);
+    select(0);
+    select(0);
+    select(0);
+    atTable(Page::Pedal, 78900);
+    capture("visita-pedal");
+    select(1);
+    atTable(Page::Pedal, 69900);
+    select(1);
+    check(pv::run->desk->visit().hasPedal(), "Pedal ausente");
+    handle(Back);
+    select(1);
+    select(1);
+    atTable(Page::Connector, 67400);
+    capture("visita-conector");
+    handle(Back);
+    handle(Back);
+    select(1);
+    select(1);
+    select(0);
+    atTable(Page::RefuseDario, 67400);
+    select(1);
+    atTable(Page::RefusedDario, 67400);
+    capture("visita-recusa");
+    handle(OK);
+    check(pv::run->desk->command(0) == tour::table::Command::Divinopolis &&
+              pv::run->panel().count() == 1, "A recusa de Dário apagou a indicação de Jô");
+    handle(Back);
+    handle(Back);
+    atTable(Page::Pool, 67400);
+    select(1);
+    select(0);
+    atTable(Page::RefuseAll, 67400);
+    select(1);
+    atTable(Page::Closed, 67400);
+    check(pv::run->desk->board().selected == Route::Decline, "Proposta irrecusável");
+    capture("visita-garagem");
+    handle(Back);
+    check(screen == Tour && !pv::run && !rehearsal, "A recusa impediu sair");
     intact();
     // Van, no loan. Drop out early. The slot belongs to Jo, with no payment yet.
     handle(OK);
