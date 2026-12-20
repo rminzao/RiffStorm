@@ -17,7 +17,7 @@ void loadStage() {
               art(L"Arte/baixo.png", 50), art(L"Arte/bateria.png", 42)};
 }
 
-Pose choreography(float beats, bool countIn, bool finale) {
+Pose choreography(float beats, bool countIn, bool finale, bool drumRest = false) {
     // Four cels per beat. Phrase variants include guitar upstrokes, half-time
     // nods, cymbal crashes on the downbeat and a fill before the next phrase.
     static constexpr int solo[][16] = {{1, 2, 3, 2, 1, 0, 7, 0, 1, 2, 3, 4, 3, 2, 1, 0},
@@ -38,7 +38,10 @@ Pose choreography(float beats, bool countIn, bool finale) {
         return {i < 8 ? 2 : 1, i < 8 ? 1 : 6, i % 4 == 3 ? 0 : 1};
     if (finale)
         return {7, 7, 7};
-    return {solo[bar % 4][i], low[(bar + 1) % 4][i], kit[bar % 4][i]};
+    // Cell 6 has both sticks raised. Hold it only while the host signals
+    // a rest, leaving the other performers on their original beat.
+    constexpr int sticksUp = 6;
+    return {solo[bar % 4][i], low[(bar + 1) % 4][i], drumRest ? sticksUp : kit[bar % 4][i]};
 }
 void cel(SDL_Texture *tex, int index, float x, float y, float size) {
     int column = index % 4, row = index / 4;
@@ -85,14 +88,14 @@ void mic() {
     stroke(401, 222, 411, 225, 2, white);
     stroke(418, 225, 410, 246, 3, shade(dim, .9f));
 }
-void draw(int t, const Song &song, bool power) {
+void draw(int t, const Song &song, bool power, bool drumRest = false) {
     if (!animated) {
         blit(stage);
         return;
     }
     float b = max(0, t) * song.bpm / 60000.f;
     bool demo = song.dir.filename() == L"Asfalto" && song.bpm == 144;
-    Pose p = choreography(b, demo && b < 8, demo && b >= 168.5f);
+    Pose p = choreography(b, demo && b < 8, demo && b >= 168.5f, drumRest);
     float time = t * .001f, phase = b - floorf(b), pulse = expf(-phase * 5);
     float loud = rms(t);
     float heat = .27f + .73f * loud;

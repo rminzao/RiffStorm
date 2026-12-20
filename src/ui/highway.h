@@ -108,9 +108,10 @@ void extraPick(const Note &n, int displayTime) {
     }
 }
 
-void highway(int t, Song &s, int visualLead = 0, float bend = 0, std::optional<Note> extra = std::nullopt) {
+void highway(int t, Song &s, int visualLead = 0, float bend = 0, std::optional<Note> extra = std::nullopt,
+             bool drumRest = false) {
     const int displayTime = t + visualLead;
-    show::draw(t, s, t < game.boost);
+    show::draw(t, s, t < game.boost, drumRest);
     float beat = 60000.f / s.bpm;
     bool power = t < game.boost;
     float pulse = 1 - fmodf(max(0, t), beat) / beat;
