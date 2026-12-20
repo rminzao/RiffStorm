@@ -17,6 +17,8 @@ float atY(float ms) {
     return noteY(ms, game.horizon());
 }
 
+#include "guard_marks.h"
+
 void gem(float x, float y, float r, C c, float visibility = 1,
          rhythm::Technique technique = rhythm::Technique::Pick) {
     auto hue = [&](C color, float intensity = 1.f) {
@@ -109,7 +111,8 @@ void extraPick(const Note &n, int displayTime) {
 }
 
 void highway(int t, Song &s, int visualLead = 0, float bend = 0, std::optional<Note> extra = std::nullopt,
-             bool drumRest = false, int lastChordMs = -1) {
+             bool drumRest = false, int lastChordMs = -1,
+             const std::optional<battle::GuardPreview> &guard = std::nullopt) {
     const int displayTime = t + visualLead;
     show::draw(t, s, t < game.boost, drumRest, lastChordMs);
     float beat = 60000.f / s.bpm;
@@ -185,6 +188,8 @@ void highway(int t, Song &s, int visualLead = 0, float bend = 0, std::optional<N
                 n.technique);
             // Place the physical label just above the head, clear of its legato chevron.
             const int physical = game.button(n.l, n.t);
+            if (guard && !missed && physical == n.l)
+                showduel::drawGuardMark(*guard, n, y);
             if (physical != n.l && !missed && y < hitY + 32 && fade > 0) {
                 const float width = fretWidth(y);
                 const int size = width < 58 ? 14 : width < 96 ? 17 : 21;

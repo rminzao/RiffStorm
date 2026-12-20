@@ -44,7 +44,7 @@ inline std::string_view buttonLabel(const Duel &duel, Side side, int lane, int n
 }
 
 inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, bool stringAvailable = false,
-               bool stealAvailable = false, bool improvAvailable = false) {
+               bool stealAvailable = false, bool improvAvailable = false, bool guardLost = false) {
     Cue c;
     c.view = duel.view(Side::Player);
     const auto &v = c.view;
@@ -206,6 +206,21 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, b
     // automatic reversal enabled. The next round keeps the user's setting.
     if (v.phase == Phase::Guard && v.cut == CutResult::Failed)
         c.instruction = incoming ? "SÓ BLOQUEIO   /   2 DE 3" : "JÔ SÓ BLOQUEIA   /   2 DE 3";
+    // Only the player's resolved guard may end its prompt early. The rival's
+    // response stays private until the existing preview boundary.
+    if (v.phase == Phase::Guard && incoming && c.icon == CueIcon::Shield) {
+        const int start = Duel::introMs + (v.round - 1) * Duel::roundMs;
+        if (v.guardHits >= 2) {
+            c.title = "DEFESA";
+            c.instruction = v.guardHits == 2 ? "2 ACERTOS" : "3 ACERTOS";
+        } else if (guardLost) {
+            c.title = "SEM BLOQUEIO";
+            c.instruction = "SIGA A MÚSICA";
+        } else if (v.cut == CutResult::None && now < start + Duel::guardAt + 1000) {
+            // The first two beats (26 and 26.5 s) belong only to the cut.
+            c.instruction = "2 DE 3 APÓS A DUPLA";
+        }
+    }
     if (v.paused) {
         c.title = "PAUSA";
         c.instruction = {};
