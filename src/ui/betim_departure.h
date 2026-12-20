@@ -48,8 +48,8 @@ inline std::string reminder(const career::betim::Visit &v) {
                       : c.route() == Route::SeteLagoas ? "SETE LAGOAS"
                                                        : "BELO HORIZONTE";
     p.place = "CONTAGEM, MG     •     2006";
-    if (c.route() == Route::BeloHorizonte)
-        p.amp = "AMPLIFICADOR DA CASA";
+    const auto gear = tour::gear::project(v);
+    p.amp = c.route() == Route::Decline ? gear.label : route::stageAmp(gear.contract);
 
     switch (page) {
     case Page::Preview: {

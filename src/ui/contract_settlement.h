@@ -15,6 +15,7 @@ namespace betimui {
     const auto visit = controller.visit();
     const auto r = controller.receipt();
     auto p = route::card(visit.journey().chapter(), controller.balance(), visit.reputation());
+    p.amp = tour::gear::project(visit).label;
     p.title = paid ? "ACERTO CONFIRMADO" : "CONFERIR O ACERTO";
     p.context = std::string(paid ? "Líquido registrado   " : "Líquido a receber   ") + money(r.payout());
     p.detail = std::string(paid ? "Caixa após o acerto   " : "Caixa se confirmar   ") + money(r.balance);
@@ -40,7 +41,6 @@ namespace betimui {
         p.role = "SHOW CONCLUÍDO   /   CONTRATO DE UMA NOITE";
         p.speech =
             "Cachê garantido   " + money(r.gross) + "    /    Comissão de Dário   " + money(r.commission);
-        p.amp = "AMPLIFICADOR DA CASA";
         break;
     case Route::Decline:
         return {};

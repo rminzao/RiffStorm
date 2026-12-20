@@ -45,8 +45,7 @@ inline std::string titleLine(std::string_view &text, bool last) {
     const auto &track = program.tracks.at(position);
     const auto band = show.history().visit().value();
     auto p = route::card(band.journey().chapter(), show.history().balance(), band.reputation());
-    if (program.amplifier == Amplifier::House)
-        p.amp = "AMPLIFICADOR DA CASA";
+    p.amp = route::stageAmp(program.amplifier);
     p.title = position ? "ENTRE AS FAIXAS" : "ANTES DO SHOW";
     p.role = "FITA ISOLANTE   /   FAIXA " + std::to_string(position + 1) + "/" +
              std::to_string(program.tracks.size());

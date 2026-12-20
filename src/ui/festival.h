@@ -15,6 +15,7 @@ namespace betimui {
         return {};
     const auto v = session.visit();
     auto p = route::card(v.journey().chapter(), session.balance(), v.reputation());
+    p.amp = route::stageAmp(tour::gear::project(v).contract);
     p.place = "DIVINÓPOLIS, MG   •   2006";
     p.role = frame.line.role;
     p.speech = frame.line.speech;

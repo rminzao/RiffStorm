@@ -225,10 +225,7 @@ inline void refusals(Panel &p, const Visit &v, Page page, bool referred) {
     auto p = page == Page::Receipt ? receiptPanel(controller.opening())
                                    : route::card(v.journey().chapter(), board.balance, v.reputation());
     p.cash = money(board.balance);
-    if (v.owesJo())
-        p.amp = "CAIXA DE JÔ   /   FAVOR PENDENTE";
-    else if (v.amp() == career::betim::Amp::Jo)
-        p.amp = "CAIXA DE JÔ   /   FAVOR PAGO";
+    p.amp = tour::gear::project(v).label;
     switch (page) {
     case Page::Receipt:
         break;

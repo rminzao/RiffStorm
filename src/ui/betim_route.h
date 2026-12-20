@@ -18,8 +18,18 @@ inline Panel card(const career::State &band, career::booking::Cents cash, int re
     p.stats = "Reputação   " + std::to_string(reputation) + "     /     Entrosamento   " +
               std::to_string(band.chemistry);
     p.guitar = band.guitar == 2 ? "Guitarra 02 · Captador duplo" : "Guitarra 01 · Seis cordas usadas";
-    p.amp = "AMPLIFICADOR DA BANDA";
     return p;
+}
+
+// A new stage's amp is a contract requirement. It does not depend on
+// which parts the band bought or which amp it borrowed in Betim.
+inline std::string_view stageAmp(tour::setlist::Amplifier source) {
+    using tour::setlist::Amplifier;
+    if (source == Amplifier::House)
+        return "AMPLIFICADOR DA CASA";
+    if (source == Amplifier::Band)
+        return "AMPLIFICADOR DA BANDA";
+    return {};
 }
 
 inline std::string reais(int amount) {
@@ -36,6 +46,7 @@ inline Panel transportPanel(const career::itinerary::Plan &plan) {
         return {};
     const auto band = plan.chapter();
     auto p = route::card(band, career::booking::Cents{plan.balance()} * 100, band.reputation);
+    p.amp = "TRANSPORTE A DEFINIR";
     p.title = "NA CALÇADA DO BAR";
     p.place = "CONTAGEM, MG     •     2006";
     p.role = "NINA   /   SAÍDA DO BAR, 00h40";
@@ -55,6 +66,7 @@ inline Panel ampPanel(const career::betim::Visit &visit) {
     const auto plan = visit.journey();
     const auto ride = *plan.transport();
     auto p = route::card(plan.chapter(), visit.balance(), visit.reputation());
+    p.amp = ride.loanOffered() ? "CAIXA GUARDADA COM BETO" : "CAIXA DA BANDA EM BETIM";
     p.title = "QUAL AMPLIFICADOR?";
     route::choice(p, 0, "USAR A CAIXA DA BANDA");
     if (ride.loanOffered()) {
@@ -85,8 +97,8 @@ inline Panel receiptPanel(const career::betim::Visit &visit) {
     const auto paid = visit.balance() - career::booking::Cents{plan.balance()} * 100;
     auto p = route::card(plan.chapter(), visit.balance(), visit.reputation());
     p.title = "ACERTO DO SHOW";
-    if (visit.amp() == Amp::Jo)
-        p.amp = "AMPLIFICADOR DE JÔ";
+    // This standalone receipt identifies what was used at the opening.
+    p.amp = tour::gear::project(visit).betim == Amp::Jo ? "AMPLIFICADOR DE JÔ" : "AMPLIFICADOR DA BANDA";
     p.role =
         visit.slot() == Slot::Saturday ? "ABERTURA   /   SÁBADO ÀS 22H" : "ABERTURA   /   DOMINGO ÀS 16H";
     p.speech = "Cachê pago   " + money(paid) + "     /     Transporte já descontado   " +

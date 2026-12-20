@@ -1,4 +1,5 @@
 #pragma once
+#include "../game/visit_gear.h"
 #include "../stage/betim_visit.h"
 #include <array>
 #include <string>
@@ -126,7 +127,7 @@ inline Panel panel(const VisitSequence &v) {
     p.stats = "Reputação   " + std::to_string(visit.reputation()) + "     /     Entrosamento   " +
               std::to_string(journey.chapter().chemistry);
     p.guitar = v.sequence().instrument();
-    p.amp = loan ? "AMPLIFICADOR DE JÔ" : "AMPLIFICADOR DA BANDA";
+    p.amp = tour::gear::project(visit).label;
     p.title = f.shot == "BET-01"   ? "PASSAGEM DE SOM"
               : f.shot == "BET-02" ? "NO CAMARIM"
               : f.shot == "BET-03" ? "O BAIXO DE LIA"
@@ -224,8 +225,10 @@ inline void draw(const Panel &p, int row, int profile = 0) {
     txt(p.cash, 1117, 184, 67, white, false, 406);
     small(p.stats, 1119, 247, 20, cyan, false, 406);
     small(p.guitar, 1119, 298, 19, white, false, 405);
-    box(1082, 350, 468, 64, alpha(black, 235));
-    txt(p.amp, 1316, 382, 26, cyan, true, 440);
+    if (!p.amp.empty()) {
+        box(1082, 350, 468, 64, alpha(black, 235));
+        txt(p.amp, 1316, 382, 26, cyan, true, 440);
+    }
     for (int i = 0; i < p.count(); ++i) {
         const auto &b = p.buttons[i];
         const auto &r = b.bounds;
