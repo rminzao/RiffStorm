@@ -248,6 +248,10 @@ struct Sound {
         SDL_PauseAudioDevice(id, 0);
     }
     void render(float *dst, int frames) {
+        float *const output = dst;
+        const int requested = frames;
+        if (lia.left)
+            frames = min(frames, lia.left);
         for (int i = 0; i < frames; i++) {
             if (loopB > loopA && pos >= loopB)
                 pos = loopA;
@@ -286,8 +290,55 @@ struct Sound {
             if (playing)
                 pos += speed;
         }
+
+        // Only the recalled soundcheck owns this envelope. Never scale
+        // another song, update the saved volume or edit the source PCM.
+        if (lia.left) {
+            const float span = float(max(1, lia.length - 1));
+            for (int i = 0; i < frames; ++i) {
+                const float factor = float(--lia.left) / span;
+                output[2 * i] *= factor;
+                output[2 * i + 1] *= factor;
+            }
+            if (!lia.left) {
+                playing = false;
+                fill(dst, output + 2 * requested, 0.f);
+            }
+        }
+        if (lia.owns && pos >= data.size() / 2)
+            playing = false;
     }
     void set(vector<float> buf, vector<float> stem = {}) {
+        replaceAudio(std::move(buf), std::move(stem), false);
+    }
+    void playLia(vector<float> clip) {
+        check(clip.size() == 2 * 264600, "A passagem de Lia precisa de seis segundos estéreo.");
+        replaceAudio(std::move(clip), {}, true);
+    }
+    // On focus loss request immediate silence, even after the panel has
+    // closed. Already submitted device frames cannot be recalled.
+    bool stopLia(bool immediate = false) {
+        Lock l(id);
+        if (!lia.owns || !playing)
+            return false;
+        if (immediate) {
+            lia.left = 0;
+            playing = false;
+        } else if (!lia.left) {
+            lia.left = lia.length = clamp(int(data.size() / 2) - int(pos), 0, 256);
+            if (!lia.left)
+                playing = false;
+        }
+        return true;
+    }
+
+  private:
+    struct {
+        bool owns = false;
+        int length = 0, left = 0;
+    } lia;
+
+    void replaceAudio(vector<float> buf, vector<float> stem, bool preview) {
         if (!stem.empty() && stem.size() != buf.size()) {
             check(abs(int(stem.size()) - int(buf.size())) <= 8820, "Duração da guitarra incompatível.");
             stem.resize(buf.size());
@@ -297,10 +348,13 @@ struct Sound {
         guitar.samples.swap(stem);
         guitar.reset();
         pos = 0;
-        playing = false;
+        lia = {preview, 0, 0};
+        playing = preview;
         crowdFrames = loopA = loopB = 0;
         speed = 1;
     }
+
+  public:
     int duration() const { return (int)(data.size() / 88.2); }
     struct Snapshot {
         int now, duration;
@@ -326,7 +380,13 @@ struct Sound {
     }
     void run(bool b) {
         Lock l(id);
-        playing = b;
+        // Resuming a game cannot restart a dismissed recollection.
+        if (!lia.owns)
+            playing = b;
+        else if (!b) {
+            lia.left = 0;
+            playing = false;
+        }
     }
     void seek(int ms) {
         Lock l(id);
