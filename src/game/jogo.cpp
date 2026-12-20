@@ -458,8 +458,9 @@ void draw() {
         bool fresh=sound.now()-offset-s.last < 800;
         box(18,207,285,46,alpha(black,215));
         small("PALCO   +"+to_string(s.points),35,230,21,fresh?yellow:cyan);
-        if (performance::audio.mic) small("MIC",244,230,15,paint[0]);
     }
+    if (screen==Play && performance::audio.mic)
+        small("MIC",244,230,15,paint[0]);
     if (screen == Play && game.practice) {
         box(510, 22, 580, 80, alpha(black, 216));
         txt("TREINO   " + fmt(practiceStart) + "  -  " + fmt(practiceStop), 800, 46, 28, yellow, true);
