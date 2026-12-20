@@ -61,6 +61,7 @@ void testDuel() {
     check(screen == Play && !rehearsal->duel.view(Side::Player).paused, "Retomar duelo");
     // Deliberately miss all three guards in the first round to inspect the mirror.
     bool defend = false, skipRepair = false, singleCharge = false, missCut = false;
+    bool leaveSpace = false, threePicks = false;
     size_t i = 0;
     auto until = [&](int ms) {
         while (i < game.notes.size() && game.notes[i].t <= ms) {
@@ -72,8 +73,11 @@ void testDuel() {
             const int phrase = t - (t < 48000 ? 16000 : 48000);
             const bool rest = singleCharge && phrase >= 0 && phrase < 8000 &&
                               (phrase % 4000 == 750 || phrase % 4000 == 2250 || phrase % 4000 == 3750);
+            // Make room for recovery through missed notes, never by setting HP.
+            const bool omit = leaveSpace && ((t >= 54250 && t < 56000) || (t >= 66000 && t < 70000) ||
+                                             (threePicks && t == 73500));
             while (i < game.notes.size() && game.notes[i].t == t) {
-                if (!rest && (defend || t < 28000 || t >= 30000) && !(skipRepair && t == 66500) &&
+                if (!rest && !omit && (defend || t < 28000 || t >= 30000) && !(skipRepair && t == 66500) &&
                     !(missCut && t == 26500))
                     keys[game.button(game.notes[i].l, t)] = true;
                 ++i;
@@ -294,7 +298,7 @@ void testDuel() {
         handle(Left);
         rehearsal->step(56500, game.held);
         if (!hasGuitar) {
-            check(rehearsal->selected == battle::Power::Difficulty, "Opção sem pista de guitarra");
+            check(rehearsal->selected == battle::Power::Improv, "Opção sem pista de guitarra");
             handle(Pause);
             pick = 3;
             handle(OK);
@@ -409,6 +413,92 @@ void testDuel() {
         check(screen == Results && prefs == before, "O roubo alterou recordes");
         handle(Back);
         check(screen == Setlist && !rehearsal, "Fim do roubo");
+    }
+    // Give up the second attack to recover. On the third run Jô can
+    // still catch up by cutting this phrase, so she risks a charge.
+    singleCharge = returnPower = false;
+    for (int path : {4, 3, 0}) {
+        leaveSpace = path != 0;
+        threePicks = path == 3;
+        i = 0;
+        handle(Pause);
+        sound.run(false);
+        check(screen == Play && rehearsal && rehearsal->improvAvailable(), "Improviso ausente");
+        const auto &duel = rehearsal->duel;
+        auto player = [&] { return duel.view(Side::Player); };
+        auto card = [&] {
+            return showduel::improvCue(*rehearsal->improvAttempt(), duel.time(), rehearsal->lastImprov());
+        };
+        if (path == 4) {
+            until(13000);
+            frame(13000, "duelo-improviso-dica");
+        }
+        until(55999);
+        sound.seek(56000);
+        for (int turn = 0; turn < 4; ++turn)
+            handle(Right);
+        rehearsal->step(56000, {});
+        check(rehearsal->selected == battle::Power::Improv && player().charges == 2 &&
+                  game.hp == (leaveSpace ? 65 : 100),
+              "Seleção ou saldo antes do Improviso");
+        if (path == 4)
+            frame(56000, "duelo-improviso-escolha");
+        handle(Triangle);
+        handle(Triangle);
+        rehearsal->step(56000, {});
+        check(rehearsal->improvAttempt() && !rehearsal->cutAttempt() && !card().visible() &&
+                  player().charges == 1 && player().power == battle::Power::Improv &&
+                  player().target == Side::None && player().startsAt == 70000 && player().endsAt == 74000,
+              "Improviso cobrado duas vezes ou reserva revelada");
+        until(59000);
+        if (!leaveSpace) {
+            check(player().cut == battle::CutResult::Interrupted &&
+                      rehearsal->improvAttempt()->state() == battle::ImprovState::Interrupted,
+                  "Jô deixou de interromper o Improviso");
+            frame(59000, "duelo-improviso-corte");
+        } else {
+            check(player().cut == battle::CutResult::None, "Jô cortou com vantagem acima de dez");
+            if (path == 4)
+                frame(59000, "duelo-improviso-armado");
+        }
+        until(70000);
+        check(card().visible() && card().interrupted == !leaveSpace &&
+                  player().defense == battle::Defense::None && player().charges == 1 &&
+                  !rehearsal->lastImprov(),
+              "Escudo ou recompensa antes da hora");
+        if (!leaveSpace)
+            frame(70000, "duelo-improviso-interrompido");
+        until(72000);
+        if (path == 4) {
+            check(card().hits == 3 && card().visible(), "Faltou orientar a quarta palhetada");
+            frame(72000, "duelo-improviso-frase");
+            handle(Pause);
+            check(!card().visible() && !rehearsal->lastImprov(), "Improviso ativo na pausa");
+            handle(Pause);
+            sound.run(false);
+        }
+        until(73999);
+        const int hp = game.hp, score = game.score, notes = game.hits;
+        check(!rehearsal->lastImprov(), "Recuperação antes do fim");
+        rehearsal->step(74000, {});
+        const auto reward = rehearsal->lastImprov();
+        const int gain = path == 4 ? 10 : threePicks ? 6 : 0;
+        check(game.hp == hp + gain && game.score == score && game.hits == notes &&
+                  player().charges == 1 && bool(reward) == leaveSpace &&
+                  (!reward || (reward->at == 74000 && reward->owner == Side::Player &&
+                               reward->gain == gain && reward->hits == path && card().visible())),
+              "O Improviso afetou notas, gasto ou recuperação");
+        if (leaveSpace)
+            frame(74000, threePicks ? "duelo-improviso-seis" : "duelo-improviso-dez");
+        rehearsal->step(74000, {});
+        check(game.hp == hp + gain && rehearsal->lastImprov() == reward, "Improviso repetido");
+        until(75600);
+        check(!card().visible(), "Bônus de Improviso não saiu da tela");
+        until(80000);
+        update();
+        check(screen == Results && prefs == before, "Improviso gerou recorde");
+        handle(Back);
+        check(screen == Setlist && !rehearsal, "Saída do Improviso");
     }
     handle(OK);
     sound.run(false);

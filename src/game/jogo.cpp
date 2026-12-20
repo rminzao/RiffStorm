@@ -7,6 +7,7 @@
 #include "../ui/string_repair_cues.h"
 #include "../ui/steal_preview.h"
 #include "../ui/cut_cues.h"
+#include "../ui/improv_cues.h"
 #include "../ui/betim_count.h"
 #include "../ui/stage_notice.h"
 #include <memory>
@@ -117,7 +118,7 @@ void play(bool duelMode = false, const tour::setlist::Play *cut = nullptr) {
     game.reset(move(chart), diff, scrollSpeed(), false, rhythmAssist);
     if (duelMode)
         rehearsal = std::make_unique<BetimMatch>(game, shakeStrength, 2019, returnPower,
-                                                 battle::Arrangement::Rehearsal, isolatedGuitar, true, true);
+                                                 battle::Arrangement::Rehearsal, isolatedGuitar, true, true, true);
     screen = Play;
     expiry = 0;
     game.held = laneEvents.reset(pad);
@@ -744,9 +745,14 @@ void draw() {
         if (countView.showDuelHud)
             showduel::drawDuelHud(rehearsal->duel, rehearsal->selected, game.hp, rehearsal->opponent().hp,
                                   returnPower, rehearsal->extraAvailable(), rehearsal->stringAvailable(),
-                                  rehearsal->stealAvailable(), cut && cut->state() == battle::CutState::Reserved);
+                                  rehearsal->stealAvailable(), cut && cut->state() == battle::CutState::Reserved,
+                                  rehearsal->improvAvailable());
         if (cut)
-            showduel::drawCutCue(showduel::cutCue(*cut, rehearsal->duel, true, 0, bool(pad)));
+            showduel::drawCutCue(showduel::cutCue(
+                *cut, rehearsal->duel, true, 0, bool(pad), rehearsal->improvAttempt() != nullptr));
+        if (const auto *phrase = rehearsal->improvAttempt())
+            showduel::drawImprovCue(
+                showduel::improvCue(*phrase, rehearsal->duel.time(), rehearsal->lastImprov()));
         // A receipt replaces the offer only on the downbeat. Neither
         // the HUD nor a paused frame is allowed to settle the transfer.
         if (rehearsal->stealAvailable()) {

@@ -49,7 +49,10 @@ def run(src, root, song, visit=False, stem=False):
                  "duelo-extra-erro", "duelo-roubo-ultima", "duelo-roubo-escolha", "duelo-roubo-aviso",
                  "duelo-roubo-reembolso", "duelo-roubo-impacto", "duelo-corte-oferta",
                  "duelo-corte-reserva", "duelo-corte-primeira", "duelo-corte-falha",
-                 "duelo-corte-sucesso", "duelo-corte-bloqueio")
+                 "duelo-corte-sucesso", "duelo-corte-bloqueio", "duelo-improviso-dica",
+                 "duelo-improviso-escolha", "duelo-improviso-corte", "duelo-improviso-armado",
+                 "duelo-improviso-interrompido", "duelo-improviso-frase",
+                 "duelo-improviso-seis", "duelo-improviso-dez")
     if visit:
         names = tuple("visita-" + label for label in ("capitulo", "perua", "caixa", "camarim",
                       "contagem", "estatico", "quatro", "lia", "vitoria", "horario", "nina", "abertura", "acerto",
