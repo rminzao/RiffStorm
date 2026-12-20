@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 41 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 49 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -52,6 +52,19 @@ O teste de interface chamou o executável com controle virtual e áudio simulado
 ## Persistência e contratos em ensaio
 
 O teste de migração reabriu os bancos descartáveis em processos independentes antes e depois do COMMIT. Comparou os arquivos e verificou que vagas de histórias idênticas conservam identidades diferentes. Os testes de economia cobriram a recusa e as 201 lotações de Sete Lagoas, de 0 a 200 pagantes. São simulações isoladas do segundo capítulo. As ofertas e as consequências de roteiro estão em [[Design/PrimeiroContrato]].
+
+## Betim em memória
+
+| Teste | Evidência | Limite |
+| --- | --- | --- |
+| career.betim | 36 ramificações com transporte, acordo, convite, dívida, compra e revanche | O calendário recebe os meses completos e os shows distintos do chamador |
+| stage.betim | 96 combinações em 8.267 verificações dos oito planos | Posições de câmera e legendas, sem render |
+| stage.visit | 36 trajetórias em 1.034 verificações de palco e saldo | Sem gravação no perfil |
+| career.duel_flow | 20 partidas com carga dos mapas de Betim, duas chegadas e vitória ou eliminação nas cinco dificuldades | Um comando de teste confirma a abertura posterior |
+| career.migration | Troca do supervisor antes e depois da confirmação, três identidades preservadas, seis arquivos comparados | Cópias consolidadas e processo encerrado de forma controlada |
+| charts.betim_long | 20 pares de nível e rodada, 80 combinações de inversão, 325 instantes de ataque na união dos mapas | Grade separada, sem gravação de 152 s |
+| battle.long_chart e battle.long_match | Validação dos cinco mapas e disputa de quatro rodadas com pausa, defesa e confirmação aos 121.999 ms ou 122.000 ms | O empate de desempenho é induzido em metade das partidas |
+| battle.coda | 11, 13, 13, 15 e 17 ataques do Fácil ao Insano. Na última nota, soltar aos 151.724 ms quebra a sustentação. Aos 151.725 ms a sustentação já vale | O teste entrega os eventos completos dos dois músicos ao comparador |
 
 ## Quadro do palco e áudio
 

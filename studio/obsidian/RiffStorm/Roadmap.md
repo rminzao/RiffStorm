@@ -20,6 +20,7 @@
 - [ ] P02 · Vistoria. Comparar latência e leitura entre clientes, em USB e Bluetooth, antes de escolher como integrar a cena ao jogo completo.
 - [x] C03 · Dados. Permitir três bandas com cópias por marco, prévia e restauração testada na ausência do arquivo principal.
 - [x] C09 · Dados. Reabrir uma migração v1 para v2 em três processos isolados e comprovar a preservação dos originais.
+- [x] C11 · Dados. Reabrir as reservas de migração em processo sucessor sem aceitar arquivos desconhecidos ou trocados.
 - [ ] C07 · Dados. Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 
 ## 3. Brasil na estrada
@@ -32,6 +33,8 @@
 - [x] M05 · Música. Compor Deixa o três vazio, conferir as pistas isoladas e validar a faixa com cinco mapas na lista local.
 - [x] B04 · Jogo. Ligar duas rodadas de [[Design/Duelo]] à setlist, com adversária, defesa, pausa, resultado e revanche sem alterar recordes.
 - [x] C10 · Economia. Conferir despesas e acertos das três ofertas de [[Design/PrimeiroContrato]] e a recusa em uma projeção sem gravação na carreira.
+- [x] B05 · Ritmo. Julgar quatro rodadas com a nova grade e comparar duas execuções da coda de quatro compassos em testes, antes de gravar o arranjo.
+- [x] P04 · Direção. Ensaiar os oito planos de Betim em memória com dois percursos, o resultado real da disputa e a confirmação separada do show.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

@@ -133,3 +133,29 @@ Uma transação que passou em memória ainda pode ter perdido identidades entre 
 2026-12-20 · C04 e C10, proposta de roteiro e economia
 
 O primeiro contrato reaproveita a indicação, o equipamento e os compromissos de Betim. A proposta de Sete Lagoas só empata com o resultado de Divinópolis em 140 pagantes. Belo Horizonte cobre a viagem, mas retém R$ 28 para o empresário. Separar a escolha, a partida e o acerto permite verificar o risco de ficar sem caixa e impede uma segunda cobrança na retomada. Os testes de economia trabalham em centavos. Estas rotas e os oito planos de câmera em [[Equipe/Arte]] ainda não abrem na carreira.
+
+## D025 · Ensaiar a duração antes da gravação
+2026-12-20 · B05, composição e relógio
+
+O duelo curto continua na setlist, inclusive no jogo livre. A grade longa mantém cada nota dos primeiros 80 segundos, troca o encerramento por mais duas rodadas e termina com quatro compassos de saída. Oito compassos não cabem na proposta de 152 segundos. No Insano, o retorno ao botão central aos 97,750 s e 129,750 s prepara a mudança de mão. Sem esse ajuste havia saltos de três casas em 250 ms, dependendo da inversão.
+
+As janelas de poder, confirmação e resposta derivam do início de cada rodada. Um segundo ataque de Jô testa o desafio de riff aos 88 segundos. O receptor da quarta rodada pode inverter aos 130 segundos. As partidas de duas rodadas conservam os critérios de desempate da prévia. As de quatro guardam uma igualdade de desempenho aos 144 segundos para um juiz separado.
+
+## D026 · Separar o desempate do primeiro placar
+2026-12-20 · B05, precisão
+
+Uma nota aos 144 segundos pode ser tocada antes da linha. Deixá-la no mapa das rodadas poderia alterar a igualdade que decide se haverá coda. O protótipo recorta o mapa antes de criar os dois juízes. Com desempenho igual, cada músico recomeça com 30 pontos. Cada ataque completo recupera dois pontos. Um acorde parcial ou uma cauda solta cedo perde uma vez a penalidade do nível. Ao fechar os compassos, descontamos 1, 2, 3 e 4 pontos. Na igualdade, comparamos ataques completos e depois o desvio médio dos dedos válidos sem arredondamento. A igualdade exata continua explícita.
+
+O comparador exige a confirmação dos dois segundos finais do último compasso. A entrada sem nota associada não traz a identidade do botão. Erros avulsos com o mesmo milissegundo contam uma única vez neste protótipo. A integração ainda precisa preservar as transições na fronteira e confirmar a audição do arranjo. A grade longa existe apenas para ensaios automatizados.
+
+## D027 · Dar o horário na disputa e pagar só a abertura
+2026-12-20 · P04, economia e direção
+
+O jogador pode ouvir Jô, decidir o sábado e pular uma fala. Nenhuma dessas ações paga o show. A visita calcula o transporte e a guitarra a partir da história da garagem. A entrada da disputa, a promessa, a resposta à vitória e a saída são escolhas separadas. A tela só aplica a ida à rádio ou a ajuda com a caixa quando recebe a confirmação da abertura. Em caso de empate, a banda conserva a palavra dada antes da revanche.
+
+O teste de integração lê os cinco mapas de ensaio e alimenta os dois juízes. Em cada nível aplica a vitória e a eliminação nas duas chegadas. A próxima apresentação é confirmada por uma chamada de teste. O pagamento posterior de 133 ingressos a R$ 2,50 totaliza R$ 332,50 sem perda de centavos. Os planos de câmera e as falas ainda precisam aparecer na tela.
+
+## D028 · Reconhecer a reserva após encerrar o supervisor
+2026-12-20 · C11, retomada de dados
+
+Um arquivo vazio pode ser uma cópia truncada. Ele não autoriza recomeçar uma importação. O ensaio grava uma reserva identificada por R07T e troca a identificação para RIFF na transação que importa os eventos. Um processo sucessor recebe o comprovante e confere a pasta, a cópia v1, a vaga e a identidade do destino. Uma cópia com o mesmo conteúdo e identidade física diferente exige nova análise. Essa regra vale para a reserva de teste, sem limitar a restauração regular de uma banda. As vagas da carreira jogável continuam na versão 1.

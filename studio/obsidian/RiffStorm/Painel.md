@@ -4,10 +4,14 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**19 de 28 tarefas concluídas** · 24 decisões registradas
+**22 de 31 tarefas concluídas** · 28 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D028 · Reconhecer a reserva após encerrar o supervisor|D028 · Reconhecer a reserva após encerrar o supervisor]]
+- [[Decisoes/Registro#D027 · Dar o horário na disputa e pagar só a abertura|D027 · Dar o horário na disputa e pagar só a abertura]]
+- [[Decisoes/Registro#D026 · Separar o desempate do primeiro placar|D026 · Separar o desempate do primeiro placar]]
+- [[Decisoes/Registro#D025 · Ensaiar a duração antes da gravação|D025 · Ensaiar a duração antes da gravação]]
 - [[Decisoes/Registro#D024 · Comparar cachê e bilheteria antes de fechar a rota|D024 · Comparar cachê e bilheteria antes de fechar a rota]]
 - [[Decisoes/Registro#D023 · Reabrir uma importação em outro processo|D023 · Reabrir uma importação em outro processo]]
 - [[Decisoes/Registro#D022 · Proteger a edição livre da guitarra|D022 · Proteger a edição livre da guitarra]]
