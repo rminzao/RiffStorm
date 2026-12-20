@@ -4,10 +4,13 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**37 de 47 tarefas concluídas** · 44 decisões registradas
+**39 de 50 tarefas concluídas** · 47 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D047 · Distinguir o público da previsão de renda|D047 · Distinguir o público da previsão de renda]]
+- [[Decisoes/Registro#D046 · Tocar o contrato antes de cobrar|D046 · Tocar o contrato antes de cobrar]]
+- [[Decisoes/Registro#D045 · Julgar e encerrar com a mesma leitura do áudio|D045 · Julgar e encerrar com a mesma leitura do áudio]]
 - [[Decisoes/Registro#D044 · Cumprir a duração contratada sem trocar as gravações|D044 · Cumprir a duração contratada sem trocar as gravações]]
 - [[Decisoes/Registro#D043 · Arriscar a última carga em Betim|D043 · Arriscar a última carga em Betim]]
 - [[Decisoes/Registro#D042 · Manter fora da seleção os efeitos sem suporte musical|D042 · Manter fora da seleção os efeitos sem suporte musical]]
@@ -59,6 +62,7 @@ Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 - **C07 · Dados** — Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 - **C05 · Economia** — Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
 - **C19 · Carreira** — Tocar o primeiro contrato depois da viagem. Confirmar o resultado da apresentação e o acerto uma única vez, com bilheteria independente do nível.
+- **C22 · Carreira** — Depois de recusar todas as ofertas, ensaiar a fita da garagem, alternar entre as duas versões e poder repetir sem gerar cachê ou aprovação.
 - **B01 · Duelo** — Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - **P03 · Direção** — Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 - **C06 · Roteiro** — Rotas internacionais, avião, conflitos, reencontros e finais. Medir horas de campanha, custo de cada rota e efeitos persistentes.

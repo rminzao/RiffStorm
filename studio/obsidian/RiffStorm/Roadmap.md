@@ -50,6 +50,9 @@
 - [x] C18 · Economia. Permitir que o jogador simule a porta de Sete Lagoas antes de assinar e conferir canhotos em teste separado.
 - [x] B11 · Ritmo. Verificar no arranjo onde cabem notas duplas e alavanca e testar o reembolso de cargas do roubo em memória.
 - [ ] C19 · Carreira. Tocar o primeiro contrato depois da viagem. Confirmar o resultado da apresentação e o acerto uma única vez, com bilheteria independente do nível.
+- [x] C20 · Palco. Tocar as duas músicas curtas de BH e a abertura no refrão em Divinópolis. Repetir a segunda faixa sem perder a primeira e conferir a comissão de Dário.
+- [x] C21 · Roteiro. Reencontrar a banda em Sabará, revisar o favor de Jô e respeitar o ensaio com Lia após o acerto.
+- [ ] C22 · Carreira. Depois de recusar todas as ofertas, ensaiar a fita da garagem, alternar entre as duas versões e poder repetir sem gerar cachê ou aprovação.
 - [x] B12 · Duelo. Mostrar a carga em risco e validar o roubo, inclusive cancelamento após uma devolução perfeita, no cliente.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.

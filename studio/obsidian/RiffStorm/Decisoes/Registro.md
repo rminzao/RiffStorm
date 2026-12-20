@@ -273,3 +273,28 @@ As duas músicas curtas de BH usam o primeiro refrão de Asfalto e o trecho de D
 Descobrimos que terminar junto com o último trecho audível em BH podia antecipar o resultado. Com atraso de +300 ms, o relógio de Betim ainda marcava 33.700 ms quando a última nota do Insano pedia 33.750 ms. Acrescentamos 200 ms de silêncio ao fim dos dois cortes de BH. O volume continua descendo nos últimos 50 ms de música. Essa folga deixa o jogador tocar dentro da janela e permite ao juiz registrar um erro. A leitura simultânea de atividade e posição do áudio ainda precisa de verificação no cliente.
 
 A apresentação exige uma tentativa própria por faixa. Uma resposta atrasada da primeira execução não vale na segunda. Em BH, perder a saideira permite retomá-la mantendo a primeira concluída. A última faixa válida libera a revisão do pagamento. A confirmação do jogador é que registra a entrada no caixa de ensaio. A ligação das novas apresentações ao cliente segue pendente.
+
+## D045 · Julgar e encerrar com a mesma leitura do áudio
+2026-12-20 · Continuação da D044
+
+A folga do último ataque protege um atraso conhecido. Havia outra corrida possível. O dispositivo podia consumir o fim da faixa depois que o jogo tinha lido a posição e antes que perguntasse se ainda havia áudio. Nesse caso a música acabava um quadro antes de o juiz concluir o trabalho.
+
+Sound::snapshot lê posição, duração e atividade sob a mesma trava. O juiz recebe os eventos até aquele instante. Se o dispositivo chegou ao fim durante o processamento, o próximo quadro cuida do resultado. Uma interrupção real continua sem dar o cachê. Na tela, uma interrupção sem perda de desempenho agora é identificada como falha de áudio.
+
+Medimos as 50 cartas instaladas. A menor folga com ajuda, atraso de +300 ms e a cauda física completa é 707 ms em Na Sua Estante. Nenhum original recebeu silêncio extra. Os dois cortes de BH conservam os 200 ms previstos na D044. O cálculo do silêncio necessário para outros mapas continua separado do editor.
+
+## D046 · Tocar o contrato antes de cobrar
+2026-12-20 · C19, C20 e C21
+
+O cliente abre o repertório de BH e de Divinópolis em memória. A banda pode repetir a segunda faixa de BH sem tocar a primeira de novo. Uma tentativa interrompida não pode receber em nome da seguinte. O último resultado válido leva à conferência do acerto. Uma segunda confirmação não gera outra entrada de caixa. Sete Lagoas continua na portaria porque a consulta de risco não comprova presença de público.
+
+O camarim de Sabará usa a história depois do acerto. O resumo oferece conversar com Jô apenas quando há dívida. Na revisão descobrimos que o botão de voltar na primeira fala também abria a conversa. Restringimos a entrada à escolha expressa no resumo. Confirmar a ajuda preserva a passagem de Lia e a confiança de Nina. A liberação da bancada nessa cena vale para a visita em memória. Ainda não há outra sessão de compras em Sabará.
+
+Para comparar a trajetória em testes, o cliente só permite bifurcar cenários antes do repertório. O código de ensaio toca as teclas de acordes, ligados e sustentações pelo juiz de ritmo. Uma derrota e uma interrupção passam pela tela de resultado antes da repetição.
+
+## D047 · Distinguir o público da previsão de renda
+2026-12-20 · C07 e C19
+
+O mesmo total pode corresponder a duas listas de canhotos. Guardar apenas a renda apagaria essa diferença. A lembrança de ensaio distingue ausência de conferência, conferência vazia, cortesias e ingressos pagos. Guarda também o registro opcional do festival e compara a origem da carreira. O teste a reconstrói de um texto JSON versionado em memória.
+
+O texto isolado não prova que os ingressos foram usados. A comparação de duas listas com o mesmo total depende de uma referência confirmada fora da cópia recebida. Por isso a versão de ensaio não grava esse formato em nenhum perfil e não transforma uma estimativa em confirmação. A migração ainda exige uma transação comum, retorno seguro depois de interrupção e verificação da identidade da banda.

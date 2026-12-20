@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 124 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 139 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -71,7 +71,7 @@ O histórico descartável percorreu 45 pontos de retomada. A montagem do resumo 
 
 ## Bancada, contrato e partida
 
-O ensaio completo de interface produziu 35 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
+O ensaio completo de interface produziu 48 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
 
 ![[Qualidade/Quadros/Pedal.png]]
 
@@ -124,7 +124,21 @@ Com duas cargas, armar gastou uma e a devolução entregou a última a Jô. Com 
 
 Nos cinco níveis, os quatro cortes somaram 2.729 notas. A abertura do festival começa aos 2.000 ms e não corta uma sustentação no meio. A checagem de 42.108 finais variou o atraso de −300 a +300 ms, com e sem ajuda. A menor folga foi de 39 ms na segunda faixa de BH no Insano. Restaram 6 ms com o último quadro antecipado em 33 ms.
 
-Das 36 origens simuladas saíram 68 acertos, 68 saídas sem receber e 36 recomeços da segunda faixa. Em Divinópolis houve 12 passagens extras e duas montagens com Jô. Os 18 cenários de portaria usaram números de teste. Seis tentativas sem portaria foram recusadas. As 36 voltas à garagem mantiveram a fita pendente. Esses percursos ainda não podem ser jogados até o acerto no cliente.
+Das 36 origens simuladas saíram 68 acertos, 68 saídas sem receber e 36 recomeços da segunda faixa. Em Divinópolis houve 12 passagens extras e duas montagens com Jô. Os 18 cenários de portaria usaram números de teste. Seis tentativas sem portaria foram recusadas. As 36 voltas à garagem mantiveram a fita pendente. BH e Divinópolis também foram conferidos no cliente. A portaria de Sete continua na simulação.
+
+## Asfalto no palco e a saideira de BH
+
+No Difícil, a partida em SDL tocou as 106 notas do primeiro corte e as 67 da segunda música. Ausência de uma das faixas, interrupção antes do fim e derrota na segunda mantiveram a posição do show. O caixa foi de R$ 989 a R$ 1.241 só depois da confirmação de R$ 252.
+
+![[Qualidade/Quadros/Repertorio.png]]
+![[Qualidade/Quadros/Comissao.png]]
+
+Em Divinópolis, 146 notas entraram no recorte de 52 segundos. O refrão começou depois de dois segundos. Quem chegou com R$ 594 saiu do acerto com R$ 944. O teste com a dívida de Jô e a passagem de Lia conservou os R$ 1.119 e a possibilidade de bis depois de quitar o favor. Voltar na primeira fala encerrou o ensaio. Só confirmar a ajuda acrescentou o evento.
+
+![[Qualidade/Quadros/CamarimSabara.png]]
+![[Qualidade/Quadros/Ajuda.png]]
+
+Os 20 mapas do ensaio de contrato passaram com entradas simuladas. O juiz reconheceu 2.729 notas, incluindo 446 acordes, 1.198 sustentações e 44 ligados. O teste da leitura do áudio simulou quadros de 40, 340 e 640 ms sem abrir dispositivo. Todos os testes de gravação usaram bancos descartáveis e o perfil de origem do ensaio permaneceu igual, byte por byte. A execução com áudio real nos alto-falantes e a resposta no controle físico ainda precisam de conferência.
 
 ## Betim em memória
 

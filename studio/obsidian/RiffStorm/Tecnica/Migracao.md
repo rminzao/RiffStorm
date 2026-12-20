@@ -109,3 +109,9 @@ Em career.betim_departure_trial, a gravação de 133 pagantes sobrevive à reabe
 A sessão de festival compara a viagem e a ordem dos eventos. O evento de reencontro antes de receber pelo festival identifica a montagem da tarde com Jô. Depois de receber, pode indicar que a banda quitou o favor em Sabará. A passagem extra precisa do Record de festival. Nunca usar a ausência de reencontro como prova de um ensaio com Lia.
 
 O ensaio de acerto compartilha um comprovante de conclusão entre as instâncias que disputam o pagamento. Em memória, ele diferencia até duas listas distintas de 133 ingressos. Um registro de 133 pagantes no livro atual não identifica os canhotos nem as cortesias. Ligar o pagamento ao cliente exige vincular a sessão à apresentação concluída e guardar os dados necessários para uma nova abertura.
+
+### Provas de identidade e reabertura
+
+contract_memory.h compara a vaga, a identidade da banda e da viagem e os eventos da origem até a partida. contract_archive.h testa uma representação em memória das lembranças. A versão desse texto é independente da versão do banco de carreira. Na carga, o relatório e a história vêm de fontes verificadas pelo chamador. Para julgar reenvios de mesma receita, compare também com a evidência de portaria já confirmada.
+
+O ensaio ainda começa em um Plan da v1. Não aplique a migração ao perfil. Ainda faltam transação comum entre história e evidência, cópia restaurável e ensaio de interrupção com diário ativo. A trava do comprovante em memória cobre concorrência dentro de um mesmo processo.
