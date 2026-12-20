@@ -9,3 +9,7 @@
 *.png binary
 *.lib binary
 *.dll binary
+*.cs text eol=lf
+*.shader text eol=lf
+*.meta text eol=lf
+tools/git-hooks/* text eol=lf

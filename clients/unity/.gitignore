@@ -1,0 +1,27 @@
+# Cache, logs e preferências locais do editor
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uilds/
+/[Bb]uild/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/.vs/
+/.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.unitypackage
+/Assets/Generated/
+/Assets/Generated.meta
+# O comando StageBuild prepara o projeto a partir da versão e do manifesto.
+/ProjectSettings/*
+!/ProjectSettings/ProjectVersion.txt
+/Unity/Caches/
+/Assets/DefaultVolumeProfile.asset
+/Assets/DefaultVolumeProfile.asset.meta
+/Assets/UniversalRenderPipelineGlobalSettings.asset
+/Assets/UniversalRenderPipelineGlobalSettings.asset.meta
