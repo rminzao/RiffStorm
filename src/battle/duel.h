@@ -7,6 +7,7 @@
 #include <stdexcept>
 
 namespace battle {
+enum class Arrangement { Rehearsal, Stage };
 enum class Side { Player, Rival, None };
 enum class Power { None, Invert, Shake, Riff };
 enum class Phase { Intro, Charge, Arm, Guard, Preview, Impact, Response, Result, Finished, Failed };
@@ -43,6 +44,20 @@ struct View {
 class Duel {
   public:
     static constexpr int introMs = 16000, roundMs = 32000, maxCharges = 2, maxRounds = 4;
+
+    static constexpr int armAt = 8000, guardAt = 10000, previewAt = 14000, impactAt = 18000;
+    static constexpr int shakeEnd = 19000, impactEnd = 22000, replyEnd = 26000, resultAt = 30000;
+    static constexpr int codaMs = 8000;
+    static constexpr int rounds(Arrangement score) {
+        switch (score) {
+        case Arrangement::Rehearsal:
+            return 2;
+        case Arrangement::Stage:
+            return maxRounds;
+        }
+        throw std::invalid_argument("Invalid battle arrangement");
+    }
+    static constexpr int duration(Arrangement score) { return introMs + rounds(score) * roundMs; }
 
     explicit Duel(Options player = {}, Options rival = {}, int rounds = maxRounds)
         : settings{player, rival}, count(rounds) {
@@ -227,9 +242,6 @@ class Duel {
     }
 
   private:
-    static constexpr int armAt = 8000, guardAt = 10000, previewAt = 14000, impactAt = 18000;
-    static constexpr int shakeEnd = 19000, impactEnd = 22000, replyEnd = 26000, resultAt = 30000;
-
     // One bit per musical attack, independent of finger count or callback order.
     // The longest charging phrase has 24 groups.
     struct Phrase {

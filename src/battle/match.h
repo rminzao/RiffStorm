@@ -7,16 +7,27 @@ namespace battle {
 enum class Command { Previous, Next, Arm };
 enum class Outcome { Playing, Win, Loss, Tie };
 
-// A rehearsal uses the two complete rounds in the 82-second version of Betim.
+// Keep the coda out of both Sessions, even on early taps and in Jô's replay.
+// The host validates the full arrangement before resetting the player.
+inline rhythm::Chart roundChart(const rhythm::Chart &score, Arrangement version) {
+    const int end = Duel::duration(version);
+    auto out = std::find_if(score.begin(), score.end(), [end](auto &note) { return note.t >= end; });
+    return {score.begin(), out};
+}
+
 // All inputs and scheduled actions share calibrated song milliseconds.
 template <class Player> class Match {
   public:
     Duel duel;
     Power selected = Power::Shake;
 
-    explicit Match(Player &game, int shakePercent = 100, std::uint32_t seed = 2006, bool reverse = true)
-        : duel({game.level, shakePercent, reverse}, {game.level, shakePercent, true}, 2), player(game),
+    explicit Match(Player &game, int shakePercent = 100, std::uint32_t seed = 2006, bool reverse = true,
+                   Arrangement version = Arrangement::Rehearsal)
+        : duel({game.level, shakePercent, reverse}, {game.level, shakePercent, true}, Duel::rounds(version)),
+          player(game),
           rival(game.notes, game.level, seed), groups(duel, game.notes, rival.music().notes) {
+        if (version == Arrangement::Stage && !game.notes.empty() && game.notes.back().t >= duel.end())
+            throw std::invalid_argument("Use roundChart before starting the four-round match");
         player.observe(true);
         rival.judge().observe(true);
         player.safeIntro = rival.judge().safeIntro = Duel::introMs;
@@ -81,13 +92,19 @@ template <class Player> class Match {
     Outcome status = Outcome::Playing;
     int next = 0;
     std::array<int, 2> complete{}, perfect{}, bonus{};
-    static constexpr std::array cuts{24000, 30000, 42000, 56000, 62000, 74000, 80000};
+    static constexpr std::array offsets{Duel::armAt, Duel::previewAt, Duel::replyEnd};
+
+    int nextCut() const {
+        const int round = next / int(offsets.size());
+        const int cut = Duel::introMs + round * Duel::roundMs + offsets[next % offsets.size()];
+        return std::min(cut, duel.end());
+    }
 
     bool stopped() const { return status != Outcome::Playing || duel.view(Side::Player).paused; }
 
     void advanceTo(int t, const rhythm::Keys &keys) {
-        while (next < int(cuts.size()) && cuts[next] < t && !stopped())
-            judge(cuts[next], player.held);
+        while (nextCut() < t && !stopped())
+            judge(nextCut(), player.held);
         if (!stopped())
             judge(t, keys);
     }
@@ -115,22 +132,25 @@ template <class Player> class Match {
             duel.fail(player.failed ? Side::Player : Side::Rival);
             return;
         }
-        if (next >= int(cuts.size()) || cuts[next] != t)
+        if (nextCut() != t)
             return;
         ++next;
-        if (t == 24000)
-            duel.attack(Side::Rival, Power::Invert);
-        if (t == 30000 || t == 62000) {
+        const int round = (t - Duel::introMs) / Duel::roundMs;
+        const int at = (t - Duel::introMs) % Duel::roundMs;
+        if (at == Duel::armAt && round % 2 == 0)
+            duel.attack(Side::Rival, round == 0 ? Power::Invert : Power::Riff);
+        if (at == Duel::previewAt) {
+            const int base = t - at;
             for (auto side : {Side::Player, Side::Rival}) {
-                const auto layout = duel.mapping(side, t + 4000);
+                const auto layout = duel.mapping(side, base + Duel::impactAt);
                 if (layout.inverted) {
                     rhythm::Session &target =
                         side == Side::Player ? static_cast<rhythm::Session &>(player) : rival.judge();
-                    target.mirror(t + 4000, t + 8000, layout.penalty);
+                    target.mirror(base + Duel::impactAt, base + Duel::impactEnd, layout.penalty);
                 }
             }
         }
-        if (t == 42000 || t == 74000) {
+        if (at == Duel::replyEnd) {
             for (auto side : {Side::Player, Side::Rival}) {
                 const int current = duel.view(side).bonus;
                 int &hp = side == Side::Player ? player.hp : rival.judge().hp;
@@ -139,6 +159,12 @@ template <class Player> class Match {
             }
         }
         if (t == duel.end()) {
+            // Stage ties start a fresh four-bar phrase. Only the rehearsal
+            // decides a tied performance from the main-round attacks.
+            if (t == Duel::duration(Arrangement::Stage) && player.hp == rival.music().hp) {
+                status = Outcome::Tie;
+                return;
+            }
             const std::array a{player.hp, complete[0], perfect[0]};
             const std::array b{rival.music().hp, complete[1], perfect[1]};
             status = a == b ? Outcome::Tie : a > b ? Outcome::Win : Outcome::Loss;

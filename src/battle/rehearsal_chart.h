@@ -8,8 +8,6 @@
 
 namespace battle {
 namespace rehearsal_detail {
-constexpr int endMs = Duel::introMs + 2 * Duel::roundMs;
-
 [[noreturn]] inline void reject(const char *reason, int stamp) {
     throw std::invalid_argument(std::string(reason) + " em " + std::to_string(stamp) + " ms.");
 }
@@ -19,16 +17,16 @@ struct Attack {
     int settled;
 };
 
-inline bool invertible(int stamp) {
-    if (stamp < Duel::introMs)
+inline bool invertible(int stamp, int duelEnd) {
+    if (stamp < Duel::introMs || stamp >= duelEnd)
         return false;
     const int local = (stamp - Duel::introMs) % Duel::roundMs;
-    return local >= 18000 && local < 22000;
+    return local >= Duel::impactAt && local < Duel::impactEnd;
 }
 
-// Validate the physical button sequence in both possible layouts. The two
-// inversion windows are separated by a complete phrase on ordinary buttons.
-inline std::vector<Attack> attacks(const rhythm::Chart &notes, int level) {
+// Test both possible button sequences at every transition. Holds cannot
+// enter an inversion, so the ordinary phrases isolate consecutive powers.
+inline std::vector<Attack> attacks(const rhythm::Chart &notes, int level, int duelEnd, int endMs) {
     constexpr int maxFingers[] = {1, 1, 2, 3, 3};
     const int width = rhythm::rules[level].lanes;
     const int window = rhythm::hitWindow(level, true);
@@ -40,8 +38,9 @@ inline std::vector<Attack> attacks(const rhythm::Chart &notes, int level) {
             reject("Nota fora do ensaio", t);
         if (i && t - notes[i - 1].t < 90)
             reject("Ataques fora de ordem ou próximos demais", t);
-        const bool mirror = invertible(t);
-        const bool afterMirror = i && invertible(notes[i - 1].t);
+        const bool mirror = invertible(t, duelEnd);
+        const bool afterMirror = i && invertible(notes[i - 1].t, duelEnd);
+        const bool entersCoda = t >= duelEnd && i && notes[i - 1].t < duelEnd;
         int fingers = 0, tail = t;
         while (i < notes.size() && notes[i].t == t) {
             const auto &note = notes[i];
@@ -57,10 +56,12 @@ inline std::vector<Attack> attacks(const rhythm::Chart &notes, int level) {
                 reject("Técnica inválida", t);
             if (note.technique != rhythm::Technique::Pick && (mirror || afterMirror))
                 reject("Ligado atravessa a inversão", t);
+            if (entersCoda && note.technique != rhythm::Technique::Pick)
+                reject("Ligado atravessa a coda", t);
             if (mirror && note.d)
                 reject("Sustentação durante a inversão", t);
             const int release = t + note.d;
-            for (int edge : {Duel::introMs + 18000, Duel::introMs + Duel::roundMs + 18000})
+            for (int edge = Duel::introMs + Duel::impactAt; edge < duelEnd; edge += Duel::roundMs)
                 if (t < edge && release > edge)
                     reject("Sustentação atravessa a inversão", t);
             const int button = mirror ? width - 1 - note.l : note.l;
@@ -74,55 +75,78 @@ inline std::vector<Attack> attacks(const rhythm::Chart &notes, int level) {
         // its final miss one millisecond later. Group holds close at the tail.
         const int miss = t + window + (fingers > 1 ? rhythm::chordGraceMs : 0) + 1;
         result.push_back({t, std::max(tail, miss)});
-        if (result.back().settled >= endMs)
+        // A tie may start a new judge at duelEnd. No pending judgement or
+        // sustain can leak from one session to the other across that cut.
+        if (result.back().settled >= (t < duelEnd ? duelEnd : endMs))
             reject("Nota sem tempo para julgamento", t);
     }
     return result;
 }
 
-inline void checkRound(const std::vector<Attack> &groups, int level, int start) {
-    auto require = [&](int offset, int limit, const char *missing) {
-        const int stamp = start + offset;
-        const auto it = std::lower_bound(groups.begin(), groups.end(), stamp,
-                                         [](const Attack &attack, int t) { return attack.stamp < t; });
-        if (it == groups.end() || it->stamp != stamp)
-            reject(missing, stamp);
-        if (it->settled >= start + limit)
-            reject("Ataque termina após o prazo da frase", stamp);
-    };
+inline void requireAttack(const std::vector<Attack> &groups, int stamp, int deadline, const char *missing) {
+    const auto it = std::lower_bound(groups.begin(), groups.end(), stamp,
+                                     [](const Attack &attack, int t) { return attack.stamp < t; });
+    if (it == groups.end() || it->stamp != stamp)
+        reject(missing, stamp);
+    if (it->settled >= deadline)
+        reject("Ataque termina após o prazo da frase", stamp);
+}
 
+// The four charging bars and the opening two bars of the coda use the same
+// rhythm. The chord shape and the choice of frets remain editable.
+inline void motif(const std::vector<Attack> &groups, int level, int start, int deadline,
+                  const char *missing) {
+    for (int bar = start; bar < deadline; bar += 2000) {
+        auto require = [&](int t) { requireAttack(groups, bar + t, deadline, missing); };
+        require(0);
+        if (level >= 1)
+            require(250);
+        require(500);
+        if (level >= 3)
+            require(750);
+        require(1500);
+        if (level == 4)
+            require(1750);
+    }
+}
+
+inline void checkRound(const std::vector<Attack> &groups, int level, int start) {
     // Duel::judge addresses these slots by exact onset. A chord still takes
     // just one slot. Edits to the other groups cannot replace a missing slot.
-    for (int bar = 0; bar < 8000; bar += 2000) {
-        auto charge = [&](int t) { require(bar + t, 8000, "Falta ataque de carga"); };
-        charge(0);
-        if (level >= 1)
-            charge(250);
-        charge(500);
-        if (level >= 3)
-            charge(750);
-        charge(1500);
-        if (level == 4)
-            charge(1750);
-    }
+    motif(groups, level, start, start + Duel::armAt, "Falta ataque de carga");
     for (int t : {level == 0 ? 11500 : 12000, 12500, 13500})
-        require(t, 14000, "Falta ataque de defesa");
-    for (int t : {18000, level == 0 ? 19500 : 18500, 20000, 21500})
-        require(t, t < 19000 ? 19000 : 22000, "Falta ataque da chamada");
-    for (int t : {22000, level == 0 ? 23500 : 22500, 24000, 25500})
-        require(t, 26000, "Falta ataque de resposta");
+        requireAttack(groups, start + t, start + Duel::previewAt, "Falta ataque de defesa");
+    for (int t : {Duel::impactAt, level == 0 ? 19500 : 18500, 20000, 21500}) {
+        const int limit = t < Duel::shakeEnd ? Duel::shakeEnd : Duel::impactEnd;
+        requireAttack(groups, start + t, start + limit, "Falta ataque da chamada");
+        const int reply = start + t + (Duel::impactEnd - Duel::impactAt);
+        requireAttack(groups, reply, start + Duel::replyEnd, "Falta ataque de resposta");
+    }
+}
+
+inline void checkCoda(const std::vector<Attack> &groups, int level, int start) {
+    motif(groups, level, start, start + 4000, "Falta ataque da coda");
+    for (int t : {4000, 4500, 5500, 6000, 7500})
+        requireAttack(groups, start + t, start + Duel::codaMs, "Falta ataque da coda");
 }
 } // namespace rehearsal_detail
 
-// Betim rehearsal only. The loader supplies the sorted, normalized chart of
-// the selected level. Free play and the editor may use other arrangements.
-inline void checkRehearsalChart(const rhythm::Chart &notes, int level) {
+// The loader supplies the sorted, normalized chart of the selected level.
+// A longer file must never silently turn the two-round rehearsal into a match.
+inline void checkRehearsalChart(const rhythm::Chart &notes, int level,
+                                Arrangement arrangement = Arrangement::Rehearsal) {
     if (level < 0 || level >= rhythm::levels)
         rehearsal_detail::reject("Nível inválido", 0);
     if (notes.empty())
         rehearsal_detail::reject("Mapa vazio", 0);
-    const auto groups = rehearsal_detail::attacks(notes, level);
-    for (int start : {Duel::introMs, Duel::introMs + Duel::roundMs})
+    if (arrangement != Arrangement::Rehearsal && arrangement != Arrangement::Stage)
+        rehearsal_detail::reject("Arranjo inválido", 0);
+    const int duelEnd = Duel::duration(arrangement);
+    const int endMs = duelEnd + (arrangement == Arrangement::Stage ? Duel::codaMs : 0);
+    const auto groups = rehearsal_detail::attacks(notes, level, duelEnd, endMs);
+    for (int start = Duel::introMs; start < duelEnd; start += Duel::roundMs)
         rehearsal_detail::checkRound(groups, level, start);
+    if (arrangement == Arrangement::Stage)
+        rehearsal_detail::checkCoda(groups, level, duelEnd);
 }
 } // namespace battle

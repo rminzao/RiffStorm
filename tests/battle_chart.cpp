@@ -4,12 +4,15 @@
 #include <limits>
 
 namespace {
+using battle::Arrangement;
 using battle::checkRehearsalChart;
+using battle::Duel;
 using rhythm::Technique;
 
-void reject(const Chart &notes, int level, int stamp, const std::string &reason) {
+void reject(const Chart &notes, int level, int stamp, const std::string &reason,
+            Arrangement arrangement = Arrangement::Rehearsal) {
     try {
-        checkRehearsalChart(notes, level);
+        checkRehearsalChart(notes, level, arrangement);
     } catch (const std::invalid_argument &error) {
         const std::string why = error.what();
         check(why.find(reason) != std::string::npos && why.ends_with(" em " + std::to_string(stamp) + " ms."),
@@ -29,12 +32,12 @@ void add(Chart &notes, Note n) {
     notes.insert(std::lower_bound(notes.begin(), notes.end(), n), n);
 }
 
-void anchors(const Chart &notes, int level) {
-    for (int start : {16000, 48000}) {
+void anchors(const Chart &notes, int level, Arrangement arrangement = Arrangement::Rehearsal) {
+    for (int start = Duel::introMs; start < Duel::duration(arrangement); start += Duel::roundMs) {
         auto missing = [&](int offset, const char *reason) {
             Chart edit = notes;
             std::erase_if(edit, [&](auto &n) { return n.t == start + offset; });
-            reject(edit, level, start + offset, reason);
+            reject(edit, level, start + offset, reason, arrangement);
         };
         // Exercise every charge position, including the last offbeat of Insano.
         for (std::size_t i = 0; i < notes.size(); ++i) {
@@ -62,49 +65,50 @@ void anchors(const Chart &notes, int level) {
                     ++note.l;
             }
             note.d = 499;
-            checkRehearsalChart(edit, level);
+            checkRehearsalChart(edit, level, arrangement);
             note.d = 500;
-            reject(edit, level, note.t, "prazo");
+            reject(edit, level, note.t, "prazo", arrangement);
         }
     }
 }
 
-void inversion(const Chart &notes, int level) {
+void inversion(const Chart &notes, int level, Arrangement arrangement = Arrangement::Rehearsal) {
     const int width = rules[level].lanes;
-    for (int start : {34000, 66000}) {
+    for (int start = Duel::introMs + Duel::impactAt; start < Duel::duration(arrangement);
+         start += Duel::roundMs) {
         const int end = start + 4000;
         Chart edit = notes;
         auto &first = at(edit, start);
         first.l = (first.l + 1) % width;
-        checkRehearsalChart(edit, level);
+        checkRehearsalChart(edit, level, arrangement);
         first.d = 1;
-        reject(edit, level, start, "Sustentação");
+        reject(edit, level, start, "Sustentação", arrangement);
 
         // Choose a different logical colour colliding with the first physical
         // key only after inversion, right on the 85 ms release boundary.
         edit = notes;
         const int held = width - 1 - at(edit, start).l;
         add(edit, {start - 150, held, 65});
-        checkRehearsalChart(edit, level);
+        checkRehearsalChart(edit, level, arrangement);
         at(edit, start - 150).d = 66;
-        reject(edit, level, start, "soltar");
+        reject(edit, level, start, "soltar", arrangement);
         at(edit, start - 150).d = 151;
-        reject(edit, level, start - 150, "atravessa");
+        reject(edit, level, start - 150, "atravessa", arrangement);
 
         edit = notes;
         at(edit, start).l = 0;
         add(edit, {start + 100, 1, 0, Technique::Hammer});
-        reject(edit, level, start + 100, "Ligado");
+        reject(edit, level, start + 100, "Ligado", arrangement);
 
         edit = notes;
         at(edit, end - 500).l = 0;
         at(edit, end).l = 1;
         at(edit, end).technique = Technique::Hammer;
-        reject(edit, level, end, "Ligado");
+        reject(edit, level, end, "Ligado", arrangement);
         at(edit, end).technique = Technique::Pick;
         // The head is inside the window. Its late judgement may cross the end.
         add(edit, {end - 100, 0, 0});
-        checkRehearsalChart(edit, level);
+        checkRehearsalChart(edit, level, arrangement);
     }
 }
 
@@ -164,12 +168,95 @@ void structure(const Chart &notes, int level) {
         reject(edit, level, t + 1, "julgamento");
     }
 }
+
+void boundaries(const Chart &notes, int level) {
+    constexpr auto stage = Arrangement::Stage;
+    // The caller must request the stage arrangement even when the first
+    // 80 seconds of notes exactly match the released rehearsal.
+    reject(notes, level, 80000, "fora do ensaio");
+    reject(notes, level, 0, "Arranjo", static_cast<Arrangement>(-1));
+    Chart shortScore = notes;
+    std::erase_if(shortScore, [](const Note &n) { return n.t >= 80000; });
+    checkRehearsalChart(shortScore, level);
+    reject(shortScore, level, 80000, "carga", stage);
+    Chart noCoda = notes;
+    std::erase_if(noCoda, [](const Note &n) { return n.t >= 144000; });
+    reject(noCoda, level, 144000, "coda", stage);
+
+    for (int end : {144000, 152000}) {
+        // Holds and the final possible late miss must both fit the segment.
+        Chart edit = notes;
+        auto &last = at(edit, end - 500);
+        last.d = 499;
+        checkRehearsalChart(edit, level, stage);
+        last.d = 500;
+        reject(edit, level, last.t, end == 144000 ? "julgamento" : "Duração", stage);
+
+        edit = notes;
+        const int t = end - rhythm::hitWindow(level, true) - 2;
+        add(edit, {t, end == 144000 ? 0 : 1, 0});
+        checkRehearsalChart(edit, level, stage);
+        at(edit, t).t++;
+        reject(edit, level, t + 1, "julgamento", stage);
+    }
+
+    if (level < 2) {
+        Chart edit = notes;
+        at(edit, 143500) = {143500, 0, 0};
+        at(edit, 144000) = {144000, 1, 0, Technique::Hammer};
+        check(!rhythm::normalizeTechniques(edit), "Ligado de teste inválido");
+        reject(edit, level, 144000, "Ligado", stage);
+    }
+}
+
+void coda(const Chart &notes, int level) {
+    constexpr auto stage = Arrangement::Stage;
+    int attacks = 0;
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        const auto t = notes[i].t;
+        if (t < 144000 || (i && notes[i - 1].t == t))
+            continue;
+        Chart edit = notes;
+        std::erase_if(edit, [&](auto &n) { return n.t == t; });
+        reject(edit, level, t, "coda", stage);
+        ++attacks;
+    }
+    constexpr int counts[] = {11, 13, 13, 15, 17};
+    check(attacks == counts[level], "Quantidade de ataques da coda");
+
+    Chart edit = notes;
+    at(edit, 148000).l = 0;
+    at(edit, 151500).l = rules[level].lanes - 1;
+    checkRehearsalChart(edit, level, stage);
+    at(edit, 151500).l++;
+    reject(edit, level, 151500, "Botão", stage);
+    edit = notes;
+    edit.back().t = 152000;
+    reject(edit, level, 152000, "fora do ensaio", stage);
+}
+
+void longMaps(const Song &song) {
+    for (int level = 0; level < rhythm::levels; ++level) {
+        const Chart notes = song.load(level, true);
+        checkRehearsalChart(notes, level, Arrangement::Stage);
+        anchors(notes, level, Arrangement::Stage);
+        inversion(notes, level, Arrangement::Stage);
+        boundaries(notes, level);
+        coda(notes, level);
+        std::cout << diffName[level] << " " << notes.size() << " palco OK\n";
+    }
+}
 } // namespace
 
-int main() {
+int main(int argc, char **argv) {
     try {
         Song song;
         song.dir = fs::current_path();
+        if (argc == 2 && std::string(argv[1]) == "--long") {
+            longMaps(song);
+            return 0;
+        }
+        check(argc == 1, "Opção inválida");
         Song incomplete;
         incomplete.dir = song.dir / "incomplete";
         check(incomplete.load(0).front().technique == rhythm::Technique::Pick && !incomplete.load(4).empty(),

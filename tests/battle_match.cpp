@@ -273,15 +273,94 @@ void originalSeed(const Chart &notes, int level) {
     check(view.power == (level ? Power::Invert : Power::None) && view.charges == (level ? 1 : 0),
           "O replay antigo armou uma inversão sem carga");
 }
+void stageMatch(const Chart &score, int level, bool defend, bool lastFrame) {
+    using battle::Arrangement;
+    constexpr auto stageVersion = Arrangement::Stage;
+    Session human;
+    human.reset(score, level);
+    bool rejected = false;
+    try {
+        Match uncut(human, 100, rehearsalSeed, true, stageVersion);
+    } catch (const std::invalid_argument &) {
+        rejected = true;
+    }
+    check(rejected, "A coda entrou no julgamento de quatro rodadas");
+    human.reset(battle::roundChart(score, stageVersion), level);
+    Match match(human, 100, rehearsalSeed, true, stageVersion);
+    check(match.duel.end() == 144000 && match.opponent().notes.size() == human.notes.size(),
+          "Duração incorreta ou coda de Jô não recortada");
+    play(match, human, 0, 88000);
+    match.step(88000, {});
+    const auto call = match.duel.view(player);
+    check(call.round == 3 && call.attacker == rival && call.target == player && call.power == Power::Riff,
+          "Jô não lançou o desafio de riff na terceira rodada");
+    play(match, human, 88000, 91500);
+    if (defend)
+        play(match, human, 91500, 94000);
+    match.step(94000, {});
+    const auto preview = match.duel.view(player);
+    check(preview.warning && preview.startsAt == 98000 && preview.endsAt == 106000 &&
+              preview.target == (defend ? rival : player) &&
+              preview.defense == (defend ? Defense::Reverse : Defense::None),
+          "Alvo incorreto da terceira rodada");
+    play(match, human, 94000, 106000);
+    match.step(106000, {});
+    check(defend || match.duel.view(player).bonus == 4, "Resposta completa sem bônus de desempenho");
+    play(match, human, 106000, 120000);
+    match.step(120000, {});
+    match.pause();
+    match.step(144000, {});
+    check(match.duel.time() == 120000 && match.result() == Outcome::Playing, "Pausa na rodada 4");
+    match.resume();
+    const int stamp = lastFrame ? 121999 : 122000;
+    match.enqueue(120000, Command::Previous);
+    match.enqueue(stamp, Command::Arm);
+    play(match, human, 120000, 122000);
+    match.step(122000, {});
+    auto arm = match.duel.view(player);
+    check(arm.round == 4 && arm.attacker == player && arm.power == (lastFrame ? Power::Invert : Power::None),
+          "Fechamento da última janela de poder");
+    play(match, human, 122000, 126000);
+    match.step(126000, {});
+    const auto target = match.duel.view(player).target;
+    for (auto side : {player, rival}) {
+        const Session &session = side == player ? human : match.opponent();
+        check(session.button(0, 130000) == (side == target ? human.lanes - 1 : 0) &&
+                  session.button(0, 134000) == 0,
+              "Botões da quarta rodada");
+    }
+    play(match, human, 126000, 144000);
+    match.step(143999, {});
+    // Force a tied performance in half the scenarios, independently of
+    // accuracy. Main-round perfects must not decide the coda.
+    if (lastFrame)
+        human.hp = match.opponent().hp;
+    const auto expected = human.hp == match.opponent().hp ? Outcome::Tie : Outcome::Win;
+    match.step(152000, {});
+    const int attacks = match.attacks(player);
+    check(match.duel.time() == 144000 && match.result() == expected &&
+              human.mistakes == (defend ? 0 : 3),
+          "Placar errado após a quarta rodada");
+    match.step(152001, {true});
+    check(match.attacks(player) == attacks && match.duel.time() == 144000 && !match.duel.view(player).active,
+          "Uma entrada da coda alterou o placar");
+}
 } // namespace
 
-int main() {
+int main(int argc, char **argv) {
     try {
         Song song;
         song.dir = fs::current_path();
         for (int level = 0; level < rhythm::levels; ++level) {
             const Chart notes = song.load(level);
             Session human;
+            if (argc == 2 && std::string_view(argv[1]) == "--long") {
+                for (bool defend : {false, true})
+                    for (bool lastFrame : {false, true})
+                        stageMatch(notes, level, defend, lastFrame);
+                std::cout << diffName[level] << " 4 x 4 OK\n";
+                continue;
+            }
             originalSeed(notes, level);
             loss(human, notes, level);
             for (bool onTime : {false, true})
