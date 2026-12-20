@@ -2,7 +2,7 @@
 
 [[Projeto]] · [[Roadmap]] · [[Design/Garagem]] · [[Design/Caderno]] · [[Equipe/Roteiro]]
 
-**Especificação para protótipo.** Cena, música, valores, controles e regras abaixo ainda precisam de implementação e teste. O primeiro encontro serve para experimentar inversão, tremor, resposta de riff e defesa. Os demais efeitos entram em ensaios específicos antes de aparecerem na história.
+**Desenho do encontro completo.** As cenas, a economia e a versão de quatro rodadas ainda são propostas. A última seção registra o que existe no ensaio de duas rodadas. O primeiro encontro serve para experimentar inversão, tremor, resposta de riff e defesa. Os demais efeitos entram em ensaios específicos antes de aparecerem na história.
 
 ## A vaga das dez
 
@@ -143,7 +143,7 @@ Escolher frases que comecem e acabem entre grupos completos. Uma sustentação j
 
 ## Integração do ensaio de Betim
 
-**Estado atual** — A grade de 120 BPM, o replay de Jô e as regras de carga, inversão, tremor, resposta e defesa já existem em código. O ensaio cobre duas rodadas em 80 segundos. Ainda falta ligar esses componentes às telas, ao áudio e aos comandos da partida. A cena completa de quatro rodadas continua em planejamento. Ver [[Decisoes/Registro]] e [[Qualidade/Evidencias]].
+**Estado atual** — Na prévia para Windows em SDL, a setlist de Deixa o três vazio permite iniciar um ensaio de duas rodadas. Selecione a faixa e aperte Options ou Espaço. X ou Enter mantém a partida comum. O ensaio tem duas barras de desempenho e uma adversária fictícia que recebe os mesmos julgamentos de ritmo. A gravação dura 82 segundos, com dois segundos finais de cauda. A carreira ainda não oferece o encontro longo com a cena de abertura, as consequências e os doze efeitos. Ver [[Decisoes/Registro]] e [[Qualidade/Evidencias]].
 
 | Prazo na música | Jô ataca | Jogador ataca |
 | --- | --- | --- |
@@ -157,7 +157,6 @@ Escolher frases que comecem e acabem entre grupos completos. Uma sustentação j
 
 O instante final de cada intervalo já pertence à próxima etapa. No Fácil, antecipar só a primeira nota de defesa para 27,5 ou 59,5 s. O tremor dura no máximo um segundo. No Fácil, basta acertar o primeiro ataque para interrompê-lo, pois o segundo chega depois desse prazo.
 
-1. **Entrada e pausa** — Em `jogo.cpp`, separar o ensaio da lista de músicas ao iniciar `play()`. Em `handle()`, reservar Triângulo ou P para confirmar o poder na vez do jogador. Debitar uma carga por confirmação aceita. Impedir o salto de introdução durante o duelo. Manter Quadrado ou E no poder normal. Pausa e desconexão congelam os dois músicos.
-2. **Julgamento** — Em `update()`, ligar `LaneEvents::advance` a `Round::step` e avançar Jô pelo mesmo tempo de áudio calibrado. Consolidar um resultado por ataque em `Duel::judge`. Testar acorde parcial e defesa aos 29,56 s antes de resolver o alvo aos 30 s. Preservar a ajuda e a penalidade reduzida da nota invertida.
-3. **Pista** — Em `highway()`, mostrar símbolo, nome, alvo e contagem acima do horizonte. Reservar quatro segundos inteiros com o alvo confirmado, inclusive na devolução. Conferir as etiquetas físicas das notas e dos alvos nos cinco níveis. Com movimento desligado, usar bordas estáticas.
-4. **Resultado** — Sair pelo resultado próprio do ensaio antes de `tour::result()` e da gravação de `recordID()`. Testar vitória, derrota por desempenho, falha e abandono. Os dois recordes, com e sem ajuda, o caixa e as dívidas devem permanecer iguais. O ensaio não paga cachê nem desconta a perua.
+O período de confirmação de poder de quem joga vai de 56 s até antes de 58 s. Use as setas ou o direcional para escolher e confirme com P ou Triângulo. Quadrado ou E continua disponível para o poder da guitarra. A pausa congela os dois lados. A inversão mantém o botão da sustentação até soltar a nota. A revanche reinicia a disputa com a mesma semente.
+
+A composição de quatro rodadas em estudo termina aos 152 s. Nos oito segundos restantes depois de 144 s cabem quatro compassos a 120 BPM. Oito compassos de desempate, como previa a ideia inicial, exigiriam uma faixa de pelo menos 160 s. A grade de quatro compassos será avaliada separadamente antes de mudar o roteiro ou o instrumental.

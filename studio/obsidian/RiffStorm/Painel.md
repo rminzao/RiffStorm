@@ -4,10 +4,15 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**15 de 25 tarefas concluídas** · 19 decisões registradas
+**19 de 28 tarefas concluídas** · 24 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D024 · Comparar cachê e bilheteria antes de fechar a rota|D024 · Comparar cachê e bilheteria antes de fechar a rota]]
+- [[Decisoes/Registro#D023 · Reabrir uma importação em outro processo|D023 · Reabrir uma importação em outro processo]]
+- [[Decisoes/Registro#D022 · Proteger a edição livre da guitarra|D022 · Proteger a edição livre da guitarra]]
+- [[Decisoes/Registro#D021 · Preservar os ataques que atravessam um quadro|D021 · Preservar os ataques que atravessam um quadro]]
+- [[Decisoes/Registro#D020 · Abrir o duelo pela própria faixa|D020 · Abrir o duelo pela própria faixa]]
 - [[Decisoes/Registro#D019 · Confirmar o mesmo marco mostrado ao jogador|D019 · Confirmar o mesmo marco mostrado ao jogador]]
 - [[Decisoes/Registro#D018 · Separar a gravação de ensaio da execução do duelo|D018 · Separar a gravação de ensaio da execução do duelo]]
 - [[Decisoes/Registro#D017 · Ensaiar a viagem sem mudar o banco do jogador|D017 · Ensaiar a viagem sem mudar o banco do jogador]]
@@ -32,7 +37,6 @@ Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
 - **P02 · Vistoria** — Comparar latência e leitura entre clientes, em USB e Bluetooth, antes de escolher como integrar a cena ao jogo completo.
 - **C07 · Dados** — Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
-- **C04 · Roteiro** — Escrever ramificações do primeiro contrato, cachê, equipe e repercussão do show da garagem. Voltar a escolhas antigas depois de várias cidades.
 - **C05 · Economia** — Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
 - **B01 · Duelo** — Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - **P03 · Direção** — Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.

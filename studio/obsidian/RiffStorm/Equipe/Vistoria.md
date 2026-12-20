@@ -15,3 +15,20 @@ Priorize perda de progresso, falha de áudio e julgamento incorreto. Considere u
 | V07 | Rodar o catálogo pessoal com leitura de stems e ataques simulados | Nenhuma colisão, nenhuma nota após o fim e 45 mapas concluídos |
 
 Registrar reprovação com commit, dados usados, instante do erro, observado, esperado, possível causa e teste de regressão. Só refazer a parte afetada durante a investigação. Na integração, testar ambos os consumidores de uma alteração compartilhada. Nunca usar o save pessoal como banco de teste.
+
+## B01 · Betim no DualSense
+
+**Roteiro manual pendente.** Repetir em USB de dados e Bluetooth, uma conexão por vez, com a faixa opcional instalada e um perfil de teste. Registrar versão, transporte, saída de áudio, calibração, nível, ajuda e resultado por tentativa. O controle virtual e o áudio silencioso do teste automático não comprovam tato, som ou latência física.
+
+| Etapa | Procedimento e aceite |
+| --- | --- |
+| Entrada | Em Configurações, conferir um alvo por botão. Em Jogar, selecionar **Deixa o três vazio**, Difícil e Options. X abre a partida comum. Ouvir as baquetas no um, dois e quatro, com silêncio no três. A dica muda de escudo para poderes aos 7 s. Até 16 s o aquecimento preserva o desempenho. |
+| Precisão | Repetir a mesma frase com e sem Ajuda de ritmo. No Difícil conferir ±105 ms sem ajuda e ±150 ms com ajuda. O trecho adicional deve render QUASE. Em acorde, ouvir um ataque, conferir todas as cores e só uma penalidade se faltar um dedo. Só atribuir valores em ms quando houver registro de entrada sincronizado ao áudio. |
+| Defesa | Fazer quatro ataques completos em sequência entre 16 e 24 s. Com Jô atacando, testar 2 de 3 acertos em 28, 28,5 e 29,5 s para bloquear. Com uma carga e devolução ativa, acertar os três e fechar em PERFEITO. Aos 30 s o alvo passa a Jô uma única vez. Em Só bloqueio, repetir e conferir a carga intacta. |
+| Inversão | Em outra partida, deixar passar a defesa. Conferir o aviso de 30 a 34 s. No Difícil, vermelho pede R2 já na entrada antecipada de 33,970 s e volta a L1 na de 37,970 s. Nota e alvo devem concordar. Na primeira nota errada da inversão, perder 3 de desempenho em vez de 5. |
+| Comandos | Ganhar carga de 48 a 56 s. Escolher com esquerda ou direita. De 56 s até antes de 58 s, confirmar com Triângulo e logo pausar com Options. Ao retomar, o ataque continua armado com uma só carga gasta. Quadrado conserva o poder da guitarra. Conferir o alvo após a defesa de Jô aos 62 s. |
+| Pausa | Ajustar Tremor a 0%, 50% e 100%. Quando o jogador for alvo, só as bordas se movem. Em zero, ficam hachuradas e fixas. Triângulo alterna devolução na pausa. Os ajustes sobrevivem à revanche e voltam ao padrão ao fechar e reabrir o jogo. |
+| Interrupção | Tirar o foco e, em nova tentativa, desconectar o controle ativo com outro já disponível. Áudio e duelo devem parar juntos. Tentar X, L1, Enter, F11 e clique enquanto a janela está inativa. Reativar pelo mouse sobre Continuar. Reprovar comando residual, retomada sem confirmação nova, troca de tela ou nota fantasma. Reconectar, confirmar e conferir áudio sem salto, duplicação ou atraso crescente. |
+| Saída | Sem eliminação, a contagem fecha aos 80 s e a cauda deve soar até o fim da faixa. Conferir desempenho, ataques completos e perfeitos, nessa ordem. X dá revanche e Círculo volta à lista. Repetir abandonando pela pausa. Comparar os recordes com e sem ajuda e o saldo da carreira antes e depois. Todos devem permanecer iguais. |
+
+Anotar a primeira divergência com tempo, tecla, lado afetado e saída de som. Caso o transporte não tenha sido testado ou o efeito não tenha atingido o jogador, manter o respectivo item pendente.

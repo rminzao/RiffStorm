@@ -78,8 +78,14 @@ Usar apenas arquivos descartáveis em diretório exclusivo do teste no disco E. 
 
 **Exemplo de conferência.** Ensaiar, tocar 80% na garagem, comprar o captador e tocar 90% no bar produz R$ 180, menos R$ 150, mais R$ 599. A banda fecha com R$ 629, reputação 32 e entrosamento 75. Na prévia a perua deixa R$ 569 e guardar com Beto mantém R$ 629. Os R$ 789 do caminho de domingo só existem depois da apresentação de R$ 220.
 
+## Retomada em pasta de ensaio
+
+O teste career.migration grava bancos descartáveis de extensão .trial por meio de src/career/migration.h. Um processo reserva a pasta e entrega sua identidade a três execuções auxiliares. A primeira interrompe antes de confirmar a transação. A segunda confirma e sai antes de devolver o relatório. A terceira repete a importação e compara as identidades, os eventos, o saldo e os bytes dos arquivos de origem e destino. Só o processo que criou a pasta limpa seus arquivos verificados. Versões trocadas e marcadores inconsistentes são recusados.
+
+Os processos terminam de forma controlada. Ainda faltam testar as interrupções do sistema, a publicação fora do ambiente descartável e a reversão da ativação. A build jogável usa o formato v1. Não existe atualização automática do perfil do jogador nesta etapa.
+
 ## Limite do ensaio em C++
 
-`src/career/itinerary.h` projeta os quatro marcos antigos, a oferta de transporte e as condições da passagem de som. `tests/career_itinerary.cpp` cobre essa projeção em memória. As caixas de aceite acima dependem de um migrador futuro.
+`src/career/itinerary.h` projeta os quatro marcos antigos, a oferta de transporte e as condições da passagem de som. `tests/career_itinerary.cpp` cobre essa projeção em memória. A validação do histórico importado aceita apenas os quatro eventos v1 e quantias em reais inteiros. Para registrar bilheteria, o livro da etapa seguinte precisa suportar centavos. Exemplo de teste obrigatório, 133 ingressos a R$ 2,50 dão R$ 332,50. Se o próprio processo supervisor for interrompido, ainda precisamos distinguir uma reserva em andamento de uma transação concluída antes de retomar a gravação.
 
 Ajustes pendentes de balanceamento incluem os limites da confiança, os efeitos de amizade, os cachês e pontos de reputação das aberturas, os preços propostos de R$ 90 pelo pedal e R$ 25 pelo conector e o impacto musical dos itens. O custo de R$ 60 da perua é a referência do roteiro para este ensaio. Nenhum desses ajustes recalcula a economia v1.

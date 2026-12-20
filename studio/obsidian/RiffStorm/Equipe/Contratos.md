@@ -45,10 +45,10 @@ Planejar pelo menos dois recortes independentes por agente antes de iniciar o pr
 
 | Frente | Primeiro recorte | Próxima entrega independente | Reposição |
 | --- | --- | --- | --- |
-| Música | Conferir os cinco mapas de Deixa o três vazio e as duas rodadas de ensaio | Relacionar cada um dos ataques a uma palhetada na guitarra isolada | Preparar a terceira e quarta rodadas e uma coda em grade de teste, sem refazer o áudio até aprovar os tempos |
-| Núcleo | Reconstituir os quatro eventos antigos em memória | Conferir o saldo e os marcos por leitura de um único snapshot | Ensaiar a importação v2 em diretório temporário, repetir e confirmar que o original ficou intacto |
-| Palco e vistoria | Julgar as frases de Betim pelo horário do ataque | Simular Jô com entradas reproduzíveis nas cinco dificuldades | Conferir a inversão e a defesa com o botão anterior ainda pressionado, a câmera estática e a pausa |
-| Integração | Unir grade de composição e leitor nativo em battle.maps | Validar o instrumental, os controles e as gravações antes da instalação | Conectar o duelo à pista. Separar placar, pausa, saída e revanche da partida comum |
+| Música | Preservar os ataques até 80 s em uma grade maior | Conferir quatro rodadas nas cinco dificuldades e a saída de quatro compassos | Medir a folga entre solturas e ataques antes de qualquer nova gravação |
+| Núcleo | Calcular as decisões de Betim a partir da história da garagem | Conferir as três indicações possíveis e os valores de bilheteria em centavos | Validar o reencontro em uma fita de decisões reproduzível antes de evoluir o banco |
+| Palco e vistoria | Marcar os oito planos de [[Equipe/Arte]] com relógios de cena e música | Verificar cortes, figurino, empréstimo e guitarra nas duas rotas de viagem | Conferir continuidade na apresentação do jogo com movimento desligado |
+| Integração | Publicar o ensaio curto de [[Design/Duelo]] e proteger a partida comum | Revisar as três entregas em Release | Resolver a retomada de uma reserva interrompida em pasta de ensaio e verificar a compatibilidade dos eventos |
 
 ### Como retomar uma entrega
 

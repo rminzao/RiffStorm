@@ -104,3 +104,32 @@ A fita de entradas de Jô usa uma semente e o nível para gerar pressionamentos 
 2026-12-20 · C03, revisão de restauração
 
 Entre a prévia e a confirmação, uma cópia pode ser alterada ou ficar inválida. A busca poderia então selecionar um marco anterior sem que o jogador soubesse. Agora a confirmação compara o estado exibido com a origem e a cópia temporária, antes de criar o arquivo principal. Se a seleção mudar, a tela pede uma nova confirmação. Uma vaga com todas as cópias danificadas fica preservada. Os testes de backup e de vagas simulam a troca, o recuo e a ausência de uma cópia válida.
+
+## D020 · Abrir o duelo pela própria faixa
+2026-12-20 · B04, integração da partida
+
+O mesmo instrumental serve à prática e ao desafio. A seleção em Jogar mantém X e Enter para tocar a música normalmente e oferece Options ou Espaço para enfrentar Jô. O ensaio roda por dois ciclos de 32 segundos após uma passagem de som de 16 segundos. Os dois segundos finais deixam o acorde terminar. O resultado mostra desempenho e desempata por ataques completos e depois perfeitos. Empate absoluto permite revanche. Nenhum desses resultados paga um cachê ou escreve o recorde da faixa. A coda de desempate do encontro longo continua em estudo.
+
+A semente 2006 deixava Jô sem ataque no Fácil, justamente onde o jogador mais precisa aprender a defesa. A semente 2019 deu a ela carga para a primeira inversão nos cinco mapas originais. Uma mudança de arranjo pode alterar o resultado da fita de comandos. Os poderes deste ensaio são inversão, tremor, desafio de riff e escudo com devolução opcional. Jô usa entradas determinísticas. A inversão afeta a leitura das teclas dos dois lados. O tremor é um efeito de apresentação sem desconto artificial na precisão da adversária.
+
+## D021 · Preservar os ataques que atravessam um quadro
+2026-12-20 · Ritmo, assistência e pausa
+
+Um quadro pode conter vários acertos, um acorde parcial e um erro. O último aviso da interface não bastava para calcular a carga. O registro opcional da sessão publica cada dedo e cada penalidade com o tempo do mapa e o momento de resolução. Groups espera a cauda e junta os dedos. Match processa os dois músicos antes de fechar uma fase. A defesa aos 29560 ms continua valendo ao cruzar os 30000 ms. A confirmação no instante 57999 ms sobrevive à pausa. Em 58000 ms a vez já encerrou.
+
+Uma captura aos 33970 ms mostrava R2 na primeira nota vermelha invertida, mas L1 no alvo. O alvo agora acompanha a janela de julgamento, com prioridade para o botão de uma cauda já iniciada. O comando e a penalidade pertencem à nota. Perder foco ou desconectar o controle ativo pausa a disputa e descarta as ações de menu da mesma fila. Reavaliar no DualSense físico com cabo e Bluetooth.
+
+## D022 · Proteger a edição livre da guitarra
+2026-12-20 · Mapas de ensaio
+
+O duelo depende de horários exatos para dar carga, avisar e responder. No modo de tocar normalmente, o leitor preserva as adaptações antigas de mapas e o Insano derivado. O ensaio exige um arquivo do nível e confere a estrutura das notas e os ataques reservados. O validador aceita mudanças de cor e durações compatíveis. Uma cauda que atravesse o início da inversão ou um ligado que exija uma troca impossível bloqueia apenas o ensaio. A mensagem indica o motivo sem regenerar a música do jogador.
+
+## D023 · Reabrir uma importação em outro processo
+2026-12-20 · C09, dados
+
+Uma transação que passou em memória ainda pode ter perdido identidades entre processos. No teste de [[Tecnica/Migracao]], a segunda execução grava quatro eventos e um saldo de 62900 centavos. A seguinte recupera os mesmos identificadores. Duas bandas de estado igual em vagas distintas receberam seis identificadores próprios. O cenário evita gravar na v1. A ativação em jogo depende de testes adicionais de publicação e retorno.
+
+## D024 · Comparar cachê e bilheteria antes de fechar a rota
+2026-12-20 · C04 e C10, proposta de roteiro e economia
+
+O primeiro contrato reaproveita a indicação, o equipamento e os compromissos de Betim. A proposta de Sete Lagoas só empata com o resultado de Divinópolis em 140 pagantes. Belo Horizonte cobre a viagem, mas retém R$ 28 para o empresário. Separar a escolha, a partida e o acerto permite verificar o risco de ficar sem caixa e impede uma segunda cobrança na retomada. Os testes de economia trabalham em centavos. Estas rotas e os oito planos de câmera em [[Equipe/Arte]] ainda não abrem na carreira.

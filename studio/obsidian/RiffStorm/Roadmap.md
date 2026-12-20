@@ -19,16 +19,19 @@
 - [x] P01 · Palco. Validar a cena 3D e a ponte nativa no executável do Windows.
 - [ ] P02 · Vistoria. Comparar latência e leitura entre clientes, em USB e Bluetooth, antes de escolher como integrar a cena ao jogo completo.
 - [x] C03 · Dados. Permitir três bandas com cópias por marco, prévia e restauração testada na ausência do arquivo principal.
+- [x] C09 · Dados. Reabrir uma migração v1 para v2 em três processos isolados e comprovar a preservação dos originais.
 - [ ] C07 · Dados. Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 
 ## 3. Brasil na estrada
 
-- [ ] C04 · Roteiro. Escrever ramificações do primeiro contrato, cachê, equipe e repercussão do show da garagem. Voltar a escolhas antigas depois de várias cidades.
+- [x] C04 · Roteiro. Escrever ramificações do primeiro contrato, cachê, equipe e repercussão do show da garagem. Voltar a escolhas antigas depois de várias cidades.
 - [ ] C05 · Economia. Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
 - [x] B02 · Roteiro. Definir o primeiro duelo em Betim, seus ataques, defesas, escolhas e consequências em [[Design/Duelo]].
 - [x] B03 · Ritmo. Exercitar as duas rodadas de Betim com defesa e sem defesa nos cinco níveis, validar os temporizadores e proteger a carga dos acordes.
 - [x] C08 · Dados. Simular os desfechos da garagem e do bar com os dois transportes sem alterar o banco do jogador.
 - [x] M05 · Música. Compor Deixa o três vazio, conferir as pistas isoladas e validar a faixa com cinco mapas na lista local.
+- [x] B04 · Jogo. Ligar duas rodadas de [[Design/Duelo]] à setlist, com adversária, defesa, pausa, resultado e revanche sem alterar recordes.
+- [x] C10 · Economia. Conferir despesas e acertos das três ofertas de [[Design/PrimeiroContrato]] e a recusa em uma projeção sem gravação na carreira.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 
