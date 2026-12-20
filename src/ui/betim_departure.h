@@ -77,11 +77,20 @@ inline std::string reminder(const career::betim::Visit &v) {
         break;
     case Page::Arrived:
         p.place = std::string(city) + "   •   2006";
-        p.title = c.route() == Route::Divinopolis  ? "NO FESTIVAL"
-                  : c.route() == Route::SeteLagoas ? "NA BILHETERIA"
-                                                   : "NA COXIA";
-        say(p, v, Moment::Arrival);
-        p.context = "Viagem   " + cost + "    /    A banda ainda não tocou.";
+        if (c.route() == Route::SeteLagoas) {
+            // Capacity is contractual. Without verified stubs the count is unknown.
+            p.title = "PORTARIA PENDENTE";
+            p.role =
+                "NINA   /   LIMITE DE " + std::to_string(c.terms().capacity) + "   /   PÚBLICO A CONFERIR";
+            p.speech = "“Asfalto com o solo inteiro, porra! Ô, porteiro!";
+            p.continuation = "Antecipada e porta, cada canhoto uma vez só.”";
+            p.context = "Viagem paga   " + cost + "   /   Cortesia ocupa vaga e não rende.";
+            p.notice = "Voltar encerra o ensaio. A carreira salva não muda.";
+        } else {
+            p.title = c.route() == Route::Divinopolis ? "NO FESTIVAL" : "NA COXIA";
+            say(p, v, Moment::Arrival);
+            p.context = "Viagem   " + cost + "    /    A banda ainda não tocou.";
+        }
         p.detail = reminder(v);
         if (p.detail.empty())
             p.detail = c.terms().perPayer ? "O acerto depende dos ingressos pagos."

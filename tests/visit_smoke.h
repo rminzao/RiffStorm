@@ -1077,6 +1077,14 @@ void testVisit() {
     select(1);
     travel(Trip::Arrived, 90900);
     check(pv::run->travel->route() == Route::SeteLagoas, "Chegada à cidade errada");
+    {
+        const auto gate = pv::run->panel();
+        check(gate.title == "PORTARIA PENDENTE" && gate.role.find("LIMITE DE 200") != string::npos &&
+                  gate.role.find("PÚBLICO A CONFERIR") != string::npos && gate.count() == 1 &&
+                  gate.buttons[0].text == "SAIR DO ENSAIO" && !pv::run->show &&
+                  !pv::run->travel->visit().date()->receipt(),
+              "A projeção autorizou uma venda ou um show em Sete");
+    }
     capture("visita-portaria");
     handle(OK);
     check(!pv::run && screen == Tour, "Saída de Sete Lagoas");

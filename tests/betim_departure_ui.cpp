@@ -166,6 +166,35 @@ Panel inspect(const Controller &c, Page page, Key first, Key second = Key::None)
     const auto baseline = betimui::departurePanel(c);
     const bool next = page == Page::Arrived && c.route() == Route::BeloHorizonte;
     const bool home = page == Page::Declined && c.route() == Route::Decline;
+    const bool pending = page == Page::Arrived && c.route() == Route::SeteLagoas;
+    check((baseline.title == "PORTARIA PENDENTE") == pending, "Pending status outside the gate");
+    if (pending) {
+        const auto v = c.visit();
+        check(c.terms().capacity == 200 && baseline.role == "NINA   /   LIMITE DE " +
+                                                                std::to_string(c.terms().capacity) +
+                                                                "   /   PÚBLICO A CONFERIR",
+              "Capacity was shown as a measured audience");
+        check(baseline.speech.find("Asfalto com o solo inteiro") != std::string::npos &&
+                  baseline.speech.find("porteiro") != std::string::npos &&
+                  baseline.continuation == "Antecipada e porta, cada canhoto uma vez só.”",
+              "Missing solo or counting rules");
+        check(baseline.context == "Viagem paga   " + money(c.terms().travel) +
+                                      "   /   Cortesia ocupa vaga e não rende." &&
+                  baseline.notice == "Voltar encerra o ensaio. A carreira salva não muda.",
+              "Unknown gate turned into sales or a second trip");
+        check(baseline.detail == (v.owesJo() ? "Ainda falta ajudar Jô em Sabará."
+                                  : v.exitChoice() == Exit::LoadGear
+                                      ? "A banda já ajudou Jô em Betim."
+                                      : "O acerto depende dos ingressos pagos."),
+              "Gate hid the favor or invented an audience");
+        check(baseline.amp == "AMPLIFICADOR DA BANDA" && !v.date()->receipt() && baseline.count() == 1 &&
+                  baseline.buttons[0].text == "SAIR DO ENSAIO",
+              "Unverified gate enabled a show");
+    } else if (page == Page::Arrived) {
+        check(baseline.title == (next ? "NA COXIA" : "NO FESTIVAL") &&
+                  baseline.notice == "Este ensaio não altera a carreira salva.",
+              "Gate wording leaked to another city");
+    }
     if (next || home)
         check(baseline.count() == 1 && baseline.buttons[0].text == "SAIR DO ENSAIO", "Default exit changed");
     for (bool linked : {false, true})
@@ -268,6 +297,46 @@ void checkTrip(const History &before, Route route, int ready, int after) {
     check(c.choose(0) && c.balance() == after && !c.visit().date()->receipt(), "Leaving paid a fee");
     inspect(c, Page::Exit, Key::None);
 }
+
+// All Sete arrival variants that affect the card. No Gate or Settlement:
+// the controller still has no evidence, including for an empty house.
+int gateVariants(const Plan &plan) {
+    int cases = 0;
+    for (auto ride : {Transport::Van, Transport::LeaveWithBeto}) {
+        const auto trip = plan.choose(ride);
+        for (auto amp : {Amp::Own, Amp::Jo}) {
+            if (amp == Amp::Jo && !trip.transport()->loanOffered())
+                continue;
+            const auto saturday = Visit(trip)
+                                      .soundcheck(amp)
+                                      .reply(Reply::RehearseWithLia)
+                                      .duel(Result::Won, Slot::Saturday)
+                                      .finishOpening();
+            for (auto reason : {Exit::Radio, amp == Amp::Jo ? Exit::LoadGear : Exit::SkipRadio}) {
+                const auto visit = saturday.leave(reason);
+                for (int parts = 0; parts < (visit.benchOpen() ? 4 : 1); ++parts) {
+                    auto items = recap::evidence(plan, visit);
+                    if (parts & 1)
+                        items = items.record({Id::Pedal});
+                    if (parts & 2)
+                        items = items.record({Id::Connector});
+                    for (bool declinedManager : {false, true}) {
+                        const auto source = declinedManager ? items.record({Id::DeclineDario}) : items;
+                        const auto tripLog =
+                            source.record({Id::Contract, int(Route::SeteLagoas)}).record({Id::Depart});
+                        Controller c(tripLog);
+                        const auto p = inspect(c, Page::Arrived, Key::Done);
+                        check(p.cash == money(source.balance() - c.terms().travel) &&
+                                  std::ranges::equal(c.history().events(), tripLog.events()),
+                              "Displaying a pending gate changed the journey");
+                        ++cases;
+                    }
+                }
+            }
+        }
+    }
+    return cases;
+}
 } // namespace
 
 int main() {
@@ -313,6 +382,9 @@ int main() {
                               .finishOpening()
                               .leave(Exit::Radio);
         checkTrip(recap::evidence(a, lost), Route::BeloHorizonte, 78900, 78900);
+        const int arrivals = gateVariants(a) + gateVariants(b);
+        check(arrivals == 84, "Missing gate branches");
+        std::cout << arrivals << " pending gate variants, ";
         const auto label = measure("ENSAIAR A FITA", 31, true);
         std::cout << "Garage label " << label.w << "x" << label.h << " px, ";
         std::cout << "Betim departure UI OK: " << drawings << " layouts, " << cache.size() << " metrics, "
