@@ -1,7 +1,9 @@
 #pragma once
 #include "cut_attempt.h"
 #include "groups.h"
+#include "guard_preview.h"
 #include "improv_choice.h"
+#include "riff_preview.h"
 #include "steal_preview.h"
 #include "string_effect.h"
 #include "variation_input.h"
@@ -34,7 +36,8 @@ template <class Player> class Match {
         : duel({game.level, shakePercent, reverse}, {game.level, shakePercent, true}, Duel::rounds(version)),
           player(game), rival(game.notes, game.level, seed), groups(duel, game.notes, rival.music().notes),
           strings(game.notes, game.level, version), stringEnabled(enableString), stealEnabled(enableSteal),
-          cutEnabled(enableCut), arrangement(version) {
+          cutEnabled(enableCut), arrangement(version), guards(game.notes, game.level, version),
+          riffs(game.notes, game.level, version) {
         if (version == Arrangement::Stage && !game.notes.empty() && game.notes.back().t >= duel.end())
             throw std::invalid_argument("Use roundChart before starting the four-round match");
         // Only the human attacks in the even-numbered rounds. Validate both
@@ -105,6 +108,17 @@ template <class Player> class Match {
         if (cut->plan().defender == Side::Rival && cut->resolvedAt() < 0)
             return nullptr;
         return &*cut;
+    }
+    bool guardLost() const {
+        return status == Outcome::Playing && guardImpossible(duel, guards, player.assist, player.state);
+    }
+    std::optional<RiffPreview> riffCall() const {
+        return status == Outcome::Playing ? riffPreview(duel, riffs) : std::nullopt;
+    }
+    std::optional<GuardPreview> guardMarks() const {
+        if (status != Outcome::Playing)
+            return std::nullopt;
+        return guardPreview(duel, guards, cutAttempt(), player.assist, player.state);
     }
     bool cutAvailable() const { return cut && cut->plan().defender == Side::Player && cut->available(duel); }
 
@@ -234,6 +248,8 @@ template <class Player> class Match {
     StringEffect strings;
     const bool stringEnabled, stealEnabled, cutEnabled;
     const Arrangement arrangement;
+    const GuardPlans guards;
+    const RiffPlans riffs;
     std::optional<CutAttempt> cut;
     std::array<std::optional<RecoveryCall>, Duel::maxRounds / 2> recoveries;
     std::optional<ImprovAttempt> improv;
