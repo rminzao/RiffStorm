@@ -159,3 +159,43 @@ O teste de integração lê os cinco mapas de ensaio e alimenta os dois juízes.
 2026-12-20 · C11, retomada de dados
 
 Um arquivo vazio pode ser uma cópia truncada. Ele não autoriza recomeçar uma importação. O ensaio grava uma reserva identificada por R07T e troca a identificação para RIFF na transação que importa os eventos. Um processo sucessor recebe o comprovante e confere a pasta, a cópia v1, a vaga e a identidade do destino. Uma cópia com o mesmo conteúdo e identidade física diferente exige nova análise. Essa regra vale para a reserva de teste, sem limitar a restauração regular de uma banda. As vagas da carreira jogável continuam na versão 1.
+
+## D029 · Deixar a banda seguir depois do bar
+2026-12-20 · P05 e C12, ensaio do capítulo 2
+
+Quem terminou o Bar do Viaduto pode escolher **Ensaiar Betim** quando Asfalto e Deixa o três vazio estiverem disponíveis. A partida usa a banda selecionada. A aplicação relê a história da v1 e confere os dados exibidos antes de projetar a viagem. Reutilizar os elementos da tela de carreira facilita localizar o caixa, o nível da guitarra, a escolha e o botão de voltar. O texto avisa que o ensaio termina ao sair. O estado da visita vive em memória enquanto o novo formato de gravação é validado.
+
+A perua custa R$ 60 e garante a primeira passagem de som. Beto guarda a caixa sem cobrar e permite encontrar Jô antes. A escolha do amplificador determina o favor que ficará pendente se a banda preferir a rádio. A promessa reaparece antes da decisão de sábado. Domingo rende R$ 220 e sábado R$ 360. As propostas apresentam os valores na ordem dos botões. O resultado do duelo decide o horário e a apresentação posterior confirma o cachê.
+
+Escolhemos Asfalto para a abertura por já ter cinco mapas locais e permitir avaliar o efeito de uma segunda apresentação em seguida. A escolha é provisória. Perder ou abandonar Asfalto preserva o dinheiro da v1. A tela de acerto mostra exclusivamente o resultado do ensaio.
+
+## D030 · Deixar a pergunta aparecer antes de confirmar
+2026-12-20 · P05 e entrada
+
+Duas confirmações na mesma leva de eventos podiam pular a fala e prometer o sábado a Jô antes de mostrar as respostas. Quando uma ação abre uma nova tela da visita, o jogo descarta as confirmações restantes daquela leva. A passagem para a pista aceita as notas imediatamente. A pausa agora processa os toques já recebidos na abertura. A interrupção do áudio do duelo antes do fim da gravação e sem eliminação exige uma retomada explícita. O carregamento verifica a duração do áudio novo antes de substituir a reprodução atual.
+
+O painel de Nina sinaliza os quatro tempos durante os primeiros dois segundos do duelo de carreira. O terceiro fica vazio. A reação de Lia aparece por escrito na saída do último acorde, somente quando a disputa termina normalmente. O teste do cliente verificou os cortes e a leitura. A atuação física em 3D ainda precisa ser produzida.
+
+## D031 · Conservar cada centavo e a origem das decisões
+2026-12-20 · C13, gravação experimental
+
+O capítulo 2 precisa distinguir receber um cachê fixo de vender zero ingressos. Cada evento usa um identificador de ação, ordem, versão, argumentos opcionais, variação de caixa e saldo em centavos de 64 bits. Uma segunda entrega do mesmo trecho é aceita quando coincide com o histórico. Um lote com revisão desatualizada não pode misturar decisões novas com uma tentativa antiga. O acerto da abertura e a escolha de saída formam um conjunto consistente com o caminho, o equipamento, o acordo e o resultado.
+
+As verificações em memória preservam os marcos originais mesmo quando duas histórias têm o mesmo saldo. Bandas distintas com os mesmos eventos precisam dos identificadores do banco. A validação de SQLite ainda está restrita à reserva descartável com origem conhecida. A trajetória do jogo não cria esses bancos durante uma partida.
+
+## D032 · Contar os meses pelo calendário da turnê
+2026-12-20 · C14, revanche
+
+A revanche de carreira requer três meses completos e quatro shows distintos posteriores ao duelo. O calendário usa a data da história, com ordem explícita quando dois eventos ocorrem no mesmo dia. Uma disputa em 31 de janeiro completa três meses em 30 de abril. Um mês curto não desloca os aniversários seguintes. Não contam ensaios, viagens, abandono ou o próprio duelo. Sem data confirmada, o jogo não deve concluir que já se passou tempo suficiente. A revanche livre continua disponível imediatamente.
+
+## D033 · Reservar a primeira palhetada da coda
+2026-12-20 · B06, protótipo
+
+A antecipação permitida pode fazer a entrada de 144 s chegar ainda na quarta rodada. O teste separa o botão reservado ao desempate e deixa o juiz da rodada anterior reivindicar uma nota ainda válida em mapa editado. Uma tecla já mantida não conta como outro toque. A fita de Jô continua a partir dos sorteios do início da música. Uma nova sequência aleatória na coda mudaria o desempenho da adversária sem relação com a partida.
+
+## D034 · Aumentar a exigência sem inventar um som
+2026-12-20 · B07, protótipo do terceiro poder
+
+A chamada de Betim tem cinco palhetadas audíveis. Cada mapa usa quatro. No Fácil, a variação acrescenta a palhetada aos 500 ms da frase. Nos outros níveis, usa a repetição aos 1.500 ms. O terceiro tempo continua em silêncio. O segundo compasso já usa todas as palhetadas. Uma sustentação de 640 ms cabe na gravação curta, desde que anunciada antes da frase. Os três primeiros acertos podem removê-la. Não exigir uma cauda que só apareça de surpresa no último instante.
+
+O ensaio de entrada separa o ataque adicional do julgamento normal e conserva os índices das notas. A fita atual de Jô não tem as entradas extras. Dar o poder ao jogador agora cobraria erros inevitáveis da adversária. A versão instalada continua oferecendo inversão, tremor e desafio de riff, com defesa e devolução.

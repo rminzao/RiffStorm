@@ -23,7 +23,7 @@ Uma imagem nova ou vídeo só se justifica quando a cena exige material que aind
 
 [[Design/Duelo]] · [[Equipe/Roteiro]] · [[Equipe/Vistoria]] · [[Roadmap]]
 
-**Plano de direção.** Nenhuma das tomadas abaixo foi produzida. O ensaio jogável com Jô em C++ e a garagem 3D com Asfalto no Unity são apresentações separadas. A primeira montagem proposta usa os 80 s das duas rodadas de Betim. A versão longa da campanha exigirá outra marcação.
+**Plano de direção.** O cliente SDL apresenta as falas, os painéis de decisão e as marcações de Nina e Lia. As tomadas com atuação em 3D abaixo continuam em planejamento. O ensaio jogável com Jô em C++ e a garagem 3D com Asfalto no Unity são apresentações separadas. A primeira montagem proposta usa os 80 s das duas rodadas de Betim. A versão longa da campanha exigirá outra marcação.
 
 ### Eixo da garagem
 

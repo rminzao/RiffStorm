@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 49 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 62 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -52,6 +52,22 @@ O teste de interface chamou o executável com controle virtual e áudio simulado
 ## Persistência e contratos em ensaio
 
 O teste de migração reabriu os bancos descartáveis em processos independentes antes e depois do COMMIT. Comparou os arquivos e verificou que vagas de histórias idênticas conservam identidades diferentes. Os testes de economia cobriram a recusa e as 201 lotações de Sete Lagoas, de 0 a 200 pagantes. São simulações isoladas do segundo capítulo. As ofertas e as consequências de roteiro estão em [[Design/PrimeiroContrato]].
+
+## Visita jogável ao segundo capítulo
+
+O teste career.visit_smoke abriu o executável com SDL oculto, áudio simulado e controle virtual. Outra execução usou uma cópia do FLAC local. Com R$ 629 na saída do bar, a banda deixou o equipamento com Beto, aceitou a caixa de Jô, prometeu o sábado e venceu a disputa por 98 a 81 ataques completos. Depois ficou com o horário e escolheu a rádio. A tela mostrou R$ 989, confiança de Nina reduzida em 10, favor pendente e nenhuma indicação. As notas do duelo foram enviadas aos juízes reais. O teste injetou o resultado da abertura após verificar uma falha sem pagamento.
+
+![[Qualidade/Quadros/Camarim.png]]
+
+![[Qualidade/Quadros/Horario.png]]
+
+![[Qualidade/Quadros/Acerto.png]]
+
+A outra trajetória usou a perua, sofreu eliminação, reservou o domingo e saiu pela pausa de Asfalto. A comparação dos bytes da v1, dos recordes e do saldo original passou. A revisão visual cobriu as nove telas de escolha e resultado, a contagem inicial e a legenda na cauda. Não houve nova atuação em 3D nem teste físico de som e controle.
+
+![[Qualidade/Quadros/Contagem.png]]
+
+O histórico descartável percorreu 45 pontos de retomada. A montagem do resumo confirmou 36 trajetórias e 252 prefixos. A gravação experimental manteve o acerto de 133 pagantes em R$ 1.272,50 no caminho de Sete Lagoas. A coda foi ensaiada com intervalos de quadro de 5 e 311 ms. A variação de dificuldade coincidiu nas 30 chamadas em Python e C++. Esses sistemas ainda são exclusivos dos testes.
 
 ## Betim em memória
 

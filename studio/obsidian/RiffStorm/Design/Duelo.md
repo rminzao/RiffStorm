@@ -143,7 +143,7 @@ Escolher frases que comecem e acabem entre grupos completos. Uma sustentação j
 
 ## Integração do ensaio de Betim
 
-**Estado atual** — Na prévia para Windows em SDL, a setlist de Deixa o três vazio permite iniciar um ensaio de duas rodadas. Selecione a faixa e aperte Options ou Espaço. X ou Enter mantém a partida comum. O ensaio tem duas barras de desempenho e uma adversária fictícia que recebe os mesmos julgamentos de ritmo. A gravação dura 82 segundos, com dois segundos finais de cauda. A carreira ainda não oferece o encontro longo com a cena de abertura, as consequências e os doze efeitos. Ver [[Decisoes/Registro]] e [[Qualidade/Evidencias]].
+**Estado atual** — Na prévia para Windows em SDL, a setlist de Deixa o três vazio permite iniciar um ensaio de duas rodadas. Selecione a faixa e aperte Options ou Espaço. X ou Enter mantém a partida comum. O ensaio tem duas barras de desempenho e uma adversária fictícia que recebe os mesmos julgamentos de ritmo. A gravação dura 82 segundos, com dois segundos finais de cauda. Depois de concluir o bar, a carreira oferece **Ensaiar Betim** com a mesma gravação curta, a decisão de horário e a abertura com Asfalto. O encontro longo e os doze efeitos permanecem em desenvolvimento. A visita não grava o segundo capítulo. Ver [[Decisoes/Registro]] e [[Qualidade/Evidencias]].
 
 | Prazo na música | Jô ataca | Jogador ataca |
 | --- | --- | --- |

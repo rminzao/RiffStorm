@@ -21,6 +21,8 @@
 - [x] C03 · Dados. Permitir três bandas com cópias por marco, prévia e restauração testada na ausência do arquivo principal.
 - [x] C09 · Dados. Reabrir uma migração v1 para v2 em três processos isolados e comprovar a preservação dos originais.
 - [x] C11 · Dados. Reabrir as reservas de migração em processo sucessor sem aceitar arquivos desconhecidos ou trocados.
+- [x] C13 · Dados. Conservar o histórico de Betim e a bilheteria em centavos nas reservas descartáveis, com gravação concorrente e reabertura.
+- [x] C14 · Dados. Ensaiar o calendário de revanche com datas civis e apresentações distintas.
 - [ ] C07 · Dados. Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 
 ## 3. Brasil na estrada
@@ -35,6 +37,10 @@
 - [x] C10 · Economia. Conferir despesas e acertos das três ofertas de [[Design/PrimeiroContrato]] e a recusa em uma projeção sem gravação na carreira.
 - [x] B05 · Ritmo. Julgar quatro rodadas com a nova grade e comparar duas execuções da coda de quatro compassos em testes, antes de gravar o arranjo.
 - [x] P04 · Direção. Ensaiar os oito planos de Betim em memória com dois percursos, o resultado real da disputa e a confirmação separada do show.
+- [x] C12 · Jogo. Permitir a visita de carreira a Betim e o acerto de Asfalto em memória, conservando o capítulo 1.
+- [x] P05 · Interface. Apresentar transporte, amplificador, camarim, horário, saída, contagem, respiro e acerto no cliente SDL.
+- [x] B06 · Ritmo. Testar o encaixe das entradas da coda em 144 s sem cobrar o mesmo botão duas vezes.
+- [x] B07 · Música. Verificar no arranjo a palhetada extra do poder de dificuldade e ensaiar a separação das entradas em teste.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

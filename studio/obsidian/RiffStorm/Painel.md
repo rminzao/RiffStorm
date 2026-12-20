@@ -4,10 +4,16 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**22 de 31 tarefas concluídas** · 28 decisões registradas
+**28 de 37 tarefas concluídas** · 34 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D034 · Aumentar a exigência sem inventar um som|D034 · Aumentar a exigência sem inventar um som]]
+- [[Decisoes/Registro#D033 · Reservar a primeira palhetada da coda|D033 · Reservar a primeira palhetada da coda]]
+- [[Decisoes/Registro#D032 · Contar os meses pelo calendário da turnê|D032 · Contar os meses pelo calendário da turnê]]
+- [[Decisoes/Registro#D031 · Conservar cada centavo e a origem das decisões|D031 · Conservar cada centavo e a origem das decisões]]
+- [[Decisoes/Registro#D030 · Deixar a pergunta aparecer antes de confirmar|D030 · Deixar a pergunta aparecer antes de confirmar]]
+- [[Decisoes/Registro#D029 · Deixar a banda seguir depois do bar|D029 · Deixar a banda seguir depois do bar]]
 - [[Decisoes/Registro#D028 · Reconhecer a reserva após encerrar o supervisor|D028 · Reconhecer a reserva após encerrar o supervisor]]
 - [[Decisoes/Registro#D027 · Dar o horário na disputa e pagar só a abertura|D027 · Dar o horário na disputa e pagar só a abertura]]
 - [[Decisoes/Registro#D026 · Separar o desempate do primeiro placar|D026 · Separar o desempate do primeiro placar]]

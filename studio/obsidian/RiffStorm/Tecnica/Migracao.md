@@ -91,3 +91,9 @@ Os processos terminam de forma controlada. Ainda faltam testar as interrupções
 O cenário usa encerramento controlado de processos. Uma queda do sistema operacional com o diário aberto, uma falha de disco e a publicação do novo formato fora da pasta de ensaio continuam sem validação. Ver [[Decisoes/Registro]].
 
 Ajustes pendentes de balanceamento incluem os limites da confiança, os efeitos de amizade, os cachês e pontos de reputação das aberturas, os preços propostos de R$ 90 pelo pedal e R$ 25 pelo conector e o impacto musical dos itens. O custo de R$ 60 da perua é a referência do roteiro para este ensaio. Nenhum desses ajustes recalcula a economia v1.
+
+## Histórico do ensaio de Betim
+
+A prévia da carreira no executável lê a lógica v1 e conserva a visita em memória. O teste de banco é separado. Em src/career, betim_events.h reproduz os comandos e compara os saldos. betim_recap.h reconstitui os seis eventos de uma visita concluída. betim_trial.h usa somente a reserva de teste da origem consolidada e o relatório da importação. O vínculo inclui carreira, banda, músico, vaga e histórico. A leitura e a escrita comparam a revisão e usam uma transação por conexão. Não reaplicar o saldo do bar como novo depósito.
+
+O calendário em betim_calendar.h recebe datas da campanha. Os dados da história incluem apresentações concluídas e outros eventos identificados, na ordem em que ocorreram. A produção da agenda e a integração com as viagens futuras ainda estão em aberto. A ativação de uma versão nova no perfil exige conservar e validar os mecanismos de recuperação da v1.

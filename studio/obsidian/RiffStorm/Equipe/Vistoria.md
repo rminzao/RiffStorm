@@ -32,3 +32,11 @@ Registrar reprovação com commit, dados usados, instante do erro, observado, es
 | Saída | Sem eliminação, a contagem fecha aos 80 s e a cauda deve soar até o fim da faixa. Conferir desempenho, ataques completos e perfeitos, nessa ordem. X dá revanche e Círculo volta à lista. Repetir abandonando pela pausa. Comparar os recordes com e sem ajuda e o saldo da carreira antes e depois. Todos devem permanecer iguais. |
 
 Anotar a primeira divergência com tempo, tecla, lado afetado e saída de som. Caso o transporte não tenha sido testado ou o efeito não tenha atingido o jogador, manter o respectivo item pendente.
+
+## Passagem de carreira em Betim
+
+1. Com uma banda que já tocou no bar, conferir a dificuldade e selecionar **Ensaiar Betim**. Trocar de perfil permanece disponível no capítulo 1.
+2. No caminho de Beto, conferir o empréstimo, a promessa no camarim e o preço informado antes de decidir o horário. Verificar se duas confirmações simultâneas deixam a pergunta aberta.
+3. Em Deixa o três vazio, ouvir a pausa do terceiro tempo enquanto Nina conta. Conferir o texto de Lia ao término normal, sem esconder notas ou prolongar uma eliminação. Comparar a nitidez com F8 ligado e desligado.
+4. Em Asfalto, tocar uma nota e pausar imediatamente. Conferir que o acerto anterior à pausa permanece. Perder, tentar de novo e verificar um único cachê. A saída pela pausa deve encerrar a prévia sem gravar um resultado de carreira ou da lista de músicas.
+5. Voltar ao capítulo 1 e comparar a banda, o saldo e a guitarra. Registrar separadamente as verificações de USB e Bluetooth.
