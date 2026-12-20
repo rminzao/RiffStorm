@@ -1,4 +1,4 @@
-RIFFSTORM  /  ROCK BRASIL                                     MVP 1.2
+RIFFSTORM  /  ROCK BRASIL                                     1.3
 Windows 10 ou 11 de 64 bits
 
 PRIMEIRA PARTIDA
@@ -26,10 +26,38 @@ Bluetooth   Desplugue o cabo. Com o controle desligado, segure Criar
 O rodapé do menu exibe o nome do controle detectado. Você pode conectar
 o controle com o jogo aberto. Se outro controle aparecer, desconecte-o.
 Se houver comandos duplicados, feche o Steam Input ou o DS4Windows e
-reabra o jogo. O SDL lê o controle diretamente. A vibração é convencional
-e depende do dispositivo e da conexão.
+reabra o jogo. O SDL lê o controle diretamente.
 Guia Sony
 https://www.playstation.com/pt-br/support/hardware/pair-dualsense-controller-bluetooth/
+
+CONFIGURAÇÕES > DUALSENSE
+
+Abra o submenu com X. Use o direcional para ativar ou desligar cada
+opção. Gatilhos, áudio tátil USB e microfone começam desligados.
+
+• Inclinação. Comece com o controle nivelado por meio segundo. Com
+  metade da barra azul, levante o lado esquerdo cerca de 45 graus
+  por 150 ms. Volte ao centro para liberar outro gesto. Quadrado
+  continua disponível.
+• Alavanca. Durante uma nota sustentada, incline para frente ou para
+  trás. A afinação da guitarra isolada varia em até dois semitons.
+• Luz RGB. Muda com a sequência de acertos, o poder e o desempenho.
+  Os cinco LEDs de jogador acompanham a carga de poder.
+• Gatilhos. L2 e R2 oferecem resistência leve nas respectivas notas
+  sustentadas quando o controle aceita o comando.
+• Vibração. O pulso duplo aparece com desempenho baixo. A resposta
+  tátil experimental requer USB, vibração ligada e saída do DualSense
+  de quatro canais. O jogo tenta a vibração comum se a saída falhar.
+• Showman. Mova o controle no ritmo ou use a alavanca em sustentações.
+  As ações próximas a um acerto valem pontos de palco, separados do
+  placar da música. Esse bônus fica desativado no treino.
+• Microfone. Quando ativado, o jogo tenta abrir somente uma entrada
+  de controle durante a partida. O indicador MIC mostra a captura.
+  Um som forte e breve anima a plateia. O jogo mede a intensidade
+  localmente e não salva nem envia gravações.
+
+O suporte varia com firmware, conexão e driver. Desative uma opção
+individualmente caso não tenha o efeito esperado.
 
 COMANDOS                           DUALSENSE             TECLADO
 
@@ -50,7 +78,8 @@ O multiplicador sobe a cada dez notas em sequência até 4x. A partir de
 meia barra azul, use o poder para dobrá-lo por alguns segundos. Se o
 desempenho zerar, a rodada termina. Só partidas completas valem recorde.
 O perfil.json guarda preferências e recordes separados por música e nível.
-Esta edição usa novos placares para os mapas refeitos.
+Esta edição preserva os recordes da 1.2 por pasta e nível. A quantidade
+de notas dos mapas refeitos mudou.
 
 NÍVEIS           CORES    PISTA AUTO     ACERTO      PERFEITO
 Fácil              3         0,85x       ±155 ms       ±75 ms
@@ -79,9 +108,13 @@ Abra RiffStormEditor.exe ou selecione Editar notas na setlist.
 Importar cria uma nova pasta com uma cópia local do MP3, WAV ou FLAC
 (1 segundo a 15 minutos). Também é possível arrastar o arquivo para a
 janela. Use o nome Artista - Título.mp3 para separar esses campos.
-A análise local sugere cinco mapas pelos ataques e pela distribuição
-de energia em bandas de frequência. A bateria e a voz podem afetar
-o resultado. Os mapas são um ponto de partida para a edição manual.
+Com o botão IMPORTAR IA, a análise usa Demucs local para separar a
+guitarra antes de sugerir as notas. O editor gera o áudio em FLAC
+e cinco mapas. Esc cancela o processamento. Para usar a análise
+rápida da mixagem, mantenha Shift pressionado ao soltar o arquivo.
+Se aparecer apenas IMPORTAR, instale o uv e execute IA/Instalar.cmd.
+A preparação precisa de internet e vários GB livres. Reinicie o editor.
+Jogar e editar faixas prontas independe da instalação de Python.
 
 • Use as setas ao lado do título para trocar de música. Clique no nível
   para alternar entre os cinco mapas. Cada dificuldade é independente.
@@ -102,7 +135,8 @@ o resultado. Os mapas são um ponto de partida para a edição manual.
   para anexar uma faixa de guitarra com o mesmo início e duração.
   Ouvir guitarra (G) troca de áudio. Nesse modo, Gerar notas sugere
   um novo mapa só para o nível atual, usando a guitarra.
-  Esta versão não separa instrumentos automaticamente por IA.
+  A separação e a detecção podem confundir harmônicos ou instrumentos.
+  Confira o solo por ouvido e ajuste manualmente quando necessário.
 
 Depois de salvar, abra a faixa novamente no jogo. Se a música já estiver
 tocando, reinicie a partida. Nenhuma recompilação é necessária.
@@ -113,9 +147,9 @@ Asfalto é uma composição instrumental original sintetizada para o MVP.
 Duração 1min13s, 144 BPM. Os mapas seguem os eventos da composição.
 Fácil 85 notas, Normal 153, Difícil 212, Expert 287, Insano 458.
 
-Na Sua Estante, de Pitty, usa a gravação fornecida pelo jogador.
-Duração 3min42s, 106 BPM. Fácil 213 notas, Normal 305, Difícil 519,
-Expert 815, Insano 1.059. Só Asfalto tem a guitarra isolada.
+As outras músicas dependem das gravações do jogador. Nos mapas com
+guitarra isolada, um erro reduz o instrumento por até 400 ms. O próximo
+acerto o recupera. Trechos sem guitarra podem ter pausas longas.
 
 PALCO
 

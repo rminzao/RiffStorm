@@ -1,0 +1,42 @@
+# Arquitetura do RiffStorm
+
+## Execução
+
+O CMake cria dois aplicativos Win64 independentes. Cada um mantém seu próprio estado de SDL e áudio. A biblioteca estática `riff_audio` compila o decodificador miniaudio uma vez. O alvo de interface `riff_core` reúne dependências, caminhos de cabeçalhos e bibliotecas do Windows. Os cabeçalhos de apresentação que contêm estado global são incluídos uma vez em cada executável.
+
+| Módulo | Responsabilidade |
+|---|---|
+| src/core | Dados de música, notas, perfis de dificuldade e transporte com relógio de amostras |
+| src/audio | Decodificação e mistura da guitarra durante a reprodução |
+| src/game | Menus, percurso de uma partida, HUD, pontuação e integração com o controle |
+| src/editor | Edição temporal, prévia, análise rápida e execução do analisador local |
+| src/ui | SDL, desenho, palco e partículas sincronizadas pelo relógio da música |
+| src/input | Sensores, gestos, luzes, gatilhos e dispositivos de áudio do DualSense |
+| tools/analysis | Separação e detecção de notas fora do processo do jogo |
+| tools/charts | Geração da demo e mapas históricos da versão 1.2 |
+| tools/downloader | Utilitário independente para fontes autorizadas, sem dependência do jogo |
+
+## Biblioteca
+
+Cada subpasta de `Musicas` contém `faixa.json` com título (`titulo`), artista (`artista`), nome de arquivo local (`audio`) e, opcionalmente, `bpm`. As notas usam milissegundos absolutos. O BPM governa a animação e a grade visual. As colunas de 0 a 4 correspondem a L2, L1, R1, R2 e X.
+
+Os nomes de arquivo são `facil.json`, `medio.json`, `dificil.json`, `especialista.json` e `insano.json`. Cada lista contém triplas de inteiros `[início, coluna, duração]`. Duração zero representa um toque. Notas no mesmo instante formam um acorde. Os níveis permitem 3, 4, 5, 5 e 5 botões distintos.
+
+Os mapas em `charts` usam o tempo das gravações específicas fornecidas pelo jogador. Para reaproveitá-los em outra máquina, processe a mesma edição do áudio, confira a sincronização e copie as pastas dos mapas para uma biblioteca nova. Preserve as edições manuais. O arquivo `guitarra.flac` precisa começar na mesma amostra e ter a mesma duração da mixagem estéreo `musica.flac`.
+
+## Análise local
+
+O instalador usa [uv](https://docs.astral.sh/uv/), Python 3.12, PyTorch e [Demucs](https://github.com/facebookresearch/demucs). A primeira preparação baixa o modelo de seis fontes e confere o SHA-256 antes de carregar os pesos. O processador usa CUDA quando possível e recorre à CPU em caso de memória de vídeo insuficiente. A importação rápida sem IA permanece disponível.
+
+1. O editor passa o caminho do áudio ao processo Python em uma pasta de trabalho exclusiva. A janela permanece responsiva. Esc cancela a tarefa.
+2. A separação usa janelas com contexto nas bordas e grava mixagem e guitarra sincronizadas a 44,1 kHz. As demais fontes são descartadas.
+3. O analisador mede ataques, altura local, acordes prováveis e duração. Os níveis adicionam ataques mantendo os tempos já selecionados. Os intervalos em `solos` dos mapas preparados são pares de milissegundos que priorizam uma nota por vez. Thunderstruck tem uma introdução ajustada para a gravação usada.
+4. O manifesto é gravado por último. O editor move a pasta concluída para a biblioteca, sem sobrescrever importações anteriores. O jogador pode ouvir e revisar as notas no editor.
+
+O sinal original permanece inalterado fora dos efeitos. Durante um erro, o jogo subtrai suavemente a estimativa da guitarra. Na alavanca, duas janelas de leitura sobrepostas modificam a afinação apenas da pista isolada. A qualidade depende da separação.
+
+## Testes e plataforma
+
+O CTest usa diretórios isolados nos testes de interface, exercita sessões completas e verifica movimento, acordes, tempo, mistura e canais hápticos. Para avaliar uma biblioteca já preparada, execute `build/bin/Release/library_test.exe "C:\Jogos\RiffStorm"`. O argumento é a pasta que contém `Musicas`. O teste valida a jogabilidade, sem aferir fidelidade por ouvido.
+
+Os gestos usam acelerômetro e giroscópio da SDL2. Os relatórios específicos para controle Sony PS5 seguem os formatos do [driver SDL2](https://github.com/libsdl-org/SDL/blob/SDL2/src/joystick/hidapi/SDL_hidapi_ps5.c) e do [exemplo da SDL](https://github.com/libsdl-org/SDL/blob/SDL2/test/testgamecontroller.c). A saída tátil USB é experimental e exige quatro canais. Os dois canais dianteiros ficam silenciosos nesse fluxo. O microfone é opcional e usa somente a amplitude local, sem armazenamento.

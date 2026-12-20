@@ -17,3 +17,13 @@ Para rodar os testes com áudio simulado em diretórios isolados, execute `ctest
 - [third_party](third_party) inclui SDL2 para Windows x64, miniaudio e nlohmann/json com as respectivas licenças.
 
 Veja o [manual](docs/LEIA-ME.txt). O jogo procura a biblioteca em `Musicas` ao lado do executável. Não versione gravações pessoais, capas, perfis, modelos treinados ou pacotes compilados.
+
+## Novidades da 1.3
+
+- Guitarra isolada, alavanca, falha seletiva e plateia reativa. No editor, use **G** para ouvir a guitarra.
+- Em **Configurações → DualSense**, ajuste inclinação, iluminação, gatilhos, resposta tátil USB, pulso e modo Showman. Microfone opcional, desligado por padrão. [Detalhes e limites](docs/LEIA-ME.txt).
+- [Análise local e arquitetura](docs/arquitetura.md). Para importar com IA, execute `IA/Instalar.cmd` ao lado do jogo com o uv instalado. A primeira instalação baixa as dependências e os pesos. Com a IA instalada, arraste uma música até o editor.
+
+## Pacote para outra máquina
+
+Em uma pasta de destino nova, execute `cmake --install build --config Release --prefix dist/RiffStorm`. O pacote contém os dois aplicativos, a demo, a arte, licenças e os scripts de análise. A instalação não usa o perfil nem as gravações da pasta de desenvolvimento.
