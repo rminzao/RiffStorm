@@ -431,7 +431,8 @@ void draw() {
     SDL_Rect logo{0, 0, 345, 150};
     blit(setArt, 0, 0, 230, 99, &logo);
     txt("EDITOR DE NOTAS", 260, 53, 60);
-    chip(1005, 24, 228, 64, analysis::available() ? "+ IMPORTAR IA" : "+ IMPORTAR", false, 29);
+    static const bool hasAI = analysis::available();
+    chip(1005, 24, 228, 64, hasAI ? "+ IMPORTAR IA" : "+ IMPORTAR", false, 29);
     if (songs.empty()) {
         txt("IMPORTE UMA FAIXA PARA COMEÇAR", 800, 450, 55, yellow, true);
         return;

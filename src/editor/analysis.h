@@ -7,10 +7,6 @@ namespace analysis {
 fs::path python() {
     fs::path local = fs::absolute("IA/.venv/Scripts/python.exe");
     if (fs::is_regular_file(local)) return local;
-    wstring path;
-    wifstream in("IA/python.local");
-    if (getline(in, path) && fs::is_regular_file(path) && fs::path(path).filename() == L"python.exe")
-        return fs::path(path);
     return {};
 }
 bool available() { return !python().empty() && fs::is_regular_file("IA/import_song.py"); }
