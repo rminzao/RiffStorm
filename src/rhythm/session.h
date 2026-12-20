@@ -1,13 +1,11 @@
 #pragma once
-#include "chart.h"
+#include "legato.h"
 #include <algorithm>
-#include <array>
 #include <cstdlib>
 #include <stdexcept>
 #include <utility>
 
 namespace rhythm {
-using Keys = std::array<bool, laneCount>;
 enum class Judgement { Idle, Perfect, Good, Assisted, Wrong, Dropped, Passed };
 
 // The host can present the latest result without playing an error for every
@@ -52,6 +50,7 @@ class Session {
 
         if (!std::is_sorted(chart.begin(), chart.end()))
             std::sort(chart.begin(), chart.end());
+        normalizeTechniques(chart);
         notes = std::move(chart);
         state.resize(notes.size());
         for (int i = 0; i < int(notes.size()); ++i) {
@@ -90,13 +89,32 @@ class Session {
             if (end[l] != inactive)
                 flash[l] = t;
         }
-        if (failed)
+        if (failed || held == keys)
             return feedback;
 
+        // A release can only claim the next marked note. A fresh press still
+        // chooses the nearest available note of its colour, marked or not.
+        const int linked = phrase.transition(t, held, keys);
+        phrase.cancel();
+        int landed = -1;
+        if (linked >= 0) {
+            const Group &g = groups[linked];
+            if (notes[g.first].technique == Technique::Pull && !g.penalized && !state[g.first] &&
+                std::abs(g.time - t) <= window()) {
+                award(g.first, linked, t, feedback);
+                landed = linked;
+            }
+        }
         bool stray = false;
-        for (int l = 0; l < laneCount; ++l)
-            if (keys[l] && !held[l] && !press(l, t, feedback))
-                stray = true;
+        for (int l = 0; l < laneCount; ++l) {
+            if (keys[l] && !held[l]) {
+                landed = press(l, t, feedback);
+                if (landed < 0)
+                    stray = true;
+            }
+        }
+        if (!stray && landed >= 0 && !groups[landed].penalized)
+            phrase.arm(notes, groups[landed].first, landed, landed == linked, t, keys);
         held = keys;
         // Resolve stray buttons after the whole snapshot. The lane numbering
         // must not decide whether an incorrect chord keeps its multiplier.
@@ -113,12 +131,14 @@ class Session {
         bool started = false, penalized = false;
     };
     std::vector<Group> groups;
+    Legato phrase;
     int firstActive = 0;
     int sustainGroup[laneCount]{};
 
     // One charge per musical attack. A missed head, a broken sustain and a
     // wrong button on the same chord share this record, even across updates.
     void penalize(Group *group, int t, Judgement reason, Feedback &feedback) {
+        phrase.cancel();
         if (group && group->penalized)
             return;
         if (group)
@@ -178,7 +198,7 @@ class Session {
         }
     }
 
-    bool press(int lane, int t, Feedback &feedback) {
+    int press(int lane, int t, Feedback &feedback) {
         int selected = -1, groupIndex = -1, gap = window() + chordGraceMs + 1;
         for (int i = firstActive; i < int(groups.size()) && groups[i].time <= t + window(); ++i) {
             const Group &g = groups[i];
@@ -194,10 +214,14 @@ class Session {
                 }
             }
         }
-        if (selected < 0)
-            return false;
+        if (selected >= 0)
+            award(selected, groupIndex, t, feedback);
+        return groupIndex;
+    }
 
+    void award(int selected, int groupIndex, int t, Feedback &feedback) {
         Group &g = groups[groupIndex];
+        const int gap = std::abs(g.time - t);
         if (!g.started) {
             g.started = true;
             if (g.past - g.first > 1) {
@@ -225,10 +249,9 @@ class Session {
         score += (clean ? 100 : helped ? 40 : 70) * multiplier(t);
         if (boost <= t)
             power = std::min(100, power + 3);
-        flash[lane] = attack[lane] = last = t;
-        end[lane] = n.d ? n.t + n.d : inactive;
-        sustainGroup[lane] = groupIndex;
-        return true;
+        flash[n.l] = attack[n.l] = last = t;
+        end[n.l] = n.d ? n.t + n.d : inactive;
+        sustainGroup[n.l] = groupIndex;
     }
 };
 } // namespace rhythm
