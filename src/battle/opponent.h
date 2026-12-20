@@ -27,6 +27,8 @@ class Opponent {
 
     const std::vector<Transition> &replay() const { return tape; }
     const rhythm::Session &music() const { return session; }
+    // Match owns the two judges. The replay itself never sees player input.
+    rhythm::Session &judge() { return session; }
 
     // Feed an absolute audio position. Late frames replay all intermediate
     // transitions at their original timestamps instead of coalescing taps.

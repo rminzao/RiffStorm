@@ -57,6 +57,9 @@ class Duel {
     int time() const { return now; }
     int end() const { return introMs + count * roundMs; }
 
+    void setShake(int percent) { settings[0].shakePercent = std::clamp(percent, 0, 100); }
+    void setReturn(bool enabled) { settings[0].reverse = enabled; }
+
     void pause() {
         if (!finished())
             paused = true;
