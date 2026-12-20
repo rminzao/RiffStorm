@@ -45,10 +45,10 @@ Planejar pelo menos dois recortes independentes por agente antes de iniciar o pr
 
 | Frente | Primeiro recorte | Próxima entrega independente | Reposição |
 | --- | --- | --- | --- |
-| Música | Exercitar a corda rompida com os dois alvos e conservando o julgamento da gravação | Comparar o retorno do timbre em blocos de áudio, sem saída sonora | Medir a recuperação com pausa, alavanca e solo sem regravar a faixa |
-| Núcleo | Distinguir a montagem com Jô e a passagem extra com Lia em memória | Reabrir a decisão depois da viagem e do acerto | Verificar o reencontro em Sabará sem adiantar o próximo cachê |
-| Palco e vistoria | Medir os avisos de corda fora da pista, inclusive sem movimento | Mostrar os dois caminhos do festival usando o histórico confirmado | Verificar falas de Nina e Lia em cada combinação de dívida e promessa |
-| Integração | Validar a viagem após a assinatura no cliente real | Verificar a escolha no festival sem alterar o banco da v1 | Ligar novos poderes individualmente após testes de entrada, som e leitura |
+| Música | Conferir a carga em risco e a devolução no roubo | Reproduzir os saldos com a fita de Jô e seleção do jogador | Testar a janela musical do próximo poder antes de anunciar a opção |
+| Núcleo | Validar a conclusão de um contrato em cópias descartáveis | Separar venda, cortesia e repetição na reabertura | Conferir se o recebimento preserva a passagem extra de Lia |
+| Palco e vistoria | Medir o recibo com valores negativos, comissão e lotação | Preparar as lembranças da banda na chegada a Sabará | Conferir as rotas que ainda não permitem afirmar o que aconteceu |
+| Integração | Ligar a escolha em Divinópolis e a projeção de Sete Lagoas ao cliente | Conferir o áudio e o painel de corda com o relógio da partida | Definir repertório e resultado das apresentações depois da viagem |
 
 ### Como retomar uma entrega
 

@@ -103,3 +103,9 @@ O calendário em betim_calendar.h recebe datas da campanha. Os dados da históri
 O teste career.betim_table_trial usa somente arquivos .trial. A partir do sexto evento confirmado, Controller::resume confere a origem da abertura, os comandos seguintes e o estágio do contrato. A reabertura não repete compras. O controlador de viagem aceita o contrato ou uma partida já feita. Depois do recebimento ele recusa a história, pois a data já passou.
 
 Em career.betim_departure_trial, a gravação de 133 pagantes sobrevive à reabertura. A tentativa concorrente com 132 é recusada. Repetir a despesa original depois do acerto devolve o estado atual sem regravar o livro. Esse teste encerra o show com dados fornecidos pela própria prova. O jogo só chega ao local. O esquema de eventos e os bancos da versão 1 permanecem intactos.
+
+## O que o livro atual não permite deduzir
+
+A sessão de festival compara a viagem e a ordem dos eventos. O evento de reencontro antes de receber pelo festival identifica a montagem da tarde com Jô. Depois de receber, pode indicar que a banda quitou o favor em Sabará. A passagem extra precisa do Record de festival. Nunca usar a ausência de reencontro como prova de um ensaio com Lia.
+
+O ensaio de acerto compartilha um comprovante de conclusão entre as instâncias que disputam o pagamento. Em memória, ele diferencia até duas listas distintas de 133 ingressos. Um registro de 133 pagantes no livro atual não identifica os canhotos nem as cortesias. Ligar o pagamento ao cliente exige vincular a sessão à apresentação concluída e guardar os dados necessários para uma nova abertura.

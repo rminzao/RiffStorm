@@ -4,7 +4,7 @@
 
 **Proposta de roteiro e economia para o capítulo 2, Primeira Dose.** Depois da abertura em Betim, MG. A data exata fica em aberto. Ofertas, falas e repercussões abaixo são material para ensaio.
 
-**Disponível no ensaio local.** A bancada e o contrato podem ser jogados depois de Asfalto. Confira a peça, a proposta ou a recusa antes de confirmar. A prévia chega ao novo local ou volta à garagem. Para jogar os próximos shows, ainda faltam repertório, bilheteria e as cenas seguintes. Os testes de acerto usam valores de público explícitos. Ver [[Qualidade/Evidencias]].
+**Disponível no ensaio local.** A bancada e o contrato podem ser jogados depois de Asfalto. Confira a peça, a proposta ou a recusa antes de confirmar. Na oferta de Sete Lagoas, simule o resultado para um público de 0 a 200 pessoas. Em Divinópolis, resolva a tarde livre ou o conflito entre a montagem de Jô e o baixo de Lia. Em BH e Sete Lagoas, a prévia termina na chegada. Recusar tudo leva à garagem. Para jogar os próximos shows, ainda faltam repertório, bilheteria e as cenas seguintes. Os testes de acerto usam valores de público explícitos. Ver [[Qualidade/Evidencias]].
 
 ## A mesa de sinuca
 

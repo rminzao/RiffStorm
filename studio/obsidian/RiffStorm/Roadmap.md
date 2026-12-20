@@ -45,8 +45,12 @@
 - [x] C16 · Carreira. Rever o custo, confirmar a viagem e chegar ao local sem adiantar o próximo cachê. Conservar o caminho da garagem.
 - [x] B08 · Ritmo. Oferecer a palhetada extra após verificar os dois alvos e testar acerto e erro pelo cliente.
 - [x] B09 · Ritmo. Simular a corda rompida a partir dos dois ataques reais e medir o retorno à frase em quadros irregulares.
-- [ ] B10 · Áudio e palco. Aplicar o timbre e o aviso da corda rompida ao alvo correto. Verificar ausência de efeito sem guitarra isolada.
-- [ ] C17 · Carreira. Distinguir o favor de Jô e a passagem extra de Lia em Divinópolis. Conferir a consequência em Sabará e a reabertura.
+- [x] B10 · Áudio e palco. Aplicar o timbre e o aviso da corda rompida ao alvo correto. Verificar ausência de efeito sem guitarra isolada.
+- [x] C17 · Carreira. Distinguir o favor de Jô e a passagem extra de Lia em Divinópolis. Conferir a consequência em Sabará e a reabertura.
+- [x] C18 · Economia. Permitir que o jogador simule a porta de Sete Lagoas antes de assinar e conferir canhotos em teste separado.
+- [x] B11 · Ritmo. Verificar no arranjo onde cabem notas duplas e alavanca e testar o reembolso de cargas do roubo em memória.
+- [ ] C19 · Carreira. Tocar o primeiro contrato depois da viagem. Confirmar o resultado da apresentação e o acerto uma única vez, com bilheteria independente do nível.
+- [ ] B12 · Duelo. Mostrar a carga em risco e validar o roubo, inclusive cancelamento após uma devolução perfeita, no cliente.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

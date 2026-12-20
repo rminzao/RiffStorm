@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 81 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 108 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -71,7 +71,7 @@ O histórico descartável percorreu 45 pontos de retomada. A montagem do resumo 
 
 ## Bancada, contrato e partida
 
-O ensaio completo de interface produziu 24 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
+O ensaio completo de interface produziu 35 capturas de carreira. A rota com promessa quebrada mostrou a bancada fechada pelo favor, o contrato de BH sem adiantamento e a chegada com os mesmos R$ 989. A banda que cedeu o sábado chegou ao recibo com R$ 789. Montou o pedal por R$ 90 e reformou o conector por R$ 25. Dispensar Dário preservou a indicação de Jô.
 
 ![[Qualidade/Quadros/Pedal.png]]
 
@@ -81,15 +81,34 @@ O teste aproveitou uma cópia desse mesmo instante em memória para comparar a r
 
 ![[Qualidade/Quadros/Viagem.png]]
 
-O teste de navegação percorreu 9.060 estados e 20.222 transições a partir de 36 origens. Foram necessários até sete comandos de voltar para sair. Os testes de armazenamento usaram arquivos .trial, com reabertura depois de compras, recusas, assinatura, despesa e acerto simulado. Ver [[Tecnica/Migracao]].
+O teste de navegação percorreu 9.276 estados e 20.870 transições a partir de 36 origens. Foram necessários até sete comandos de voltar para sair. Os testes de armazenamento usaram arquivos .trial, com reabertura depois de compras, recusas, assinatura, despesa e acerto simulado. Ver [[Tecnica/Migracao]].
 
 ## A nota devolvida por Jô
 
-O duelo produziu 15 capturas. No Insano, com a semente 2019, a partida armou **Palhetada extra** aos 56.500 ms e Jô devolveu aos 62.000 ms. O aviso de quatro segundos antecedeu a frase dos 66 s. A nota de L1 aos 67.500 ms sobreviveu à pausa. No teste do acerto, o toque virtual levou o combo de 17 a 18. No teste sem o toque, o combo caiu a zero e o desempenho de 100 a 93. A pontuação da música permaneceu em 71.600 no instante do julgamento nos dois casos.
+O duelo com a faixa local produziu 21 capturas. No Insano, com a semente 2019, a partida armou **Palhetada extra** aos 56.500 ms e Jô devolveu aos 62.000 ms. O aviso de quatro segundos antecedeu a frase dos 66 s. A nota de L1 aos 67.500 ms sobreviveu à pausa. No teste do acerto, o toque virtual levou o combo de 17 a 18. No teste sem o toque, o combo caiu a zero e o desempenho de 100 a 93. A pontuação da música permaneceu em 71.600 no instante do julgamento nos dois casos.
 
 ![[Qualidade/Quadros/Palhetada.png]]
 
-As medições GDI cobrem 280 painéis de bancada e contrato e 92 telas de viagem. A prova em SDL usou controle virtual, saída de áudio simulada e uma segunda execução com a cópia local da faixa original. A corda rompida foi testada como observadora dos julgamentos em quadros regulares e irregulares. Falta conferir o timbre combinado com a apresentação.
+As medições GDI cobrem 296 painéis de bancada e contrato e 92 telas de viagem. A prova em SDL usou controle virtual, saída de áudio simulada e uma segunda execução com a cópia local da faixa original. A corda rompida foi testada como observadora dos julgamentos em quadros regulares e irregulares. O ensaio combina a pista da guitarra com os avisos em tela. A saída permaneceu simulada. Ainda faltam a escuta e o teste com um DualSense físico.
+
+## A tarde do festival e o risco da bilheteria
+
+Em Divinópolis, a banda que deve a caixa de Betim precisa decidir como passar a tarde. A montagem quita o favor e fecha o ensaio de Lia. A passagem com Lia preserva a dívida. As duas saídas do mesmo ensaio mantiveram R$ 769 no caixa e a confiança de Nina em +5. O ensaio de Sabará em 30 históricos e 204 composições de tela distingue ausência de lembrança, registro incompatível e escolha válida.
+
+![[Qualidade/Quadros/Festival.png]]
+
+Em Sete Lagoas, a consulta mostrou o efeito de 0, 32, 132, 133 e 200 pagantes. Aos 133 a banda supera BH em cinquenta centavos. Os R$ 989 permaneceram no caixa durante a consulta e viraram R$ 909 na chegada. Nenhum ingresso foi vendido. A verificação isolada cobriu 20.301 combinações de pagos e cortesias. O acerto em arquivo descartável aceitou um vencedor entre duas conexões, desfez três interrupções e rejeitou a inversão do reencontro com Jô. Duas relações de canhotos com a mesma quantidade de pagantes ainda são indistinguíveis ao reabrir o arquivo.
+
+![[Qualidade/Quadros/Bilheteria.png]]
+
+## Corda rompida no segundo ataque
+
+No Insano com a semente 2019, duas setas para a esquerda a partir do tremor selecionaram a corda. O ataque saiu aos 56,5 s e Jô devolveu aos 62 s. R2 aos 66 s e L1 aos 66,5 s repararam a corda verde. Sem o segundo acerto, o desempenho caiu de 100 para 93 uma única vez e o timbre voltou sozinho aos 70 s. O aviso permaneceu por mais 1,6 s. A medição do áudio usou amostras sintéticas e os dois canais. Sem guitarra separada, a opção ficou oculta.
+
+![[Qualidade/Quadros/Corda.png]]
+![[Qualidade/Quadros/Reparo.png]]
+
+A investigação do roubo cobriu 864 combinações sintéticas e 810 cenários de cobrança. Outros 2.400 caminhos nos mapas de duas e quatro rodadas deram 600 turnos sem ataque, 1.170 bloqueios, 360 transferências, 90 devoluções de um custo e 180 de dois custos. A simulação usou a corda como substituta apenas para pagar o ataque e testar a defesa. O roubo ainda está fora da seleção.
 
 ## Betim em memória
 

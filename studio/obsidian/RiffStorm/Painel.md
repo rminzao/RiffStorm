@@ -4,10 +4,14 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**32 de 43 tarefas concluídas** · 38 decisões registradas
+**36 de 47 tarefas concluídas** · 42 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D042 · Manter fora da seleção os efeitos sem suporte musical|D042 · Manter fora da seleção os efeitos sem suporte musical]]
+- [[Decisoes/Registro#D041 · Abafar a guitarra somente quando existe a pista isolada|D041 · Abafar a guitarra somente quando existe a pista isolada]]
+- [[Decisoes/Registro#D040 · Deixar o jogador fazer a conta da porta|D040 · Deixar o jogador fazer a conta da porta]]
+- [[Decisoes/Registro#D039 · Guardar a tarde de Divinópolis|D039 · Guardar a tarde de Divinópolis]]
 - [[Decisoes/Registro#D038 · Testar a corda rompida como observadora do ritmo|D038 · Testar a corda rompida como observadora do ritmo]]
 - [[Decisoes/Registro#D037 · Reabrir a partir de decisões confirmadas|D037 · Reabrir a partir de decisões confirmadas]]
 - [[Decisoes/Registro#D036 · Separar escolha, despesa e acerto|D036 · Separar escolha, despesa e acerto]]
@@ -52,8 +56,8 @@ Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 - **P02 · Vistoria** — Comparar latência e leitura entre clientes, em USB e Bluetooth, antes de escolher como integrar a cena ao jogo completo.
 - **C07 · Dados** — Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 - **C05 · Economia** — Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
-- **B10 · Áudio e palco** — Aplicar o timbre e o aviso da corda rompida ao alvo correto. Verificar ausência de efeito sem guitarra isolada.
-- **C17 · Carreira** — Distinguir o favor de Jô e a passagem extra de Lia em Divinópolis. Conferir a consequência em Sabará e a reabertura.
+- **C19 · Carreira** — Tocar o primeiro contrato depois da viagem. Confirmar o resultado da apresentação e o acerto uma única vez, com bilheteria independente do nível.
+- **B12 · Duelo** — Mostrar a carga em risco e validar o roubo, inclusive cancelamento após uma devolução perfeita, no cliente.
 - **B01 · Duelo** — Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - **P03 · Direção** — Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 - **C06 · Roteiro** — Rotas internacionais, avião, conflitos, reencontros e finais. Medir horas de campanha, custo de cada rota e efeitos persistentes.

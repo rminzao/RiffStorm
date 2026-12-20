@@ -227,3 +227,31 @@ O capítulo 2 continua sem gravação no perfil. A montagem com Jô em Divinópo
 2026-12-20 · B09, modelo em teste
 
 Dois ataques já julgados no primeiro compasso podem reparar a corda. Observar o resultado musical consolidado evita contar dedos de um acorde como ataques e impede uma segunda cobrança. Se o alvo não completa o reparo, o efeito termina no compasso 12. O poder segue fora da seleção até que o aviso, a marcação e o timbre da guitarra passem juntos pelo cliente. O teste do modelo não demonstra que o efeito soa bem.
+
+## D039 · Guardar a tarde de Divinópolis
+2026-12-20 · C17, revisão da D037
+
+Quem ficou devendo a caixa precisa escolher entre a montagem com Jô e o ensaio com Lia. Ambas as escolhas ocupam a mesma tarde. Uma comparação entre os dois menus revelou que, depois de ensaiar com Lia, o controlador antigo permitia ajudar Jô também. O histórico do dinheiro e dos compromissos fica idêntico antes e depois de tocar com Lia. A ausência de um favor pago nada diz sobre a passagem de som.
+
+A nova sessão carrega a decisão junto com a origem da viagem. O menu só confirma a segunda linha da revisão. Quem já ajudou em Betim ou usou o próprio amplificador pode ensaiar com Lia sem dívida. Ao recuperar uma decisão, conferimos os marcos da garagem e a sequência de eventos. Ajudar Jô depois do cachê em Sabará preserva a passagem com Lia. O controlador anterior saiu após os testes de equivalência e das duas trajetórias conflitantes. A recuperação ainda é um ensaio em memória. O perfil continua na v1.
+
+## D040 · Deixar o jogador fazer a conta da porta
+2026-12-20 · C18, proposta de Beto
+
+A receita de Sete Lagoas depende do público. Usar o nível, o placar ou um valor pré-fixado como previsão esconderia o risco. A consulta começa em zero e mostra a parte da banda, viagem, resultado e caixa projetado. As setas permitem avançar de um em um ou saltar até o equilíbrio, a comparação com BH e a lotação. Recusar Dário conserva BH apenas como comparação. Reabrir descarta o cenário anterior para incluir compras feitas na bancada.
+
+Uma venda futura exigirá canhotos identificados. Cortesias ocupam a casa, sem gerar receita. Uma confirmação não paga a viagem novamente. Fora dos testes ainda não existe fonte de vendas para o novo show. A simulação não pode alimentar o acerto.
+
+## D041 · Abafar a guitarra somente quando existe a pista isolada
+2026-12-20 · B10, revisão da D038
+
+A gravação curta tem uma pista de guitarra. A cor da corda ajuda a ler o efeito. O filtro atua sobre o instrumento inteiro depois da alavanca e do ganho. Somar apenas a diferença da guitarra mantém o acompanhamento. Sem o arquivo da guitarra a seleção omite a corda rompida. Se Jô for o alvo, ela repara os dois ataques no próprio ritmo e a guitarra de quem joga continua limpa. Ainda não há uma segunda guitarra isolada para ela.
+
+Na devolução, o aviso lateral segue o alvo confirmado e a resposta fica visível por 1,6 segundo depois do reparo. A mesma frase corre no mesmo tempo e não rende pontos extras. Os dois primeiros ataques restauram o timbre. A recuperação automática termina no início do compasso 12. O filtro usa o relógio do áudio e suaviza a volta em 10 ms para evitar um salto entre amostras. Falta ouvir a gravação no equipamento físico.
+
+## D042 · Manter fora da seleção os efeitos sem suporte musical
+2026-12-20 · B11, poderes em avaliação
+
+Nas 30 chamadas dos dois arranjos, as 120 palhetadas dos compassos 10 e 11 são simples e não têm cauda. Cobrar notas duplas inventaria um segundo ataque simultâneo. Travar uma alavanca que o jogador só pode usar em sustentações gastaria carga sem mudar a frase. Mantemos as medições de pares e o observador do gesto como testes para uma faixa compatível.
+
+Para o protótipo de roubo, uma devolução perfeita pode encontrar o atacante sem carga depois do custo de armar. Cobrar pela defesa que não transferiu nada puniria o jogador por acertar. Nesse cancelamento devolvemos cada custo a quem o pagou até o teto de duas cargas. Um bloqueio normal continua consumindo o ataque. O efeito só deve chegar ao jogo quando o aviso de risco e os saldos de ambos concordarem com o relógio do duelo.

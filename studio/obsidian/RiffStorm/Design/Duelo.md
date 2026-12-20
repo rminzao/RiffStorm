@@ -163,4 +163,10 @@ A composição de quatro rodadas em estudo termina aos 152 s. Nos oito segundos 
 
 ### Palhetada extra na prévia
 
-É a primeira parte do poder 3. Selecione com o direcional e confirme com Triângulo quando tiver carga. Se Jô devolver, a prévia de quatro segundos identifica o alvo e a nota vem marcada com **+**. Toque o botão indicado uma vez. No Fácil ela cai aos 66,5 s. Nos outros níveis cai aos 67,5 s. O erro quebra a sequência e desconta a penalidade do nível uma vez. O acerto melhora o desempenho em dois pontos até o limite de cem. A segunda parte da variação e os demais efeitos do roteiro continuam em estudo. Ver [[Decisoes/Registro]].
+É a primeira parte do poder 3. Selecione com o direcional e confirme com Triângulo quando tiver carga. Se Jô devolver, a prévia de quatro segundos identifica o alvo e a nota vem marcada com **+**. Toque o botão indicado uma vez. No Fácil ela cai aos 66,5 s. Nos outros níveis cai aos 67,5 s. O erro quebra a sequência e desconta a penalidade do nível uma vez. O acerto melhora o desempenho em dois pontos até o limite de cem. A segunda parte da variação segue em estudo. Ver [[Decisoes/Registro]].
+
+### Corda rompida na prévia
+
+No segundo ataque do duelo, selecione **Corda rompida** antes dos 58 s se a gravação incluir a guitarra separada. O alvo final aparece aos 62 s. Quando Jô devolver, o efeito começa aos 66 s. Toque os dois primeiros ataques como de costume. No Fácil, o segundo cai aos 67,5 s. Nos demais níveis, aos 66,5 s. A cor representa uma corda da guitarra virtual. A posição dos botões é a mesma.
+
+Errar mantém o timbre abafado até os 70 s. O erro de ritmo já conta, sem outra penalidade do reparo. Quando o alvo é Jô, o painel acompanha os ataques dela. A gravação tem apenas a guitarra do jogador isolada. O efeito em Jô é visual.
