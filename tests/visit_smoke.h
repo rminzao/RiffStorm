@@ -388,6 +388,14 @@ void testVisit() {
     select(0);
     select(0);
     atTable(Page::Pedal, 78900);
+    auto budget = [&](int left, int arrival) {
+        const auto card = pv::run->panel();
+        check(card.context.find(betimui::money(left)) != string::npos &&
+                  card.detail.find("BH " + betimui::money(left)) != string::npos &&
+                  card.detail.find("Divinópolis " + betimui::money(arrival)) != string::npos,
+              "A projeção da bancada incluiu cachê ou perdeu o transporte");
+    };
+    budget(69900, 61900);
     capture("visita-pedal");
     select(1);
     atTable(Page::Pedal, 69900);
@@ -395,6 +403,9 @@ void testVisit() {
     check(pv::run->desk->visit().hasPedal(), "Pedal ausente");
     handle(Back);
     select(1);
+    atTable(Page::Connector, 69900);
+    budget(67400, 59400);
+    capture("visita-custo-cabo");
     select(1);
     atTable(Page::Connector, 67400);
     capture("visita-conector");
@@ -625,6 +636,9 @@ void testVisit() {
     handle(OK);
     afternoon(2, 59400, false);
     check(pv::run->afternoon->review() == Decision::ExtraLia, "Cobrou um favor inexistente");
+    check(pv::run->panel().continuation.find("abre o pedal") != string::npos,
+          "Lia esqueceu o pedal da banda");
+    capture("visita-lia-pedal");
     handle(Down);
     handle(OK);
     afternoon(1, 59400, false);
@@ -676,6 +690,8 @@ void testVisit() {
     handle(Back);
     afternoon(2, 76900, true);
     select(1);
+    check(pv::run->panel().continuation.find("pedal") == string::npos,
+          "Lia pediu uma peça que a banda não comprou");
     capture("visita-revisao-lia");
     handle(OK);
     afternoon(2, 76900, true);
