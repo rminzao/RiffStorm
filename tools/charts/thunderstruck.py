@@ -25,6 +25,14 @@ def revise(notes, level):
     phrase = [row for row in rows if row[0] < 29600]
     for row, lane in zip(phrase, intro(level), strict=True):
         row[1] = lane
+    # At each position change let the player release the whole grip. The last
+    # attack of a group and the first of the next are ordinary picks.
+    size = (0, 8, 16, 16, 32)[level]
+    if size:
+        for index, note in enumerate(phrase[:4*size]):
+            position = index % size
+            if 0 < position < size-1:
+                note[3:] = [1 if position % 2 else 2]
     smooth(rows, WIDTHS[level])
     return rows
 

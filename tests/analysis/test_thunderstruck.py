@@ -23,6 +23,14 @@ class Charts(ChartChecks, unittest.TestCase):
             self.assertIn(intro[i][1]-intro[i-1][1], (1, 2))
             self.assertIn(intro[i][1]-intro[i+1][1], (1, 2))
 
+    def test_four_optional_phrases(self):
+        for level, name in enumerate(song.LEVELS):
+            size = (0, 8, 16, 16, 32)[level]
+            rows = self.read(name)
+            marked = [(i, row[3]) for i, row in enumerate(rows) if len(row) == 4]
+            self.assertEqual(marked, [(i, 1 if i % 2 else 2) for i in range(size * 4)
+                                      if 0 < i % size < size - 1])
+
     def test_optional_technique_survives_revision(self):
         rows = self.read("insano")
         rows[1][3:], rows[2][3:] = [1], [2]
