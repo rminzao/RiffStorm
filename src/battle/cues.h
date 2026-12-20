@@ -1,0 +1,114 @@
+#pragma once
+#include "duel.h"
+#include <string_view>
+
+namespace battle {
+enum class Device { DualSense, Keyboard };
+enum class CueIcon { None, CrossedArrows, CrackedSpeaker, Riff, Shield, Return };
+
+// The banner belongs to the player's highway. Keep the source view for round,
+// charges, hit counters and accessibility. All text refers to static literals.
+struct Cue {
+    View view;
+    CueIcon icon = CueIcon::None;
+    std::string_view title, name, target, instruction;
+    int remainingMs = 0;
+    bool canArm = false, confirmed = false;
+
+    int seconds() const { return (remainingMs + 999) / 1000; }
+    float edgePixels() const { return view.paused ? 0.f : view.edgePixels; }
+};
+
+// Use the chart onset for an approaching note or held tail, and the audio time
+// for an idle receptor. A late chord keeps its original physical button.
+inline std::string_view buttonLabel(const Duel &duel, Side side, int lane, int noteMs, Device device) {
+    constexpr std::string_view pad[] = {"L2", "L1", "R1", "R2", "X"};
+    constexpr std::string_view keys[] = {"A", "S", "D", "F", "G"};
+    if (lane < 0 || lane >= rhythm::laneCount)
+        return {};
+    int button = duel.mapping(side, noteMs).button[lane];
+    if (button < 0)
+        return {};
+    return device == Device::DualSense ? pad[button] : keys[button];
+}
+
+inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake) {
+    Cue c;
+    c.view = duel.view(Side::Player);
+    const auto &v = c.view;
+    const bool choosing = v.phase == Phase::Arm && v.power == Power::None;
+    const bool mine = v.attacker == Side::Player;
+    const bool incoming = v.target == Side::Player;
+    const int now = duel.time();
+    // Two bars each for defense, confirmed preview and the riff call at 120 BPM.
+    constexpr int phraseMs = 4000;
+    c.confirmed = (v.phase == Phase::Preview && v.warning) || v.active;
+    if (v.target != Side::None)
+        c.target = incoming ? "VOCÊ" : "JÔ";
+
+    switch (choosing && mine && v.charges ? selected : v.power) {
+    case Power::Invert:
+        c.name = "INVERSÃO";
+        c.icon = CueIcon::CrossedArrows;
+        break;
+    case Power::Shake:
+        c.name = "TREMOR";
+        c.icon = CueIcon::CrackedSpeaker;
+        break;
+    case Power::Riff:
+        c.name = "DESAFIO DE RIFF";
+        c.icon = CueIcon::Riff;
+        break;
+    case Power::None:
+        break;
+    }
+
+    if (choosing) {
+        c.canArm = !v.paused && mine && !c.name.empty();
+        c.title = !mine ? "VEZ DE JÔ" : !v.charges ? "SEM CARGA" : "SUA VEZ";
+        if (c.canArm)
+            c.instruction = device == Device::DualSense ? "TRIÂNGULO PARA ARMAR" : "P PARA ARMAR";
+    } else if (v.phase == Phase::Preview && v.defense == Defense::Block) {
+        c.title = mine ? "JÔ BLOQUEOU" : "VOCÊ BLOQUEOU";
+        c.icon = CueIcon::Shield;
+    } else if (v.warning) {
+        if (v.phase == Phase::Arm) {
+            c.title = "PODER ARMADO";
+            c.remainingMs = v.startsAt - 2 * phraseMs - now;
+        } else if (v.phase == Phase::Guard) {
+            c.title = incoming ? "DEFENDA" : "JÔ DEFENDE";
+            c.icon = CueIcon::Shield;
+            c.instruction = incoming ? "ACERTE 2 DE 3" : "2 ACERTOS BLOQUEIAM";
+            c.remainingMs = v.startsAt - phraseMs - now;
+        } else {
+            if (v.defense == Defense::Reverse) {
+                c.title = mine ? "JÔ DEVOLVEU" : "VOCÊ DEVOLVEU";
+                c.icon = CueIcon::Return;
+            } else {
+                c.title = "ALVO CONFIRMADO";
+            }
+            c.remainingMs = v.startsAt - now;
+        }
+    } else if (v.active) {
+        c.title = "EM EFEITO";
+        c.remainingMs = v.endsAt - now;
+        if (v.power == Power::Riff) {
+            if (v.phase == Phase::Impact) {
+                c.title = "CHAMADA";
+                c.remainingMs = v.startsAt + phraseMs - now;
+            } else {
+                c.title = incoming ? "RESPONDA" : "JÔ RESPONDE";
+                c.instruction = incoming ? "ACERTE 3 DE 4" : "3 ACERTOS EM 4";
+            }
+        } else if (incoming) {
+            c.instruction =
+                v.power == Power::Invert ? "SIGA OS BOTÕES INDICADOS" : "ACERTE AS NOTAS MARCADAS";
+        }
+    }
+    if (v.paused) {
+        c.title = "PAUSA";
+        c.instruction = {};
+    }
+    return c;
+}
+} // namespace battle
