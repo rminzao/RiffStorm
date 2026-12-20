@@ -39,14 +39,15 @@ constexpr Difficulty rules[levels] = {{3, 155, 75, 85, 3},
                                       {5, 85, 35, 135, 6},
                                       {5, 65, 26, 160, 7}};
 string scrollLabel(int percent) {
-    return to_string(percent / 100) + "," + (percent % 100 < 10 ? "0" : "") + to_string(percent % 100) +
-           "x";
+    return to_string(percent / 100) + "," + (percent % 100 < 10 ? "0" : "") + to_string(percent % 100) + "x";
 }
 C alpha(C c, int a) {
     c.a = Uint8(clamp(a, 0, 255));
     return c;
 }
-C shade(C c, float f) { return {Uint8(c.r * f), Uint8(c.g * f), Uint8(c.b * f), c.a}; }
+C shade(C c, float f) {
+    return {Uint8(c.r * f), Uint8(c.g * f), Uint8(c.b * f), c.a};
+}
 wstring wide(string s) {
     int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), -1, 0, 0);
     wstring a(n, 0);
@@ -187,9 +188,13 @@ struct Sound {
     void hit(int combo) {
         Lock l(id);
         guitar.duck = 0;
-        if (combo > 0 && combo % 40 == 0) guitar.cheer = 39690;
+        if (combo > 0 && combo % 40 == 0)
+            guitar.cheer = 39690;
     }
-    void cheer() { Lock l(id); guitar.cheer = 39690; }
+    void cheer() {
+        Lock l(id);
+        guitar.cheer = 39690;
+    }
     void whammy(float amount) {
         Lock l(id);
         guitar.bend = exp2f(clamp(amount, -1.f, 1.f) * 2.f / 12.f) - 1.f;
@@ -228,12 +233,13 @@ struct Sound {
             if (pos >= data.size() / 2)
                 playing = false;
             int k = (int)pos;
-            if (playing) guitar.tick();
+            if (playing)
+                guitar.tick();
             float fx = playing ? guitar.audience() : 0.f;
             if (effect > 0) {
-                float time = 1 - effect/6500.f;
-                float a = time * (126.f - 52.f*time);
-                fx += .077f * (sin(a)+.42f*sin(2.09f*a)+.34f*sin(5.11f*a)) * (1-time);
+                float time = 1 - effect / 6500.f;
+                float a = time * (126.f - 52.f * time);
+                fx += .077f * (sin(a) + .42f * sin(2.09f * a) + .34f * sin(5.11f * a)) * (1 - time);
             }
             if (effect > 0)
                 --effect;
@@ -264,7 +270,7 @@ struct Sound {
     }
     void set(vector<float> buf, vector<float> stem = {}) {
         if (!stem.empty() && stem.size() != buf.size()) {
-            check(abs(int(stem.size())-int(buf.size())) <= 8820, "Duração da guitarra incompatível.");
+            check(abs(int(stem.size()) - int(buf.size())) <= 8820, "Duração da guitarra incompatível.");
             stem.resize(buf.size());
         }
         Lock l(id);
@@ -319,7 +325,9 @@ SDL_Texture *menuArt, *setArt, *stage, *halo;
 SDL_GameController *pad = nullptr;
 bool testing = false, quit = false;
 int mx = 0, my = 0;
-Uint64 ticks() { return SDL_GetTicks64(); }
+Uint64 ticks() {
+    return SDL_GetTicks64();
+}
 string message;
 Uint64 expiry = 0;
 void toast(string s, int ms = 2300) {

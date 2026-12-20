@@ -1,6 +1,8 @@
 #pragma once
 #include "base.h"
-void color(C c) { SDL_SetRenderDrawColor(ren, c.r, c.g, c.b, c.a); }
+void color(C c) {
+    SDL_SetRenderDrawColor(ren, c.r, c.g, c.b, c.a);
+}
 void box(float x, float y, float w, float h, C c) {
     if (w <= 0 || h <= 0)
         return;
@@ -13,7 +15,9 @@ void outline(float x, float y, float w, float h, C c) {
     color(c);
     SDL_RenderDrawRectF(ren, &r);
 }
-bool over(int x, int y, int w, int h) { return mx >= x && mx < x + w && my >= y && my < y + h; }
+bool over(int x, int y, int w, int h) {
+    return mx >= x && mx < x + w && my >= y && my < y + h;
+}
 void poly(const vector<SDL_FPoint> &p, C c) {
     SDL_Vertex v[128];
     int idx[384], n = (int)p.size();
@@ -75,8 +79,7 @@ SDL_Texture *art(const wchar_t *path, int alphaFloor = 0) {
         // Alpha test on transparent sprite atlases. Preserve a narrow soft edge.
         vector<Uint32> pixels(w * h);
         for (int y = 0; y < h; y++) {
-            auto row =
-                reinterpret_cast<const Uint32 *>(static_cast<const Uint8 *>(d.Scan0) + y * d.Stride);
+            auto row = reinterpret_cast<const Uint32 *>(static_cast<const Uint8 *>(d.Scan0) + y * d.Stride);
             for (int x = 0; x < w; x++) {
                 int a = int(row[x] >> 24);
                 Uint32 opacity = clamp((a - alphaFloor) * 255 / (245 - alphaFloor), 0, 255);
@@ -90,8 +93,7 @@ SDL_Texture *art(const wchar_t *path, int alphaFloor = 0) {
     bmp.UnlockBits(&d);
     return t;
 }
-void blit(SDL_Texture *t, float x = 0, float y = 0, float w = 1600, float h = 900,
-          SDL_Rect *src = nullptr) {
+void blit(SDL_Texture *t, float x = 0, float y = 0, float w = 1600, float h = 900, SDL_Rect *src = nullptr) {
     SDL_FRect r{x, y, w, h};
     SDL_RenderCopyF(ren, t, src, &r);
 }
@@ -172,7 +174,9 @@ void padScan() {
             if (SDL_IsGameController(i) && (pad = SDL_GameControllerOpen(i)))
                 break;
 }
-bool button(SDL_GameControllerButton b) { return pad && SDL_GameControllerGetButton(pad, b); }
+bool button(SDL_GameControllerButton b) {
+    return pad && SDL_GameControllerGetButton(pad, b);
+}
 bool down(int l) {
     static SDL_Scancode keys[] = {SDL_SCANCODE_A, SDL_SCANCODE_S, SDL_SCANCODE_D, SDL_SCANCODE_F,
                                   SDL_SCANCODE_G};

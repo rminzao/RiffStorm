@@ -9,11 +9,21 @@ vector<float> peaks;
 bool solo = false, loopOn = false, trying = false, scrub = false;
 int loopA, loopB, viewMs = 3600, origin = 0, drag = 0, grab = 0, returnAt, stopAt;
 const int X = 175, W = 1080, Y = 418, H = 68;
-Song &song() { return songs.at(current); }
-int toX(int ms) { return X + int(double(ms - origin) * W / viewMs); }
-int toMs(int x) { return origin + (x - X) * viewMs / W; }
-int width(Note n) { return max(24, n.d * W / viewMs); }
-void centerAt(int ms) { origin = clamp(ms - viewMs / 2, 0, max(0, sound.duration() - viewMs)); }
+Song &song() {
+    return songs.at(current);
+}
+int toX(int ms) {
+    return X + int(double(ms - origin) * W / viewMs);
+}
+int toMs(int x) {
+    return origin + (x - X) * viewMs / W;
+}
+int width(Note n) {
+    return max(24, n.d * W / viewMs);
+}
+void centerAt(int ms) {
+    origin = clamp(ms - viewMs / 2, 0, max(0, sound.duration() - viewMs));
+}
 void locate(int ms) {
     sound.seek(ms);
     centerAt(sound.now());
@@ -25,7 +35,9 @@ void wave() {
         v = max(v, abs(sound.data[i * 2]));
     }
 }
-void restoreLoop() { sound.loop(loopOn ? loopA : 0, loopOn ? loopB : 0); }
+void restoreLoop() {
+    sound.loop(loopOn ? loopA : 0, loopOn ? loopB : 0);
+}
 void load(int i, int d) {
     auto c = songs[i].load(d);
     if (i != current || sound.data.empty() || solo) {
@@ -229,8 +241,9 @@ void importSong(fs::path p = {}) {
     songs = move(v);
     current = -1;
     load(i, diff);
-    toast(ai ? "Guitarra isolada e cinco mapas prontos para revisão." :
-               "Mapa rápido pela mixagem. Use IA/Instalar.cmd para separar a guitarra.", 4500);
+    toast(ai ? "Guitarra isolada e cinco mapas prontos para revisão."
+             : "Mapa rápido pela mixagem. Use IA/Instalar.cmd para separar a guitarra.",
+          4500);
 }
 void zoom(int dir) {
     viewMs = clamp(int(viewMs * (dir > 0 ? .75 : 1.33333)), 600, 20000);
@@ -465,8 +478,8 @@ void draw() {
     outline(15, 255, 1241, 504, alpha(dim, 125));
     small("FAIXA", 84, 272, 15, dim, true);
     box(X, 268, W, 6, shade(dim, .36f));
-    box(X + W * origin / sound.duration(), 265,
-        max(4, W * min(viewMs, sound.duration()) / sound.duration()), 12, cyan);
+    box(X + W * origin / sound.duration(), 265, max(4, W * min(viewMs, sound.duration()) / sound.duration()),
+        12, cyan);
     box(X + W * t / sound.duration() - 2, 259, 4, 23, white);
     txt(solo ? "GUITARRA" : "MIXAGEM", 86, 363, 24, white, true);
     for (int l = 0; l < 5; l++) {
