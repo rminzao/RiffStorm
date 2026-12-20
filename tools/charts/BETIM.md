@@ -4,13 +4,23 @@ Instrumental original para o ensaio B01. A faixa tem duas rodadas de duelo de 16
 
 ## Gerar localmente
 
-Na raiz do repositório, use Python 3.12 com NumPy 2.2.6, SciPy 1.16.3 e SoundFile 0.14.0. Substitua `PASTA_NOVA` por um destino vazio. A importação dos módulos não gera arquivos. A síntese dispensa samples externos, Demucs e reprodução de som.
+Na raiz do repositório, use Python 3.12 com NumPy 2.2.6, SciPy 1.16.3 e SoundFile 0.14.0. A síntese funciona sem samples externos, Demucs ou reprodução de som.
 
-```shell
-python -B tests/analysis/test_betim.py
-python -B tests/analysis/test_betim_audio.py
-python -B tools/charts/betim_audio.py "PASTA_NOVA"
-python -B tools/charts/betim_audio.py "PASTA_NOVA" --verify
+Para preparar um ambiente dedicado no Windows, abra o PowerShell na raiz do projeto. Se você já tem um ambiente compatível, ajuste o caminho do Python nos exemplos.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install numpy==2.2.6 scipy==1.16.3 soundfile==0.14.0
+```
+
+Para testar a síntese sozinha, crie uma pasta que ainda não exista com os comandos abaixo. Para jogar, vá direto à [instalação pessoal no Windows](#instalação-pessoal-nova-no-windows). O instalador gera o instrumental uma vez e organiza as pistas para a campanha.
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+& $python -B tests/analysis/test_betim.py
+& $python -B tests/analysis/test_betim_audio.py
+& $python -B tools/charts/betim_audio.py '.\out\Betim'
+& $python -B tools/charts/betim_audio.py '.\out\Betim' --verify
 ```
 
 A geração já valida a gravação. Use `--verify` para conferir uma pasta existente sem sintetizar novamente. Os testes de áudio usam compassos isolados e FLAC em memória. Com o Python básico, a suíte informa quais módulos faltam e pula apenas os testes de síntese. Use o Python de áudio para executar esses testes. A semente é 20060401. Use o mesmo ambiente de bibliotecas para comparar resultados binários.
@@ -89,8 +99,8 @@ Use o PowerShell na raiz do repositório com uma compilação Release pronta. Aj
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$build = '..\build\win'
-$python = '..\tools\demucs\Scripts\python.exe'
+$build = '.\build'
+$python = '.\.venv\Scripts\python.exe'
 $destino = 'E:\Jogos\RiffStorm-Betim-01'
 
 if (Test-Path -LiteralPath $destino) { throw 'Escolha um destino novo.' }
@@ -100,6 +110,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $build 'cmake_install.cmake'))) {
 New-Item -ItemType Directory -Path $destino | Out-Null
 cmake --install $build --config Release --prefix $destino
 if ($LASTEXITCODE -ne 0) { throw 'Falha na instalação dos aplicativos.' }
+Copy-Item -LiteralPath .\LICENSE -Destination $destino
 
 $musica = Join-Path $destino 'Musicas\Betim'
 $producao = Join-Path $destino 'Producao\Betim'
