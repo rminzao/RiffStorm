@@ -1,10 +1,12 @@
 #pragma once
 #include "chapter.h"
 #include "sqlite.h"
+#include <optional>
 
 namespace career {
 class Store {
     sqlite::Database db;
+    std::optional<State> expected;
 
     void initialize() {
         sqlite::Transaction tx(db);
@@ -12,7 +14,7 @@ class Store {
         const int app = sqlite::scalar(db, "PRAGMA application_id");
         if (version > 1)
             throw std::runtime_error("Esta carreira exige uma versão mais recente do RiffStorm.");
-        if (!version && !app && !sqlite::scalar(db, "SELECT count(*) FROM sqlite_master")) {
+        if (!expected && !version && !app && !sqlite::scalar(db, "SELECT count(*) FROM sqlite_master")) {
             db.exec("CREATE TABLE career_event ("
                     "kind INTEGER PRIMARY KEY CHECK(kind BETWEEN 1 AND 4),"
                     "value INTEGER NOT NULL CHECK(typeof(value)='integer'),"
@@ -32,6 +34,18 @@ class Store {
         // game process can never pay for the same stage a second time.
         sqlite::Transaction tx(db);
         State state = load();
+        // Reopen a running show only against the band that started it. Allow a retry
+        // after an interrupted confirmation if that exact result was already paid.
+        if (expected) {
+            auto target = *expected;
+            v1::apply(target, event, value);
+            if (state == target) {
+                tx.commit();
+                return state;
+            }
+            if (state != *expected)
+                throw std::runtime_error("A carreira mudou durante o show. Reabra a banda.");
+        }
         if (v1::allowed(state, event)) {
             v1::apply(state, event, value);
             sqlite::Statement insert(db, "INSERT INTO career_event(kind,value) VALUES(?1,?2)");
@@ -46,6 +60,11 @@ class Store {
 
   public:
     explicit Store(const std::filesystem::path &path) : db(path) { initialize(); }
+
+    Store(const std::filesystem::path &path, const State &before)
+        : db(path, sqlite::Open::Existing), expected(before) {
+        initialize();
+    }
 
     State load() const {
         State state;

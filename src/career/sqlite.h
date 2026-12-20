@@ -36,6 +36,7 @@ struct Api {
 #define RIFF_SQLITE(name)                                                                                    \
     decltype(&sqlite3_##name) name = library.resolve<decltype(&sqlite3_##name)>("sqlite3_" #name)
     RIFF_SQLITE(open16);
+    RIFF_SQLITE(open_v2);
     RIFF_SQLITE(close_v2);
     RIFF_SQLITE(busy_timeout);
     RIFF_SQLITE(errmsg);
@@ -48,6 +49,8 @@ struct Api {
     RIFF_SQLITE(finalize);
 #undef RIFF_SQLITE
 };
+
+enum class Open { Create, Existing };
 
 class Database {
     friend class Statement;
@@ -63,13 +66,20 @@ class Database {
     }
 
   public:
-    explicit Database(const std::filesystem::path &path) {
+    explicit Database(const std::filesystem::path &path, Open mode = Open::Create) {
         if (path.empty() || path.native().find(L'\0') != std::wstring::npos)
             throw std::invalid_argument("Caminho da carreira inválido.");
-        if (path.has_parent_path())
+        if (mode == Open::Create && path.has_parent_path())
             std::filesystem::create_directories(path.parent_path());
         sqlite3 *raw = nullptr;
-        const int status = api.open16(path.c_str(), &raw);
+        int status;
+        if (mode == Open::Existing) {
+            const auto bytes = path.u8string();
+            status = api.open_v2(reinterpret_cast<const char *>(bytes.c_str()), &raw, SQLITE_OPEN_READWRITE,
+                                 nullptr);
+        } else {
+            status = api.open16(path.c_str(), &raw);
+        }
         handle.reset(raw);
         check(status);
         check(api.busy_timeout(raw, 1500));
