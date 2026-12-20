@@ -57,7 +57,9 @@
 - [x] C23 · Dados. Conferir os vínculos do itinerário ao reabrir cópias e recusar uma cópia com diário pendente sem alterar o original.
 - [x] B13 · Duelo. Reservar uma carga para Curto-circuito, cortar com as duas palhetadas e manter só o bloqueio em caso de falha.
 - [x] P06 · Palco. Liberar a vista da bateria no terceiro tempo, confirmar o modo estático e proteger a leitura dos botões ao alternar o palco.
-- [ ] B14 · Duelo. Conferir a recuperação de Improviso com quatro oportunidades reais, interrupção e limite de desempenho, antes de ativar o poder.
+- [x] C24 · Economia. Mostrar o saldo depois da compra e da viagem e fazer Lia reconhecer o pedal no ensaio da entrada do bis.
+- [x] B14 · Duelo. Armar Improviso no lugar do ataque e conferir recuperação, interrupção e limite nos cinco mapas de Betim.
+- [ ] C25 · Carreira. Em Sabará, emprestar ou guardar o cabo reformado e reconhecer a fita vermelha de Nina em uma ação separada.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

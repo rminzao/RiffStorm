@@ -183,4 +183,15 @@ Toque a frase de carga de 16 a 24 s. Quando a inversão vier, Triângulo ou P re
 
 Compare três opções com o mesmo mapa. Com o corte bem feito, não há inversão e o saldo fica intacto. Com corte perdido, o bloqueio simples ainda evita a inversão. Sem reservar, uma defesa perfeita ainda devolve o golpe. O instante limite de reserva depende da dificuldade e da ajuda. Espere a indicação na tela.
 
-Os compassos 10 e 11 continuam sem acordes reais para o poder de notas duplas. A melodia de recuperação dos compassos 12 e 13 tem quatro ataques em cada nível. O estudo de Improviso ainda não aparece no seletor.
+Os compassos 10 e 11 continuam sem acordes reais para o poder de notas duplas. A melodia de recuperação dos compassos 12 e 13 tem quatro ataques em cada nível. Improviso ocupa o espaço entre Palhetada extra e Corda rompida.
+
+## Improviso na segunda rodada
+
+Com uma carga, parta de Tremor e aperte quatro vezes para a direita na faixa de Betim. Confirme com Triângulo ou P entre 56 e 58 s. Jô pode interromper a recuperação nas duas palhetadas seguintes. Sem corte, acompanhe os quatro espaços no painel direito. O gasto já ocorreu e a sua guitarra ainda precisa tocar.
+
+| Mapa | Entradas em segundos |
+| --- | --- |
+| Fácil | 70 · 71,5 · 72 · 73,5 |
+| Normal até Insano | 70 · 70,5 · 72 · 73,5 |
+
+Aos 74 s, três acertos recuperam até 6 de desempenho e quatro recuperam até 10. O recibo mostra a diferença que coube até 100. A execução comum continua valendo em caso de interrupção. Ver [[Decisoes/Registro]] D059 e D060.

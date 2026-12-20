@@ -94,6 +94,11 @@ a passagem que você fez com Lia.
 Em Sete Lagoas o ensaio ainda termina na portaria. A prévia não
 salva o capítulo 2.
 
+NA BANCADA DE BETIM
+Escolha uma peça para conferir quanto sobra depois da compra e
+da viagem a cada cidade disponível. O dinheiro só sai do caixa
+quando você confirma cada gasto. O cachê ainda depende do show.
+
 FITA DA GARAGEM   /   CONTAGEM
 Recuse todas as datas na mesa e escolha ENSAIAR A FITA. Escolha
 Asfalto curta (cerca de 37 s, sem solo) ou integral (1 min 13 s,
@@ -124,9 +129,9 @@ devolver o ataque por 1 carga. Na inversão, siga os botões nas notas.
 Entre 16 e 24 s e entre 48 e 56 s, acerte 75% da frase para ganhar
 1 carga. Quatro ataques completos seguidos dão mais 1. Limite de 2.
 Use esquerda e direita para escolher inversão, tremor, desafio de
-riff, roubo de carga, palhetada extra ou corda rompida. Entre 56 e
-58 s, aperte P ou Triângulo para atacar com 1 carga. Quadrado ou E
-continua ativando o poder da guitarra.
+riff, roubo de carga, palhetada extra, improviso ou corda rompida.
+Entre 56 e 58 s, aperte P ou Triângulo para usar 1 carga.
+Quadrado ou E continua ativando o poder da guitarra.
 
 Partindo de Tremor, duas vezes para a direita selecionam Roubo de
 carga. Três vezes escolhem Palhetada extra. No roubo, confira os
@@ -134,6 +139,12 @@ dois saldos antes de confirmar. Se a defesa falhar, você leva uma
 carga livre de Jô aos 66 s. Se ela devolver o ataque, você pode
 perder a sua última carga. Se não houver carga livre para roubar,
 cada um recupera o que gastou. Bloqueio simples consome o ataque.
+
+Se o desempenho estiver baixo, tente Improviso. De Tremor, aperte
+quatro vezes para a direita. Use uma carga no lugar do ataque.
+Jô pode cortar a frase. Se ela passar, toque as quatro notas entre
+70 e 74 s. Três acertos recuperam 6 de desempenho e quatro recuperam
+10. O bônus entra no fim da frase, até o limite de 100.
 
 Se Jô devolver a palhetada extra, toque o botão marcado com + na
 hora em que a nota passar pelo alvo. Não precisa segurar. No Fácil

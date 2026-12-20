@@ -131,3 +131,9 @@ Ao conferir um salvamento, somar os eventos na ordem em [[Tecnica/Migracao]]. O 
 Em **Ensaiar a fita**, Nina comenta a duração escolhida. O músico pode testar o corte sem solo ou deixar a gravação seguir até o fim. O selo durante a partida indica qual versão está tocando. Uma derrota oferece nova tentativa. A decisão de enviar a fita para a seleção de Sabará continua em aberto. A visita termina com a saída do jogador.
 
 A simulação financeira de Sete Lagoas confirma que 32 pagantes cobrem a viagem. Com 133, o saldo supera o de BH por R$ 0,50 nas mesmas condições iniciais. São comparações para orientar a decisão antes de assinar. O ensaio não cria uma venda nem paga o valor projetado.
+
+## O dinheiro da peça e a estrada
+
+Na revisão do pedal ou do conector, compare os saldos nas cidades. Com R$ 789 antes da compra, o pedal de R$ 90 deixa R$ 699. Se a indicação for Divinópolis, a banda chegaria com R$ 619. Ao comprar também o conector de R$ 25, restam R$ 674 para BH ou R$ 594 depois de pagar o transporte para Divinópolis. Voltar da revisão descarta só essa intenção de compra.
+
+Ao ensaiar o baixo com Lia em Divinópolis, a fala sobre o pedal depende da compra. A entrada combinada é para o bis em Sabará. O refrão que a banda toca em Divinópolis continua intacto.

@@ -4,10 +4,14 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**43 de 54 tarefas concluídas** · 56 decisões registradas
+**45 de 56 tarefas concluídas** · 60 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D060 · Recuperar sem pontuar a mesma frase duas vezes|D060 · Recuperar sem pontuar a mesma frase duas vezes]]
+- [[Decisoes/Registro#D059 · Dar a Jô um motivo para arriscar a carga|D059 · Dar a Jô um motivo para arriscar a carga]]
+- [[Decisoes/Registro#D058 · Lia já sabe que o pedal está no estojo|D058 · Lia já sabe que o pedal está no estojo]]
+- [[Decisoes/Registro#D057 · Conferir o caixa antes de comprar a peça|D057 · Conferir o caixa antes de comprar a peça]]
 - [[Decisoes/Registro#D056 · Testar caixa e lembrança juntos sem migrar o perfil|D056 · Testar caixa e lembrança juntos sem migrar o perfil]]
 - [[Decisoes/Registro#D055 · Deixar a contagem da bateria visível|D055 · Deixar a contagem da bateria visível]]
 - [[Decisoes/Registro#D054 · Fazer a pausa valer no instante em que foi pedida|D054 · Fazer a pausa valer no instante em que foi pedida]]
@@ -71,7 +75,7 @@ Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 - **C07 · Dados** — Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 - **C05 · Economia** — Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
 - **C19 · Carreira** — Tocar o primeiro contrato depois da viagem. Confirmar o resultado da apresentação e o acerto uma única vez, com bilheteria independente do nível.
-- **B14 · Duelo** — Conferir a recuperação de Improviso com quatro oportunidades reais, interrupção e limite de desempenho, antes de ativar o poder.
+- **C25 · Carreira** — Em Sabará, emprestar ou guardar o cabo reformado e reconhecer a fita vermelha de Nina em uma ação separada.
 - **B01 · Duelo** — Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - **P03 · Direção** — Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 - **C06 · Roteiro** — Rotas internacionais, avião, conflitos, reencontros e finais. Medir horas de campanha, custo de cada rota e efeitos persistentes.

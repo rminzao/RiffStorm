@@ -355,3 +355,27 @@ Ao alternar o palco com F8, o aviso anterior cobria os cinco botões. Na faixa e
 Com duas confirmações, uma falha após o pagamento de Divinópolis permitiu reabrir a cópia com R$ 1.150 e sem saber se Lia passou o som. A prova de transação única em dados descartáveis volta a R$ 800 se a confirmação ainda não ocorreu. Se apenas a resposta se perdeu, o reenvio preserva os R$ 1.150 e a escolha de Lia. O teste usa uma tabela experimental e uma linha de acerto calculada pelas regras existentes.
 
 O adaptador de gravação conjunta continua em um laboratório local separado. A revisão automática recusou sua inclusão no código de carreira por risco de compatibilidade. A reserva de uma cópia depende da identidade física do arquivo. Mesmo uma fotografia SQLite íntegra no mesmo caminho não basta para retomar a gravação. A versão 1 não recebeu mudanças de esquema. Antes de integrar, é preciso testar a restauração em nova reserva e proteger a gravação por versões antigas.
+
+## D057 · Conferir o caixa antes de comprar a peça
+2026-12-20 · C05 e C24
+
+Uma guitarra mais cara precisa competir com o dinheiro da estrada. A revisão da bancada subtrai a peça e, por oferta acessível, o transporte. A viagem gratuita de BH também aparece. Uma data recusada, um conector já instalado ou o favor pendente de Jô conservam seus avisos. A tela lê a mesa atual, sem adiantar cachê ou bilheteria.
+
+Em todas as rotas alcançáveis a compra das duas peças ainda deixa saldo para a viagem. As menores sobras medidas foram R$ 402 em BH, R$ 322 em Divinópolis e R$ 462 em Sete Lagoas. A faixa de preços da prévia permite experimentar os dois itens sem fechar uma praça.
+
+## D058 · Lia já sabe que o pedal está no estojo
+2026-12-20 · C04 e C05
+
+Ao revisar a passagem extra com o pedal comprado, Lia pede para abrir o volume no quatro. A fala vale também se a montagem de Jô já foi resolvida. É o arranjo ensaiado para o possível bis em Sabará. Os dois refrões de Asfalto têm ataque de guitarra no três em todos os níveis e o Fácil nem sempre pede o quatro. Alterar o refrão para forçar a fala apagaria uma nota real. A compra não dispara um efeito automático na gravação de Divinópolis.
+
+## D059 · Dar a Jô um motivo para arriscar a carga
+2026-12-20 · B01 e B14
+
+Com a semente 2019, Jô acerta as duas palhetadas do corte em todos os mapas da prévia. Tentar sempre que houvesse carga tirava a função de recuperação do Improviso. Ao armar, Jô compara a vantagem atual com os 10 pontos máximos do bônus. Se já tiver mais de 10 de vantagem, guarda a carga. Se ainda puder ser alcançada, arrisca uma carga livre enquanto a reserva estiver aberta. A decisão não consulta as próximas notas dela nem do jogador.
+
+O comando do jogador continua válido até o fim do compasso de escolha. A reserva de Jô termina antes da primeira janela adiantada de palhetada. Uma confirmação na última fração do compasso pode escapar do corte. Manter os mesmos limites de entrada dos outros ataques evita que um toque aceito no seletor seja perdido. Conferir em controle físico se essa vantagem recompensa timing ou torna o duelo previsível.
+
+## D060 · Recuperar sem pontuar a mesma frase duas vezes
+2026-12-20 · B14
+
+Improviso custa uma carga e substitui o ataque. Ele não tem alvo para escudo, reversão ou roubo. Só o corte do compasso 6 pode interromper a frase. O julgamento normal de cada grupo continua valendo. No fim do compasso 13 a partida aplica uma única diferença de desempenho ao titular vivo, com teto de 100. Três grupos recuperam até 6 e quatro até 10. A pausa congela o acompanhamento. Não há nota extra, segunda cura de Riff, variação livre ou alteração da música.

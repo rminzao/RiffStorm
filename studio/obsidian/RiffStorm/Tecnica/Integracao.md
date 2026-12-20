@@ -80,3 +80,10 @@ Em jogo.cpp, processe treino antes da entrega da tomada. O término da fita pass
 A prévia ativa o último parâmetro de battle::Match. Em cada ataque de Jô o planejador procura as duas palhetadas e confere a distância até a defesa. Match::nextStep inclui o limite de reserva, as notas e os primeiros instantes de erro. Depois de Groups::advance, a tentativa lê o lote dos dois lados. Duel::settleCut aplica o resultado uma única vez. O HUD consulta o resultado e não altera cargas.
 
 Para reproduzir a falha de foco, dispare a pausa com idade de 1.250 ms quando o áudio estiver em 26.250 ms, com o último julgamento em 25.000 ms e ajuste de tempo zero. input::duelPause deve parar em 25.000 ms. Ao voltar, Match::resume recebe o estado atual de LaneEvents. Esse tratamento é específico do duelo na velocidade normal.
+
+## Projeção e recuperação
+
+- Em workshop_budget.h, budget recebe o Board atual e uma ação de peça. A ausência de uma cidade difere de um transporte gratuito. O painel consulta o modelo sem emitir comandos.
+- Em battle/match.h, a opção de Improviso exige planos válidos de recuperação e corte. O plano usa os grupos existentes na música. A ordem do seletor preserva os atalhos de Roubo, Palhetada extra e Corda rompida.
+- A IA usa improv_choice.h na confirmação. A intenção de corte de Jô permanece privada até os dois julgamentos. O cartão de corte consulta a presença da tentativa mesmo se a interrupção já limpou o poder ativo.
+- A partida aplica o ganho em 74.000 ms. A interface lê o resultado e sai 1,6 s depois. Os testes também carregam a formação longa de laboratório. A lista pública continua usando a gravação curta.
