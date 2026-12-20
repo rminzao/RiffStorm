@@ -16,12 +16,7 @@ inline Panel card(const Visit &v, const Scene &s) {
     auto p = route::card(v.journey().chapter(), v.balance(), v.reputation());
     p.place = s.tapePending() ? "CONTAGEM, MG   •   2006" : "SABARÁ, MG   •   2006";
     p.title = s.tapePending() ? "FITA POR GRAVAR" : "NO CAMARIM";
-    if (v.hasPedal())
-        p.amp = v.hasConnector() ? "PEDAL DE VOLUME   /   CABO REFORMADO" : "PEDAL DE VOLUME";
-    else if (v.hasConnector())
-        p.amp = "CABO COM FITA VERMELHA";
-    else if (v.amp() == career::betim::Amp::Jo)
-        p.amp = v.owesJo() ? "FAVOR A JÔ PENDENTE" : "FAVOR A JÔ PAGO";
+    p.amp = tour::gear::project(v).label;
     if (s.rejectedMemory)
         p.notice = "Ensaio sem salvar. Lembrança incompatível ignorada.";
     else if (s.afternoon == Afternoon::Pending)
@@ -79,8 +74,12 @@ class SabaraReview {
 
   public:
     explicit SabaraReview(const career::betim::events::History &history,
-                          const std::optional<career::betim::festival::Record> &memory = std::nullopt) {
-        const auto s = sabara_ui::story::prepare(history, memory);
+                          const std::optional<career::betim::festival::Record> &memory = std::nullopt,
+                          bool interactiveCable = false) {
+        auto s = sabara_ui::story::prepare(history, memory);
+        // The playable request has its own page after the summary.
+        if (interactiveCable && s.previous)
+            s.cable = {};
         if (!s.visible())
             return;
         const auto v = history.visit().value();

@@ -649,6 +649,63 @@ void testVisit() {
     check(game.notes.front().t == 2000, "O refrão começou sem preparação");
     complete();
     pay(59400, 94400, false);
+    {
+        using CablePage = tour::sabara::cable::Page;
+        using CableChoice = tour::sabara::cable::Choice;
+        auto cablePage = [&](CablePage expected) {
+            check(part(P::Cable) && pv::run->cable, "Faltou a conversa do cabo");
+            const auto &menu = *pv::run->cable;
+            check(menu.page() == expected, "Cabo esperava etapa " + to_string(int(expected)) +
+                                               ", recebeu " + to_string(int(menu.page())));
+            check(menu.history().balance() == 94400 &&
+                      pv::run->show->history().balance() == 94400 &&
+                      pv::run->panel().count() == pv::run->cable->count() &&
+                      pv::run->cursor == 0 && pv::run->cable->returned() == (expected == CablePage::Returned),
+                  "Conversa do cabo afetou o caixa, o menu ou a devolução");
+            intact();
+        };
+        cablePage(CablePage::Offer);
+        capture("visita-emprestar");
+        select(1);
+        cablePage(CablePage::Review);
+        check(pv::run->cable->review() == CableChoice::Keep, "Revisão do estojo");
+        capture("visita-guardar");
+        handle(Back);
+        cablePage(CablePage::Offer);
+        check(!pv::run->cable->choice(), "Fechou sem confirmar o cabo");
+        handle(OK);
+        cablePage(CablePage::Review);
+        check(pv::run->cable->review() == CableChoice::Lend, "Revisão do empréstimo");
+        capture("visita-revisar-cabo");
+        handle(OK);
+        cablePage(CablePage::Offer);
+        handle(OK);
+        handle(Down);
+        SDL_Event cross{};
+        cross.type = SDL_CONTROLLERBUTTONDOWN;
+        cross.cbutton.which = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad));
+        cross.cbutton.button = SDL_CONTROLLER_BUTTON_A;
+        // New batch after leaving the tape and completing the two concerts.
+        focus.nextBatch();
+        dispatch(enter, focus);
+        dispatch(cross, focus);
+        dispatch(enter, focus);
+        cablePage(CablePage::Lent);
+        focus.nextBatch();
+        auto repeat = enter;
+        repeat.key.repeat = 1;
+        dispatch(repeat, focus);
+        select(1);
+        cablePage(CablePage::Lent);
+        check(pv::run->cable->choice() == CableChoice::Lend, "Empréstimo ausente");
+        capture("visita-procurar-cabo");
+        focus.nextBatch();
+        dispatch(cross, focus);
+        cablePage(CablePage::Returned);
+        capture("visita-fita-vermelha");
+        focus.nextBatch();
+        handle(OK);
+    }
     check(screen == Tour && !pv::run, "Fim da viagem ao festival");
     intact();
 

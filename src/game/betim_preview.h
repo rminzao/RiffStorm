@@ -10,6 +10,7 @@
 #include "../ui/contract_settlement.h"
 #include "../ui/sabara.h"
 #include "../ui/sabara_favor.h"
+#include "../ui/sabara_cable.h"
 #include "../ui/garage_tape.h"
 #include "../ui/garage_take_result.h"
 #include "../ui/garage_recording.h"
@@ -23,7 +24,7 @@ using career::itinerary::Plan;
 using career::itinerary::Transport;
 enum class Part {
     Trip, Amp, Scene, Duel, Opening, Receipt, Travel, Festival,
-    Program, ContractSong, Payment, Sabara, Favor, Tape, Take
+    Program, ContractSong, Payment, Sabara, Favor, Cable, Tape, Take
 };
 
 // Keep the actual folder IDs and song indices paired. A repeated ID or
@@ -68,6 +69,7 @@ struct Run {
     setlist::Attempt attempt;
     std::optional<betimui::SabaraReview> review;
     std::optional<sabara::Menu> favor;
+    std::optional<sabara::cable::Menu> cable;
     std::optional<garage::Controller> room;
     garage::Attempt take;
     int beforeTape = 0;
@@ -100,10 +102,14 @@ struct Run {
             auto panel = betimui::sabaraPanel(*review);
             if (review->atSummary() && !favor->finished())
                 betimui::route::choice(panel, 0, "CONVERSAR COM JÔ");
+            else if (review->atSummary() && cable && !cable->finished())
+                betimui::route::choice(panel, 0, "FALAR COM A OUTRA BANDA");
             return panel;
         }
         if (part == Part::Favor)
             return betimui::sabaraFavorPanel(*favor);
+        if (part == Part::Cable)
+            return betimui::sabaraCablePanel(*cable);
         return part == Part::Scene ? betimui::panel(*sequence) : betimui::Panel{};
     }
     void cut(Part next) {
@@ -222,8 +228,11 @@ inline void paymentChoice(int index) {
     auto &r = *run;
     auto &desk = r.show->settlement();
     if (desk.command(index) == settlement::Command::Done) {
-        r.review.emplace(r.show->history(), r.show->record());
         r.favor.emplace(r.show->history(), r.show->record());
+        if (r.favor->finished())
+            r.cable.emplace(*r.favor);
+        const bool ask = r.cable && !r.cable->finished();
+        r.review.emplace(r.show->history(), r.show->record(), ask);
         return r.cut(Part::Sabara);
     }
     if (desk.choose(index))
@@ -234,6 +243,13 @@ inline void paymentChoice(int index) {
 
 inline void sabaraChoice(std::optional<int> index) {
     auto &r = *run;
+    if (r.part == Part::Cable) {
+        if (index ? r.cable->choose(*index) : r.cable->back())
+            r.cursor = 0;
+        if (r.cable->finished())
+            exitPreview();
+        return;
+    }
     if (r.part == Part::Favor) {
         if (index ? r.favor->choose(*index) : r.favor->back())
             r.cursor = 0;
@@ -246,9 +262,13 @@ inline void sabaraChoice(std::optional<int> index) {
     if (r.review->finished()) {
         // Only the explicit summary action opens the encounter.
         // Back on the first page must still leave the rehearsal.
-        if (!index || r.favor->finished())
+        if (!index)
             return exitPreview();
-        r.cut(Part::Favor);
+        if (!r.favor->finished())
+            return r.cut(Part::Favor);
+        if (r.cable && !r.cable->finished())
+            return r.cut(Part::Cable);
+        exitPreview();
     }
 }
 
@@ -366,7 +386,7 @@ inline void afterShow(std::optional<int> row) {
 }
 
 inline void backPanel() {
-    if (run->part == Part::Sabara || run->part == Part::Favor)
+    if (run->part == Part::Sabara || run->part == Part::Favor || run->part == Part::Cable)
         return sabaraChoice(std::nullopt);
     if (run->part == Part::Receipt || run->part == Part::Travel || run->part == Part::Festival)
         return afterShow(std::nullopt);
@@ -392,7 +412,7 @@ inline void choose(int index) {
     }
     if (r.part == Part::Payment)
         return paymentChoice(index);
-    if (r.part == Part::Sabara || r.part == Part::Favor)
+    if (r.part == Part::Sabara || r.part == Part::Favor || r.part == Part::Cable)
         return sabaraChoice(index);
     if (r.part == Part::Trip) {
         r.arrival.emplace(r.history.choose(index ? Transport::LeaveWithBeto : Transport::Van));
