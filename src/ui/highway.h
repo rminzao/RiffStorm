@@ -1,5 +1,6 @@
 #pragma once
 #include "../rhythm/legato.h"
+#include <optional>
 inline constexpr float hitY = 754;
 inline constexpr float skyline = 207;
 float fretWidth(float y) {
@@ -84,7 +85,31 @@ void sustain(int lane, float top, float bottom, C color, int t, bool held, float
         a = b;
     }
 }
-void highway(int t, Song &s, int visualLead = 0, float bend = 0) {
+// A duel pick occupies a verified rest in this lane. Its lifetime comes
+// from Match, so it cannot move the indexes of the recorded song.
+void extraPick(const Note &n, int displayTime) {
+    const int d = n.t - displayTime;
+    if (d > game.horizon() || d < -300)
+        return;
+    const float y = atY(float(d)), x = laneX(n.l, y);
+    if (y > 925)
+        return;
+    const float fade = clamp((y - skyline) / 55, 0.f, 1.f);
+    const float width = fretWidth(y);
+    glow(x, y, width * .64f, width * .32f, alpha(yellow, int(192 * fade)));
+    gem(x, y, width * .323f, paint[n.l], fade);
+    const float top = min(y - width * .16f - 4, hitY - 34) - 29;
+    const float center = laneX(n.l, top + 14);
+    const float label = clamp((top - skyline) / 25, 0.f, 1.f);
+    const float w = min(width * .93f, 70.f);
+    if (label > 0) {
+        box(center - w * .5f, top, w, 28, alpha(yellow, int(255 * label)));
+        txt("+ " + fretLabel(n.l), center, top + 14, 21, alpha(black, int(255 * label)), true, w - 4);
+    }
+}
+
+void highway(int t, Song &s, int visualLead = 0, float bend = 0,
+             std::optional<Note> extra = std::nullopt) {
     const int displayTime = t + visualLead;
     show::draw(t, s, t < game.boost);
     float beat = 60000.f / s.bpm;
@@ -140,6 +165,10 @@ void highway(int t, Song &s, int visualLead = 0, float bend = 0) {
         receptor(l, t);
     for (int i = int(game.notes.size()) - 1; i >= 0; i--) {
         Note n = game.notes[i];
+        if (extra && n.t < extra->t) {
+            extraPick(*extra, displayTime);
+            extra.reset();
+        }
         int d = n.t - displayTime;
         if (d > game.horizon() || d + n.d < -300)
             continue;
@@ -170,6 +199,8 @@ void highway(int t, Song &s, int visualLead = 0, float bend = 0) {
             }
         }
     }
+    if (extra)
+        extraPick(*extra, displayTime);
     for (int l = 0; l < game.lanes; l++) {
         int elapsed = t - game.attack[l];
         if (elapsed >= 0 && (elapsed < 320 || game.end[l] > t))

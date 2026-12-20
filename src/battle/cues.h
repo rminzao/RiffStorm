@@ -4,7 +4,7 @@
 
 namespace battle {
 enum class Device { DualSense, Keyboard };
-enum class CueIcon { None, CrossedArrows, CrackedSpeaker, Riff, Shield, Return };
+enum class CueIcon { None, CrossedArrows, CrackedSpeaker, Riff, Shield, Return, ExtraPick };
 
 // The banner belongs to the player's highway. Keep the source view for round,
 // charges, hit counters and accessibility. All text refers to static literals.
@@ -46,7 +46,8 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake) {
     if (v.target != Side::None)
         c.target = incoming ? "VOCÊ" : "JÔ";
 
-    switch (choosing && mine && v.charges ? selected : v.power) {
+    const auto shown = choosing && mine && v.charges ? selected : v.power;
+    switch (shown) {
     case Power::Invert:
         c.name = "INVERSÃO";
         c.icon = CueIcon::CrossedArrows;
@@ -58,6 +59,10 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake) {
     case Power::Riff:
         c.name = "DESAFIO DE RIFF";
         c.icon = CueIcon::Riff;
+        break;
+    case Power::Difficulty:
+        c.name = "PALHETADA EXTRA";
+        c.icon = CueIcon::ExtraPick;
         break;
     case Power::None:
         break;
@@ -104,6 +109,19 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake) {
             c.instruction =
                 v.power == Power::Invert ? "SIGA OS BOTÕES INDICADOS" : "ACERTE AS NOTAS MARCADAS";
         }
+    }
+    // Only one pick is added to the call. The level, button count and
+    // hit window stay the same. Follow the actual target after a return.
+    if (shown == Power::Difficulty) {
+        if (c.canArm)
+            c.instruction = device == Device::DualSense ? "TRIÂNGULO   /   +1 NOTA NO RIFF DE JÔ"
+                                                        : "P   /   +1 NOTA NO RIFF DE JÔ";
+        else if (v.phase == Phase::Guard)
+            c.instruction = incoming ? "2 DE 3 EVITAM A NOTA" : "JÔ EVITA COM 2 DE 3";
+        else if (v.warning)
+            c.instruction = incoming ? "VEM UMA NOTA EXTRA NO SEU RIFF" : "MAIS UMA NOTA NO RIFF DE JÔ";
+        else if (v.active)
+            c.instruction = incoming ? "SEU RIFF GANHOU UMA NOTA" : "O RIFF DE JÔ GANHOU UMA NOTA";
     }
     if (v.paused) {
         c.title = "PAUSA";

@@ -41,6 +41,14 @@ inline void symbol(battle::CueIcon icon, float x, float y, C tint) {
         oval(x - 13, y + 11, 7, 5, tint);
         oval(x + 7, y + 7, 7, 5, tint);
         break;
+    case CueIcon::ExtraPick:
+        // A single eighth note and plus sign, also readable without colour.
+        oval(x - 11, y + 10, 7, 5, tint);
+        line(-6, 10, -6, -15);
+        line(-6, -15, 2, -9);
+        line(4, 5, 16, 5);
+        line(10, -1, 10, 11);
+        break;
     case CueIcon::Shield:
         for (float sign : {-1.f, 1.f}) {
             line(0, -16, sign * 14, -10);
@@ -78,7 +86,7 @@ inline void edges(const battle::Cue &c, int now) {
 // The host calls this after highway() and before its pause menu. The 1600x900
 // canvas leaves x446..1272 above the skyline free of metadata and artwork.
 inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int playerHp, int rivalHp,
-                        bool returnPower = true) {
+                        bool returnPower = true, bool extraAvailable = true) {
     using namespace battle;
     const Device device = pad ? Device::DualSense : Device::Keyboard;
     const Cue c = cue(duel, device, selected);
@@ -100,7 +108,11 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
                               : "Devolução desligada. Ative com P na pausa.",
                   800, 158, 20, white, true, 636);
         } else {
-            txt("INVERSÃO    /    TREMOR    /    DESAFIO DE RIFF", 800, 111, 28, yellow, true, 636);
+            if (extraAvailable)
+                txt("INVERSÃO   /   TREMOR   /   DESAFIO DE RIFF   /   PALHETADA EXTRA", 800, 111, 23, yellow,
+                    true, 636);
+            else
+                txt("INVERSÃO    /    TREMOR    /    DESAFIO DE RIFF", 800, 111, 28, yellow, true, 636);
             small(pad ? "Escolha com esquerda ou direita e arme com Triângulo."
                       : "Use as setas para escolher e P para armar.",
                   800, 158, 20, white, true, 636);
@@ -120,7 +132,8 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
 
     box(464, 80, 672, 106, alpha(black, 234));
     symbol(c.icon, 498, 111, tint);
-    txt(string(c.name), 685, 111, 34, tint, true, 251);
+    const Power shown = c.canArm ? selected : v.power;
+    txt(string(c.name), 685, 111, shown == Power::Difficulty ? 30 : 34, tint, true, 251);
     if (c.canArm) {
         for (float side : {-1.f, 1.f}) {
             const float x = 685 + side * 149;
@@ -206,12 +219,12 @@ inline void drawDuelResult(bool won, bool tied, int playerHp, int rivalHp, int p
         reason = "Mesmo desempenho, ataques completos e perfeitos";
     small(reason, 800, 565, 22, byHits || byPerfect ? yellow : white, true, 760);
     if (visiting) {
-        small(tied ? "Repita a disputa. A banda mantém o acordo do camarim."
-                   : won ? "Você decide quem abre o sábado. O cachê vem depois do show."
-                         : "Jô ficou com o sábado. A Fita Isolante toca domingo às 16h.",
+        small(tied  ? "Repita a disputa. A banda mantém o acordo do camarim."
+              : won ? "Você decide quem abre o sábado. O cachê vem depois do show."
+                    : "Jô ficou com o sábado. A Fita Isolante toca domingo às 16h.",
               800, 610, 22, cyan, true, 760);
-        chip(417, 660, 365, 72, string(pad ? "X    " : "ENTER    ") + (tied ? "REVANCHE" : "CONTINUAR"),
-             true, 30);
+        chip(417, 660, 365, 72, string(pad ? "X    " : "ENTER    ") + (tied ? "REVANCHE" : "CONTINUAR"), true,
+             30);
         chip(818, 660, 365, 72, pad ? "CÍRCULO    SAIR DO ENSAIO" : "ESC    SAIR DO ENSAIO", false, 27);
         return;
     }

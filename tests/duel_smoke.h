@@ -60,6 +60,7 @@ void testDuel() {
     sound.run(false);
     check(screen == Play && !rehearsal->duel.view(Side::Player).paused, "Retomar duelo");
     // Deliberately miss all three guards in the first round to inspect the mirror.
+    bool defend = false;
     size_t i = 0;
     auto until = [&](int ms) {
         while (i < game.notes.size() && game.notes[i].t <= ms) {
@@ -67,7 +68,7 @@ void testDuel() {
             rehearsal->step(t - 20, {});
             rhythm::Keys keys{};
             while (i < game.notes.size() && game.notes[i].t == t) {
-                if (t < 28000 || t >= 30000)
+                if (defend || t < 28000 || t >= 30000)
                     keys[game.button(game.notes[i].l, t)] = true;
                 ++i;
             }
@@ -119,6 +120,73 @@ void testDuel() {
     shot("duelo-derrota");
     handle(Back);
     check(screen == Setlist && !rehearsal && prefs == before && !tour::pending, "Retorno do duelo");
+    // A complete first guard and the existing 2019 tape return the extra
+    // pick to L1 in the Insano second round. Tap it through the SDL queue.
+    diff = 4;
+    returnPower = false;
+    defend = true;
+    for (bool press : {true, false}) {
+        i = 0;
+        handle(Pause);
+        sound.run(false);
+        check(screen == Play && rehearsal && rehearsal->extraAvailable(), "Mapa sem palhetada extra");
+        until(56500);
+        sound.seek(56500);
+        handle(Right);
+        handle(Right);
+        rehearsal->step(56500, game.held);
+        check(rehearsal->selected == battle::Power::Difficulty, "Seleção de dificuldade");
+        if (press)
+            frame(56500, "duelo-selecao-extra");
+        handle(Triangle);
+        until(61999);
+        check(!rehearsal->extraNote(Side::Player) && !rehearsal->extraNote(Side::Rival),
+              "Palhetada antes da devolução");
+        until(62000);
+        const auto extra = rehearsal->extraNote(Side::Player);
+        check(extra && extra->l == 1 && extra->t == 67500 && !extra->d &&
+                  !rehearsal->extraNote(Side::Rival), "Palhetada na pista errada");
+        if (press)
+            frame(62000, "duelo-previa-extra");
+        until(66900);
+        rehearsal->step(67000, {});
+        if (press) {
+            frame(67000, "duelo-palhetada");
+            handle(Pause);
+            check(screen == Paused && rehearsal->extraNote(Side::Player) == extra, "Pausa perdeu a extra");
+            handle(Pause);
+            sound.run(false);
+        }
+        const int misses = game.mistakes, streak = game.combo, count = game.hits;
+        const int health = game.hp, score = game.score, attacks = rehearsal->attacks(Side::Player);
+        const int end = press ? extra->t : extra->t + game.window() + 1;
+        if (press) {
+            SDL_Event shoulder{};
+            shoulder.type = SDL_CONTROLLERBUTTONDOWN;
+            shoulder.cbutton.which = 42;
+            shoulder.cbutton.button = SDL_CONTROLLER_BUTTON_LEFTSHOULDER;
+            shoulder.common.timestamp = SDL_GetTicks();
+            laneEvents.push(shoulder, 42);
+        }
+        sound.seek(end);
+        handle(Pause);
+        check(screen == Paused && !rehearsal->extraNote(Side::Player) &&
+                  game.mistakes == misses + !press && game.combo == (press ? streak + 1 : 0) &&
+                  game.hits == count && game.score == score && rehearsal->attacks(Side::Player) == attacks + press &&
+                  game.hp == (press ? min(100, health + 2) : health - rhythm::rules[diff].penalty),
+              "Julgamento duplicado ou ausente na palhetada");
+        check(game.msg == (press ? "EXTRA PERFEITA!" : "PERDEU A EXTRA") && !extraFeedback(),
+              "Feedback da palhetada repetido");
+        handle(Pause);
+        sound.run(false);
+        frame(end + 60, press ? "duelo-extra-acerto" : "duelo-extra-erro");
+        rehearsal->step(end + 60, {});
+        until(80000);
+        update();
+        check(screen == Results && prefs == before, "Poder alterou recordes");
+        handle(Back);
+        check(screen == Setlist && !rehearsal, "Fim da rodada extra");
+    }
     handle(OK);
     sound.run(false);
     check(screen == Play && !rehearsal && game.button(0, 34000) == 0, "Partida comum");

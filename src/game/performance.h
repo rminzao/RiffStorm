@@ -50,7 +50,7 @@ void reset() {
     hitAt = lastVoice = -5000;
 }
 
-void update(int t, int hits, int bpm, bool vibration) {
+void update(int t, int hits, int bpm, bool vibration, bool extraHit = false) {
     if (!pad || testing) {
         stop();
         return;
@@ -62,7 +62,8 @@ void update(int t, int hits, int bpm, bool vibration) {
     lastRead = now;
     bool lifted = device.read(pad, ms);
     bool sustain = std::any_of(game.end, game.end + 5, [t](int e) { return e > t && e >= 0; });
-    if (game.hits > hits)
+    const int attacks = game.hits - hits + int(extraHit);
+    if (attacks > 0)
         hitAt = t;
     if (options[Tilt] && lifted && t >= 0)
         game.activate(t);
@@ -112,8 +113,8 @@ void update(int t, int hits, int bpm, bool vibration) {
         float pick = std::clamp(1 - (t - hitAt) / 90.f, 0.f, 1.f);
         audio.left = std::min(.29f, music * .002f + heart * .22f + pick * .08f);
         audio.right = std::min(.29f, guitar * .0035f + pick * .21f + (sustain ? .035f : 0.f));
-    } else if (game.hits != hits || (pulse && pulse != lastPulse)) {
-        int strength = std::min(3, game.hits - hits);
+    } else if (attacks > 0 || (pulse && pulse != lastPulse)) {
+        int strength = std::min(3, attacks);
         SDL_GameControllerRumble(pad, Uint16(5000 * strength + 15500 * heart),
                                  Uint16(8500 * strength + 4400 * heart), pulse ? 60 : 43);
     }

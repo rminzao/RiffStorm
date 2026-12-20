@@ -42,10 +42,13 @@ def run(src, root, song, visit=False):
     if not (root / "teste-jogo.txt").read_text(encoding="utf8").strip().endswith(expected):
         raise RuntimeError("Teste incompleto")
     names = ("duelo-lista", "duelo-intro", "duelo-pausa", "duelo-defesa", "duelo-aviso",
-                 "duelo-espelho", "duelo-inversao", "duelo-escolha", "duelo-final", "duelo-derrota")
+                 "duelo-espelho", "duelo-inversao", "duelo-escolha", "duelo-final", "duelo-derrota",
+                 "duelo-selecao-extra", "duelo-previa-extra", "duelo-palhetada", "duelo-extra-acerto",
+                 "duelo-extra-erro")
     if visit:
         names = tuple("visita-" + label for label in ("capitulo", "perua", "caixa", "camarim",
-                      "contagem", "lia", "vitoria", "horario", "nina", "abertura", "acerto"))
+                      "contagem", "lia", "vitoria", "horario", "nina", "abertura", "acerto",
+                      "bancada", "sinuca", "contrato", "aceite", "pedal", "conector", "recusa", "garagem"))
     for name in names:
         if (root / (name + ".bmp")).stat().st_size < 1600 * 900 * 3:
             raise RuntimeError("Captura incompleta " + name)

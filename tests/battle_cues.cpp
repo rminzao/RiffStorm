@@ -2,13 +2,122 @@
 #include <iostream>
 #include <stdexcept>
 
+#include "../src/battle/variation.h"
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <string>
+#include <tuple>
+#include <vector>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#ifdef small
+#undef small
+#endif
+#pragma comment(lib, "gdi32.lib")
+#endif
+
+// Draw with the client's layout and GDI fonts but no SDL or sound.
+namespace {
+using std::clamp;
+using std::string;
+using std::to_string;
+enum C { white, black, red, yellow, cyan, dim };
+constexpr C paint[] = {red, white, cyan, yellow, white};
+constexpr float skyline = 207, hitY = 754;
+bool pad = false;
+int overlays = 0, checks = 0;
+float laneX(float, float) {
+    return 0;
+}
+C shade(C c, float) {
+    return c;
+}
+C alpha(C c, int) {
+    return c;
+}
+void box(double, double, double, double, C) {
+}
+void outline(double, double, double, double, C) {
+}
+void stroke(double, double, double, double, double, C) {
+}
+void tape(double, double, double, double) {
+}
+void oval(double, double, double, double, C) {
+}
+
+struct Size {
+    int w, h;
+};
+struct Bounds {
+    string text;
+    int x, y, w, h;
+};
+std::vector<Bounds> drawn;
+std::map<std::tuple<string, int, bool>, Size> widths;
+Size measure(const string &text, int size, bool heavy) {
+    auto key = std::tuple{text, size, heavy};
+    if (auto found = widths.find(key); found != widths.end())
+        return found->second;
+    Size result{0, size};
+#ifdef _WIN32
+    const auto n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.c_str(), -1, nullptr, 0);
+    if (n <= 1)
+        throw std::runtime_error("Invalid UTF-8");
+    std::wstring word(n, L'\0');
+    MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.c_str(), -1, word.data(), n);
+    auto dc = CreateCompatibleDC(nullptr);
+    auto font = CreateFontW(-2 * size, 0, 0, 0, heavy ? 400 : 700, heavy, 0, 0, DEFAULT_CHARSET, 0, 0,
+                            ANTIALIASED_QUALITY, 0, heavy ? L"Impact" : L"Segoe UI");
+    auto old = SelectObject(dc, font);
+    SIZE extent{};
+    const bool measured = font && old && GetTextExtentPoint32W(dc, word.c_str(), n - 1, &extent);
+    SelectObject(dc, old);
+    DeleteObject(font);
+    DeleteDC(dc);
+    if (!measured)
+        throw std::runtime_error("GDI measurement failed");
+    result = {int((extent.cx + size + 1) / 2), int((extent.cy + 5) / 2)};
+#endif
+    widths.emplace(key, result);
+    return result;
+}
+
+void txt(const string &text, int x, int y, int size, C, bool center, int maxW = 1600, bool heavy = true) {
+    const auto [w, h] = measure(text, size, heavy);
+    if (w > maxW)
+        throw std::runtime_error(text + " too wide: " + to_string(w) + " > " + to_string(maxW));
+    x -= center ? w / 2 : 0;
+    y -= h / 2;
+    if (x < 464 || x + w > 1136 || y < 12 || y + h > 186)
+        throw std::runtime_error("Outside duel banner: " + text);
+    for (const auto &prev : drawn) {
+        if (x < prev.x + prev.w && x + w > prev.x && y < prev.y + prev.h && y + h > prev.y)
+            throw std::runtime_error("Overlap: " + text + " / " + prev.text);
+    }
+    drawn.push_back({text, x, y, w, h});
+}
+void small(const string &text, int x, int y, int size, C c, bool center, int maxW) {
+    txt(text, x, y, size, c, center, maxW, false);
+}
+void chip(int, int, int, int, const string &, bool, int) {
+}
+} // namespace
+
+#include "../src/ui/duel_hud.h"
+
 namespace {
 using namespace battle;
 using J = rhythm::Judgement;
 constexpr Side player = Side::Player, rival = Side::Rival;
-constexpr Device pad = Device::DualSense, keyboard = Device::Keyboard;
+constexpr Device dualSense = Device::DualSense, keyboard = Device::Keyboard;
 
 void check(bool ok, const char *message) {
+    ++checks;
     if (!ok)
         throw std::runtime_error(message);
 }
@@ -16,7 +125,7 @@ void check(bool ok, const char *message) {
 Cue at(Duel &d, int ms) {
     check(d.advance(ms), "Clock rejected");
     auto view = d.view(player);
-    auto c = cue(d, pad);
+    auto c = cue(d, dualSense);
     check(d.time() == ms && c.view == view && d.view(player) == view, "Presentation changed play");
     return c;
 }
@@ -29,7 +138,7 @@ Duel charged(int level, int shift = 0, int intensity = 100) {
                                  {16000, 16250, 16500, 16750},
                                  {16000, 16250, 16500, 16750}};
     Options options{level, intensity, true};
-    Duel d(options, options, 2);
+    Duel d(options, options, shift >= 64000 ? 4 : 2);
     for (int t : stamps[level])
         for (auto side : {player, rival})
             check(d.judge(side, t + shift, J::Good), "Charge rejected");
@@ -43,7 +152,7 @@ void labels(const Duel &d, int level, Side side, int stamp, bool invert) {
     constexpr std::string_view letters[] = {"A", "S", "D", "F", "G"};
     int lanes = rhythm::rules[level].lanes;
     for (int i = -1; i <= rhythm::laneCount; ++i) {
-        auto p = buttonLabel(d, side, i, stamp, pad);
+        auto p = buttonLabel(d, side, i, stamp, dualSense);
         auto k = buttonLabel(d, side, i, stamp, keyboard);
         if (i < 0 || i >= lanes) {
             check(p.empty() && k.empty(), "Inactive lane labelled");
@@ -57,10 +166,10 @@ void labels(const Duel &d, int level, Side side, int stamp, bool invert) {
 void boundaries(int level, int shift) {
     auto d = charged(level, shift);
     const auto from = shift ? player : rival, to = shift ? rival : player;
-    auto turn = cue(d, pad, Power::Invert);
+    auto turn = cue(d, dualSense, Power::Invert);
     check(turn.canArm == (from == player) && turn.view.attacker == from, "Wrong arm prompt");
     check(d.attack(from, Power::Invert), "Arm rejected");
-    auto armed = cue(d, pad);
+    auto armed = cue(d, dualSense);
     check(armed.title == "PODER ARMADO" && !armed.canArm && !armed.confirmed && armed.name == "INVERSÃO" &&
               armed.icon == CueIcon::CrossedArrows && armed.remainingMs == 2000,
           "Armed cue");
@@ -125,28 +234,138 @@ void defense(int level, int shift) {
 void choiceAndPause() {
     Duel empty({}, {}, 2);
     check(at(empty, 15999).title.empty(), "Intro prompt");
-    check(!at(empty, 56000).canArm && cue(empty, pad).title == "SEM CARGA", "No charge prompt");
+    check(!at(empty, 56000).canArm && cue(empty, dualSense).title == "SEM CARGA", "No charge prompt");
     check(at(empty, 58000).title.empty(), "Unarmed effect");
     check(at(empty, 80000).title.empty(), "Stale finish");
     auto d = charged(2, 32000);
-    auto command = cue(d, pad, Power::Riff);
+    auto command = cue(d, dualSense, Power::Riff);
     check(command.name == "DESAFIO DE RIFF" && command.instruction == "TRIÂNGULO PARA ARMAR" &&
-              cue(d, keyboard).instruction == "P PARA ARMAR" && !cue(d, pad, Power::None).canArm,
+              cue(d, keyboard).instruction == "P PARA ARMAR" && !cue(d, dualSense, Power::None).canArm,
           "Wrong control");
     d.pause();
-    check(!cue(d, pad).canArm && cue(d, pad).instruction.empty(), "Armed during pause");
+    check(!cue(d, dualSense).canArm && cue(d, dualSense).instruction.empty(), "Armed during pause");
     d.resume();
     auto timeout = d;
     check(at(timeout, 57999).canArm && !at(timeout, 58000).canArm, "Arm limit");
     check(d.attack(player, Power::Riff), "Player riff");
     check(at(d, 62900).remainingMs == 3100, "Preview");
     d.pause();
-    check(!d.advance(67000) && cue(d, pad).title == "PAUSA" && cue(d, pad).remainingMs == 3100,
+    check(!d.advance(67000) && cue(d, dualSense).title == "PAUSA" && cue(d, dualSense).remainingMs == 3100,
           "Countdown drift");
     d.resume();
     check(at(d, 66000).title == "CHAMADA" && at(d, 69999).remainingMs == 1, "Call");
     check(at(d, 70000).title == "JÔ RESPONDE" && at(d, 73999).remainingMs == 1, "Reply");
     check(at(d, 74000).title.empty(), "Stale riff");
+}
+
+bool visible(std::string_view word) {
+    return std::any_of(drawn.begin(), drawn.end(),
+                       [&](const auto &field) { return field.text.find(word) != string::npos; });
+}
+
+void inspect(const Duel &duel, bool available = true) {
+    for (bool controller : {false, true}) {
+        pad = controller;
+        drawn.clear();
+        ++overlays;
+        const auto state = cue(duel, controller ? dualSense : keyboard, Power::Difficulty);
+        showduel::drawDuelHud(duel, Power::Difficulty, 100, 17, true, available);
+        if (state.view.paused) {
+            check(!visible("PALHETADA"), "Cue drawn over pause");
+        } else if (state.view.phase == Phase::Intro) {
+            check(visible("PALHETADA EXTRA") == available && visible("DESAFIO DE RIFF"), "Wrong intro");
+        } else {
+            check(visible("PALHETADA EXTRA") == !state.name.empty(), "Missing extra pick");
+            if (!state.title.empty())
+                check(visible(state.title), "Missing phase");
+            if (!state.instruction.empty())
+                check(visible(state.instruction), "Instruction lost");
+            if (!state.target.empty())
+                check(visible("ALVO   " + string(state.target)), "Wrong target label");
+        }
+        check(!visible("SEGURE") && !visible("640") && !visible("NÍVEL"), "Unsupported hold or level");
+    }
+}
+
+void extraPick(int level, int shift) {
+    auto d = charged(level, shift);
+    const bool second = (shift / Duel::roundMs) % 2 != 0;
+    const auto from = second ? player : rival, to = second ? rival : player;
+    const int start = 34000 + shift;
+    const auto choice = cue(d, dualSense, Power::Difficulty);
+    check(choice.canArm == second && choice.title == (second ? "SUA VEZ" : "VEZ DE JÔ"),
+          "New selection timing");
+    if (second) {
+        check(choice.name == "PALHETADA EXTRA" && choice.icon == CueIcon::ExtraPick &&
+                  choice.instruction.starts_with("TRIÂNGULO") &&
+                  cue(d, keyboard, Power::Difficulty).instruction.starts_with("P   /"),
+              "Selection prompts");
+    }
+    inspect(d);
+    check(d.attack(from, Power::Difficulty), "Extra pick rejected");
+    const auto armed = at(d, 25999 + shift);
+    check(armed.remainingMs == 1 && armed.icon == CueIcon::ExtraPick &&
+              armed.target == (second ? "JÔ" : "VOCÊ") && armed.instruction.find("RIFF") != string::npos,
+          "Armed target");
+    inspect(d);
+    const auto guard = at(d, 26000 + shift);
+    check(guard.remainingMs == 4000 && guard.icon == CueIcon::Shield && !guard.confirmed &&
+              guard.instruction.find("2 DE 3") != string::npos,
+          "Defense timing");
+    inspect(d);
+
+    auto defended = d;
+    check(defended.judge(to, (level ? 28000 : 27500) + shift, J::Assisted) &&
+              defended.judge(to, 28500 + shift, J::Good),
+          "Two defense attacks");
+    auto blocked = defended;
+    const auto stopped = at(blocked, 30000 + shift);
+    check(stopped.icon == CueIcon::Shield && stopped.target.empty() && !stopped.confirmed &&
+              stopped.instruction.empty() && stopped.title == (second ? "JÔ BLOQUEOU" : "VOCÊ BLOQUEOU"),
+          "Extra survived block");
+    inspect(blocked);
+    check(at(blocked, start).title.empty(), "Stale blocked impact");
+    check(defended.advance(29560 + shift) && defended.judge(to, 29500 + shift, J::Perfect), "Third attack");
+
+    for (bool reverse : {false, true}) {
+        auto match = reverse ? defended : d;
+        const auto target = reverse ? from : to;
+        check(!at(match, 29999 + shift).confirmed, "Premature variation");
+        const auto warning = at(match, 30000 + shift);
+        check(warning.confirmed && warning.remainingMs == 4000 && warning.view.target == target &&
+                  warning.icon == (reverse ? CueIcon::Return : CueIcon::ExtraPick) &&
+                  warning.instruction.find(target == player ? "SEU RIFF" : "RIFF DE JÔ") != string::npos,
+              "Preview");
+        inspect(match);
+        match.pause();
+        check(!match.advance(start) && cue(match, dualSense).remainingMs == 4000 &&
+                  cue(match, dualSense).instruction.empty(),
+              "Pause drift");
+        inspect(match);
+        match.resume();
+        check(at(match, start - 1).remainingMs == 1, "Short warning");
+        const auto impact = at(match, start);
+        check(impact.remainingMs == 4000 && impact.view.active && impact.confirmed &&
+                  impact.icon == CueIcon::ExtraPick && impact.view.target == target &&
+                  impact.instruction.find(target == player ? "SEU RIFF" : "RIFF DE JÔ") != string::npos,
+              "Impact target");
+        inspect(match);
+        labels(match, level, target, start, false);
+        const rhythm::Chart call{
+            {start, 0, 0}, {start + (level ? 500 : 1500), 1, 0}, {start + 2000, 2, 0}, {start + 3500, 1, 0}};
+        const auto version = shift >= 64000 ? Arrangement::Stage : Arrangement::Rehearsal;
+        const auto plan = planVariation(call, level, shift / Duel::roundMs, version);
+        check(plan && plan->extra().t == start + (level ? 1500 : 500) && !plan->extra().d &&
+                  plan->previewMs() == start - 4000 && plan->endMs() == start + 4000,
+              "Variation out of sync");
+        check(at(match, plan->extra().t).view.active && at(match, start + 3999).remainingMs == 1,
+              "Cut short");
+        const auto done = at(match, start + 4000);
+        check(!done.confirmed && done.target.empty() && done.title.empty() && done.name.empty() &&
+                  done.instruction.empty(),
+              "Stale variation");
+        inspect(match);
+    }
 }
 
 void accessibility() {
@@ -159,7 +378,7 @@ void accessibility() {
               "Edge intensity");
         labels(d, 2, player, 34000, false);
         d.pause();
-        check(!cue(d, pad).edgePixels(), "Motion in pause");
+        check(!cue(d, dualSense).edgePixels(), "Motion in pause");
         d.resume();
         check(at(d, 34999).remainingMs == 1 && at(d, 35000).title.empty(), "Stale shake");
     }
@@ -167,7 +386,7 @@ void accessibility() {
     check(riff.attack(rival, Power::Riff), "Riff");
     auto response = at(riff, 38000);
     check(response.title == "RESPONDA" && response.instruction == "ACERTE 3 DE 4", "Riff instruction");
-    check(riff.fail(player) && cue(riff, pad).title.empty(), "Stale failure");
+    check(riff.fail(player) && cue(riff, dualSense).title.empty(), "Stale failure");
 }
 } // namespace
 
@@ -179,9 +398,17 @@ int main() {
                 defense(level, shift);
             }
         }
+        Duel intro;
+        check(intro.advance(7000), "Intro timing");
+        inspect(intro);
+        inspect(intro, false);
+        for (int level = 0; level < rhythm::levels; ++level)
+            for (int shift : {0, 32000, 64000, 96000})
+                extraPick(level, shift);
         choiceAndPause();
         accessibility();
-        std::cout << "Battle cues OK: 5 levels, 2 turns, preview, guard, return, pause and controls\n";
+        std::cout << "Battle cues OK: " << overlays << " overlays, " << widths.size() << " labels, " << checks
+                  << " checks\n";
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';
         return 1;

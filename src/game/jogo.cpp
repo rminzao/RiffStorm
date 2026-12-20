@@ -117,12 +117,32 @@ void editor() {
     check((INT_PTR)ShellExecuteW(nullptr, L"open", exe.c_str(), arg.c_str(), nullptr, SW_SHOW) > 32,
           "Não foi possível abrir RiffStormEditor.exe");
 }
+// Show only the newest judgement when a frame spans several attacks.
+// A late pause can flush inputs here before the regular update loop.
+bool extraFeedback() {
+    const auto hit = rehearsal->lastExtra(battle::Side::Player);
+    if (!hit || hit->resolvedAt() <= game.last)
+        return false;
+    game.last = hit->resolvedAt();
+    if (hit->penalty) {
+        game.tint = red;
+        game.msg = "PERDEU A EXTRA";
+        sound.mistake(2);
+        return false;
+    }
+    game.tint = hit->result == rhythm::Judgement::Perfect ? yellow : cyan;
+    game.msg = hit->result == rhythm::Judgement::Perfect ? "EXTRA PERFEITA!" : "ACERTOU A EXTRA!";
+    sound.hit(game.combo);
+    return true;
+}
+
 void pauseRound(int eventAge = 0) {
     if (rehearsal) {
         // Process presses and power commands received before Options or focus loss.
         // Do not sample a replacement device after a disconnect.
         laneEvents.advance(*rehearsal, sound.now() - offset - eventAge, SDL_GetTicks() - eventAge,
                            laneEvents.keyboardHeld, laneEvents.padHeld);
+        extraFeedback();
         rehearsal->pause();
     } else {
         laneEvents.advance(game, sound.now() - offset - eventAge, SDL_GetTicks() - eventAge,
@@ -673,10 +693,11 @@ void draw() {
     if (screen == Setlist)
         setlist();
     if (screen == Play || screen == Paused)
-        highway(sound.now() - offset, song(), videoOffset, performance::whammyAmount);
+        highway(sound.now() - offset, song(), videoOffset, performance::whammyAmount,
+                rehearsal ? rehearsal->extraNote(battle::Side::Player) : std::nullopt);
     if (screen == Play && rehearsal)
         showduel::drawDuelHud(rehearsal->duel, rehearsal->selected, game.hp, rehearsal->opponent().hp,
-                              returnPower);
+                              returnPower, rehearsal->extraAvailable());
     if (screen == Play && rehearsal && tour::preview::run) {
         const auto &sequence = tour::preview::run->sequence->sequence();
         const int ms = sound.now() - offset;
@@ -796,11 +817,13 @@ void update() {
     }
     int t = sound.now() - offset;
     int before = game.hits;
-    if (rehearsal)
+    bool extraHit = false;
+    if (rehearsal) {
         laneEvents.advance(*rehearsal, t, SDL_GetTicks(), input::keyboard(), input::controller(pad));
-    else
+        extraHit = extraFeedback();
+    } else
         laneEvents.advance(game, t, SDL_GetTicks(), input::keyboard(), input::controller(pad));
-    performance::update(t, before, song().bpm, vibration);
+    performance::update(t, before, song().bpm, vibration, extraHit);
     sound.presence(game.combo, game.boost > t);
     if (rehearsal) {
         if (tour::preview::run && !sound.active() && sound.now() + 1 < sound.duration() &&
