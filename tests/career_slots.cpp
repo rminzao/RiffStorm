@@ -103,7 +103,10 @@ void isolation(const Fixture &f) {
     fs::resize_file(last, 33);
     const auto truncated = bytes(last);
     require(s.preview(0) == upgrade && !s.exists(0), "Preview did not skip truncated backup");
-    require(s.restore(0) == upgrade && bytes(last) == truncated, "Did not skip damaged latest checkpoint");
+    reject([&] { s.restore(0, done); }, "Restored an older checkpoint without a new confirmation");
+    require(!s.exists(0) && bytes(last) == truncated, "Lost newer checkpoint on rejected restore");
+    require(s.restore(0, upgrade) == upgrade && bytes(last) == truncated,
+            "Did not skip damaged latest checkpoint");
     require(fs::remove(s.path(0)), "Remove upgraded fixture");
     sqlite::Database(snapshots / "03-guitarra.sqlite3").exec("PRAGMA user_version=77");
     require(s.preview(0) == garage && !s.exists(0), "Preview did not skip future backup");
@@ -144,7 +147,9 @@ void damagedCheckpoint(const Fixture &f) {
     require(fs::remove(primary), "Remove temporary primary");
     require(s.preview(2) == state && !s.exists(2), "Preview restored without permission");
     fs::resize_file(file, 0);
-    require(!s.preview(2) && !s.hasBackup(2), "Empty copy presented as a new career");
+    require(!s.hasBackup(2), "Invalid files counted as usable");
+    reject([&] { s.preview(2); }, "Invalid copy presented as a vacant slot");
+    reject([&] { s.restore(2, state); }, "Confirmed an invalidated preview");
     reject([&] { s.restore(2); }, "Empty copy restored");
     require(!s.exists(2) && !fs::file_size(file), "Empty backup or missing primary modified");
 }
@@ -207,6 +212,25 @@ void linkedSlots(const Fixture &f) {
     require(bytes(first) == source && bytes(target / "01-decisao.sqlite3") == old,
             "Another band's data changed");
 }
+void changedAfterPreview(const Fixture &f) {
+    const auto &s = f.slots;
+    const auto primary = s.path(2);
+    const auto file = primary.parent_path() / "Backups" / "01-decisao.sqlite3";
+    const auto rehearsal = Store(primary).choose(Choice::Rehearse);
+    require(s.checkpoint(2) && fs::remove(primary), "Prepare confirmation test");
+    const auto shown = s.preview(2).value();
+    require(shown == rehearsal, "Initial preview");
+    sqlite::Database(file, sqlite::Open::Existing).exec("UPDATE career_event SET value=2 WHERE kind=1");
+    const auto replacement = bytes(file);
+    reject([&] { s.restore(2, shown); }, "Confirmed a different choice at the same milestone");
+    require(!s.exists(2) && bytes(file) == replacement, "Rejected preview changed the source or destination");
+    const auto confirmed = s.preview(2).value();
+    require(confirmed.choice == Choice::Promote && s.restore(2, confirmed) == confirmed,
+            "Fresh confirmation failed");
+    const auto restored = bytes(primary);
+    reject([&] { s.restore(2, confirmed); }, "Confirmed restore overwrote an existing primary");
+    require(bytes(primary) == restored && bytes(file) == replacement, "Duplicate restore changed files");
+}
 } // namespace
 
 int main() {
@@ -217,6 +241,7 @@ int main() {
         protectedPrimary(f);
         damagedCheckpoint(f);
         linkedSlots(f);
+        changedAfterPreview(f);
         f.cleanup();
         require(!fs::exists(f.root), "Temporary files left behind");
         std::cout << "Career slots OK: preview, blocked paths, isolated bands, recovery and replay\n";

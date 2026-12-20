@@ -44,11 +44,13 @@ class Slots {
 
     // Prefer progress order to file modification times. A corrupt or foreign
     // checkpoint is never edited, and an older valid one is still usable.
-    std::optional<Checkpoint> latest(int index) const {
+    std::optional<Checkpoint> latest(int index, bool reportDamage) const {
+        bool foundFile = false;
         for (int mark = 4; mark > 0; --mark) {
             const auto file = checkpointPath(index, mark);
             if (!backup_detail::databaseExists(file))
                 continue;
+            foundFile = true;
             try {
                 const auto state = backup_detail::inspect(file);
                 if (milestone(state) == mark)
@@ -59,7 +61,21 @@ class Slots {
                 continue;
             }
         }
+        if (reportDamage && foundFile && !exists(index))
+            throw std::runtime_error(
+                "Há arquivos desta banda, mas nenhuma cópia válida. A vaga foi preservada.");
         return std::nullopt;
+    }
+
+    State restoreChecked(int index, const State *expected) const {
+        const auto destination = primary(index);
+        backup_detail::requireUnused(destination);
+        const auto backup = latest(index, true);
+        if (!backup)
+            throw std::runtime_error("Nenhuma cópia válida para esta banda.");
+        if (expected && backup->state != *expected)
+            throw std::runtime_error("A cópia mudou. Confira os dados da banda novamente.");
+        return restoreBackup(backup->file, destination, backup->state);
     }
 
   public:
@@ -76,12 +92,12 @@ class Slots {
     bool exists(int index) const { return backup_detail::databaseExists(primary(index)); }
 
     std::optional<State> preview(int index) const {
-        if (const auto copy = latest(index))
+        if (const auto copy = latest(index, true))
             return copy->state;
         return std::nullopt;
     }
 
-    bool hasBackup(int index) const { return preview(index).has_value(); }
+    bool hasBackup(int index) const { return latest(index, false).has_value(); }
 
     State load(int index) const {
         const auto file = primary(index);
@@ -113,13 +129,7 @@ class Slots {
         return true;
     }
 
-    State restore(int index) const {
-        const auto destination = primary(index);
-        backup_detail::requireUnused(destination);
-        const auto backup = latest(index);
-        if (!backup)
-            throw std::runtime_error("Nenhuma cópia válida para esta banda.");
-        return restoreBackup(backup->file, destination);
-    }
+    State restore(int index) const { return restoreChecked(index, nullptr); }
+    State restore(int index, const State &expected) const { return restoreChecked(index, &expected); }
 };
 } // namespace career

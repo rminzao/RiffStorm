@@ -108,6 +108,20 @@ void collisions(const Fixture &f) {
     require(a == bytes(f.original) && b == bytes(f.backup), "Existing file changed");
 }
 
+void changedBeforePublication(const Fixture &f) {
+    const State displayed = Store(f.original).choose(Choice::Rehearse);
+    const State changed = Store(f.backup).choose(Choice::Promote);
+    const auto original = bytes(f.original), replacement = bytes(f.backup);
+    // Exercise the final guard directly. This path does not call Slots::latest.
+    reject([&] { restoreBackup(f.backup, f.restored, displayed); }, "Staged another band's history");
+    require(!fs::exists(f.restored) && fs::is_empty(f.restored.parent_path()),
+            "Published or leaked staged file");
+    require(original == bytes(f.original) && replacement == bytes(f.backup),
+            "Stale confirmation changed a file");
+    require(restoreBackup(f.backup, f.restored, changed) == changed, "New confirmation failed");
+    require(Store(f.restored, changed).load() == changed, "Restored state differs from confirmation");
+}
+
 void protectedPaths(const Fixture &f) {
     Store(f.original).choose(Choice::Promote);
     const auto before = bytes(f.original);
@@ -186,6 +200,7 @@ int main() {
         isolated(roundTrip);
         isolated(liveWal);
         isolated(collisions);
+        isolated(changedBeforePublication);
         isolated(protectedPaths);
         isolated(damaged);
         std::cout

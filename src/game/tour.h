@@ -94,7 +94,7 @@ bool settle(bool confirmed = false) {
                 offerRestore = true;
                 return false;
             }
-            saves.restore(profile);
+            saves.restore(profile, band);
         }
         band = career::Store(savePath(), band).finish(gig, game.pct(), game.failed);
         pending = false;
@@ -136,7 +136,7 @@ void handle(Action action, int direction) {
     if (recovery) {
         if (action == OK) {
             try {
-                profiles().restore(profile);
+                profiles().restore(profile, band);
             } catch (const std::exception &) {
                 enter();
                 throw;

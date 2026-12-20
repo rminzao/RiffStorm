@@ -45,7 +45,7 @@ inline void snapshot(const fs::path &source, const fs::path &staged) {
 
 // A preview must never initialize a missing database or acquire the writer lock.
 // Validate the header, pages and event order in one read-only transaction.
-inline State inspect(const fs::path &file) {
+template <class Visitor> inline State inspect(const fs::path &file, Visitor visit) {
     sqlite::Api api;
     auto db = connect(api, file, SQLITE_OPEN_READONLY);
     if (api.exec(db.get(), "BEGIN", nullptr, nullptr, nullptr) != SQLITE_OK)
@@ -87,11 +87,19 @@ inline State inspect(const fs::path &file) {
     State state;
     auto events = query("SELECT kind,value FROM career_event ORDER BY kind");
     int status;
-    while ((status = api.step(events.get())) == SQLITE_ROW)
-        v1::apply(state, v1::Event(integer(events.get(), 0)), integer(events.get(), 1));
+    while ((status = api.step(events.get())) == SQLITE_ROW) {
+        const auto kind = v1::Event(integer(events.get(), 0));
+        const int value = integer(events.get(), 1);
+        v1::apply(state, kind, value);
+        visit(kind, value);
+    }
     if (status != SQLITE_DONE)
         throw std::runtime_error("Falha ao ler o histórico da carreira.");
     return state;
+}
+
+inline State inspect(const fs::path &file) {
+    return inspect(file, [](v1::Event, int) {});
 }
 
 // Inspect the directory entry itself, including dangling links. Check ancestors
@@ -183,7 +191,7 @@ class Staging {
     }
 };
 
-inline State copyNew(const fs::path &source, const fs::path &destination) {
+inline State copyNew(const fs::path &source, const fs::path &destination, const State *expected = nullptr) {
     if (destination.filename().empty() || !databaseExists(source))
         throw std::invalid_argument("Arquivo de origem ausente ou caminho de cópia inválido.");
     requireUnused(destination);
@@ -196,6 +204,10 @@ inline State copyNew(const fs::path &source, const fs::path &destination) {
     if (!databaseExists(staged.file))
         throw std::runtime_error("A cópia temporária desapareceu.");
     const State state = inspect(staged.file);
+    // The backup may have changed after selection. Compare the snapshot being
+    // published, not just the file that was inspected in the menu.
+    if (expected && state != *expected)
+        throw std::runtime_error("A cópia mudou. Confira os dados da banda novamente.");
     if (Store(staged.file, state).load() != state)
         throw std::runtime_error("O estado da cópia diverge da carreira.");
     if (!databaseExists(source) || !databaseExists(staged.file))
@@ -214,5 +226,10 @@ inline State createBackup(const std::filesystem::path &save, const std::filesyst
 
 inline State restoreBackup(const std::filesystem::path &backup, const std::filesystem::path &save) {
     return backup_detail::copyNew(backup, save);
+}
+
+inline State restoreBackup(const std::filesystem::path &backup, const std::filesystem::path &save,
+                           const State &expected) {
+    return backup_detail::copyNew(backup, save, &expected);
 }
 } // namespace career
