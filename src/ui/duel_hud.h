@@ -1,6 +1,7 @@
 #pragma once
 #include "../battle/cues.h"
 #include "../battle/riff_preview.h"
+#include "../battle/riff_response.h"
 
 // Include after partida.h. The stage, highway and menu overlays belong to the host.
 namespace showduel {
@@ -139,10 +140,11 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
                         bool returnPower = true, bool extraAvailable = true, bool stringAvailable = false,
                         bool stealAvailable = false, bool cutting = false, bool improvAvailable = false,
                         const std::optional<battle::RiffPreview> &riff = std::nullopt,
-                        bool guardLost = false) {
+                        bool guardLost = false,
+                        const std::optional<battle::RiffResponse> &response = std::nullopt) {
     using namespace battle;
     const Device device = pad ? Device::DualSense : Device::Keyboard;
-    const Cue c = cue(duel, device, selected, stringAvailable, stealAvailable, improvAvailable, guardLost);
+    Cue c = cue(duel, device, selected, stringAvailable, stealAvailable, improvAvailable, guardLost);
     const auto &v = c.view;
     box(464, 12, 672, 64, alpha(black, 230));
     musician(478, "VOCÊ", playerHp, v.charges, cyan);
@@ -229,6 +231,31 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
             stroke(x, 111, x - side * 10, 122, 4, white);
         }
     }
+    const bool reply = v.power == Power::Riff && v.phase == Phase::Response;
+    // Only the player's own response can replace this prompt. The squares
+    // still come from completed attacks, and HP settles after the phrase.
+    if (reply && v.active && v.target == Side::Player && response) {
+        switch (response->goal) {
+        case RiffGoal::Open:
+            if (response->restOnThree) {
+                c.title = "TRÊS VAZIO";
+                c.instruction = "META   3 DE 4";
+            }
+            break;
+        case RiffGoal::Pending:
+            c.title = "TOQUE PENDENTE";
+            c.instruction = "META   3 DE 4";
+            break;
+        case RiffGoal::Met:
+            c.title = "META ATINGIDA";
+            c.instruction = v.replyHits == 4 ? "4 DE 4" : "3 DE 4";
+            break;
+        case RiffGoal::OutOfReach:
+            c.title = "META PERDIDA";
+            c.instruction = "NOTAS VALEM PONTOS";
+            break;
+        }
+    }
     txt(string(c.title), 949, 111, 25, white, true, 200);
     if (c.seconds())
         txt(to_string(c.seconds()) + " s", 1092, 111, 32, tint, true, 67);
@@ -238,7 +265,6 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
     if (!c.target.empty())
         small("ALVO   " + string(c.target), 566, 158, 19, white, true, 172);
     const bool guard = v.phase == Phase::Guard && c.icon != CueIcon::Improv;
-    const bool reply = v.power == Power::Riff && v.phase == Phase::Response;
     if (guard || reply) {
         small(string(c.instruction), 815, 158, 19, white, true, 276);
         int hits = guard ? v.guardHits : v.replyHits;

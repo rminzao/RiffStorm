@@ -152,19 +152,20 @@ void layout(const CutCue &card) {
         widest[i] = std::max(widest[i], labels[i].w);
 }
 
-CutCue inspect(const CutAttempt &attempt, const Duel &d, int reserved = 0) {
+CutCue inspect(const CutAttempt &attempt, const Duel &d, int reserved = 0, bool buffered = false) {
     const auto before = d.view(Side::Player);
     check(!cutCue(attempt, d).visible(), "Unexpected opt-in");
-    const auto card = cutCue(attempt, d, true, reserved);
+    const auto card = cutCue(attempt, d, true, reserved, false, false, buffered);
     layout(card);
-    auto padCard = cutCue(attempt, d, true, reserved, true);
+    auto padCard = cutCue(attempt, d, true, reserved, true, false, buffered);
     layout(padCard);
     if (card.status == "P   /   1 CARGA EM RISCO") {
         check(padCard.status == "TRIÂNGULO   /   1 CARGA EM RISCO", "Missing gamepad hint");
         padCard.status = card.status;
     }
     check(card == padCard, "Input hint changed unrelated content");
-    check(card == cutCue(attempt, d, true, reserved) && before == d.view(Side::Player),
+    check(card == cutCue(attempt, d, true, reserved, false, false, buffered) &&
+              before == d.view(Side::Player),
           "Drawing changed state");
     check(!card.visible() || (!stealPreviewCue(d, true).visible() && !stealCue(d.lastSteal(), d).visible()),
           "Two cards in the same slot");
@@ -200,6 +201,7 @@ void offers(const CutWindow &plan, int level, Arrangement version) {
           "Late attack reopened reservation");
     check(d.attack(attacker, Power::Steal), "Arm steal");
     const auto card = inspect(attempt, d);
+    check(card == inspect(attempt, d, 0, true), "Early input cannot replace an offer");
     check(card.visible() == mine &&
               (!mine || (card.title == "CURTO-CIRCUITO" && card.detail == "VERDE   /   VERMELHA" &&
                          card.status == "P   /   1 CARGA EM RISCO" &&
@@ -241,6 +243,22 @@ void result(const CutWindow &plan, int level, Arrangement version, bool first, b
     const int early = plan.notes[0].t - plan.reserveUntil;
     const int defenseOpens = plan.defenseAt - early;
     const int stamp = plan.notes[0].t;
+    // A touched button has no group verdict until the nominal pick. Pass
+    // the same wait signal on both sides to verify that Jô stays private.
+    auto waitForPick = [&](int now, const CutCue &ordinary) {
+        check(d.advance(now) && !attempt.advance(now), "Waiting for the nominal pick");
+        const auto waiting = inspect(attempt, d, 1, true);
+        auto expected = ordinary;
+        if (mine)
+            expected.instruction = "Toque recebido. Aguarde.";
+        check(waiting == expected && inspect(attempt, d, 1) == ordinary, "Pending input or rival leak");
+        d.pause();
+        check(!inspect(attempt, d, 1, true).visible(), "Input visible during pause");
+        d.resume();
+        check(inspect(attempt, d, 1, true) == waiting, "Input lost on resume");
+    };
+    if (first)
+        waitForPick(stamp - early, pending);
     const int at = stamp + (first ? 0 : early + 1);
     const std::array one{GroupResult{plan.defender, stamp, at, first ? J::Good : J::Passed, false}};
     check(d.advance(at) && !attempt.advance(at, one), "Only one judgment");
@@ -253,6 +271,10 @@ void result(const CutWindow &plan, int level, Arrangement version, bool first, b
     const auto shield = cue(d, Device::DualSense);
     check(shield.icon == CueIcon::Shield && !shield.confirmed && !shield.view.guardHits, "Guard unaffected");
 
+    if (second) {
+        waitForPick(plan.notes[1].t - std::min(70, early), partial);
+        waitForPick(plan.notes[1].t - 1, partial);
+    }
     // No event for the second miss. Only the actual deadline can resolve it.
     const int end = second ? plan.notes[1].t : plan.expiresAt;
     check(d.advance(end - 1) && !attempt.advance(end - 1) && inspect(attempt, d) == partial,
@@ -264,6 +286,7 @@ void result(const CutWindow &plan, int level, Arrangement version, bool first, b
           "Future result leaked");
     check(d.advance(end), "Duel at outcome");
     const auto card = inspect(attempt, d);
+    check(card == inspect(attempt, d, 1, true), "Stale input hid a verdict");
     check(card.visible() && card.player == mine && card.title == (success ? "CORTE CERTO" : "CORTE FALHOU"),
           "Wrong owner or result");
     check(card.status == (success ? "2 DE 2 ACERTOS" : "1 CARGA GASTA"), "Wrong cost");

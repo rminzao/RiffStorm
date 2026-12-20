@@ -19,7 +19,7 @@ struct CutCue {
 // three ordinary guard marks; release this slot before their first onset.
 [[nodiscard]] inline CutCue cutCue(const battle::CutAttempt &attempt, const battle::Duel &duel,
                                    bool enabled = false, int alreadyReserved = 0, bool gamepad = false,
-                                   bool improvising = false) {
+                                   bool improvising = false, bool pending = false) {
     using namespace battle;
     if (!enabled || attempt.paused())
         return {};
@@ -85,6 +85,7 @@ struct CutCue {
             : gamepad ? "TRIÂNGULO   /   1 CARGA EM RISCO"
                       : "P   /   1 CARGA EM RISCO",
             !trying                 ? "Só perde a carga se errar o corte."
+            : pending               ? "Toque recebido. Aguarde."
             : attempt.hits() == 1   ? "1 de 2 acertos. Falta uma."
             : attempt.misses() == 1 ? "Uma passou. Siga o riff."
                                     : "Acerte as 2 notas do corte.",
