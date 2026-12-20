@@ -12,6 +12,11 @@ BAR = 4 * BEAT
 ROUND_STARTS = (8 * BAR, 24 * BAR)
 DURATION = 40 * BAR
 WIDTHS = (3, 4, 5, 5, 5)
+META = {
+    "titulo": "Deixa o três vazio", "artista": "RiffStorm",
+    "audio": "musica.flac", "bpm": BPM, "duracao_ms": 82000,
+    "solos": [[34000, 42000], [66000, 74000]],
+}
 
 
 def _motif(level, bar):

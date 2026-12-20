@@ -27,11 +27,7 @@ STEMS = ("guitarra", "baixo", "bateria")
 LEVELS = ("facil", "medio", "dificil", "especialista", "insano")
 SEED = 20060401
 SCALE = (40, 43, 45, 47, 50)  # E minor pentatonic
-META = {
-    "titulo": "Deixa o três vazio", "artista": "RiffStorm",
-    "audio": "musica.flac", "bpm": betim.BPM, "duracao_ms": 82000,
-    "solos": [[34000, 42000], [66000, 74000]],
-}
+META = betim.META
 
 
 @dataclass(frozen=True)
