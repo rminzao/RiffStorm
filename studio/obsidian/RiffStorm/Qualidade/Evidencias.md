@@ -4,17 +4,18 @@
 
 ## Windows x64, configuração Release
 
-Os testes de integração de jogo e editor foram executados em Release. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 33 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
 ## Biblioteca local
 
-Os 45 mapas completaram a simulação com a faixa correspondente, cinco dificuldades por música. As gravações pessoais ficam fora do repositório.
+Os 50 mapas completaram a simulação com a faixa correspondente, cinco dificuldades por música. As gravações pessoais ficam fora do repositório.
 
 | Música | Fácil | Normal | Difícil | Expert | Insano |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Asfalto | 85 | 153 | 212 | 279 | 353 |
+| Deixa o três vazio | 102 | 123 | 144 | 165 | 228 |
 | Hit Me With Your Best Shot | 183 | 249 | 561 | 777 | 974 |
 | Like a Stone | 151 | 217 | 304 | 416 | 427 |
 | Na Sua Estante | 208 | 295 | 823 | 1008 | 1227 |
@@ -33,6 +34,12 @@ Em Thunderstruck, Na Sua Estante, Slow Ride, School’s Out e Hit Me With Your B
 A abertura de Thunderstruck no Insano contém 120 gestos marcados nos 256 ataques avaliados. O teste comparou ligados e toques convencionais. A captura abaixo usa uma frase curta do editor para conferir as setas.
 
 ![[Qualidade/Quadros/Ligados.png]]
+
+## Ensaio de Betim
+
+Deixa o três vazio passou pelo leitor do jogo e pelo teste de partida nas cinco dificuldades. A faixa tem 82 segundos, com 3616200 amostras por canal a 44100 Hz em FLAC estéreo de 24 bits. A soma inteira das três pistas reproduziu a mixagem. O pico do conjunto chegou a 0,91. A menor amplitude RMS de guitarra nas janelas de 95 ms dos 172 ataques foi de 0,088985. Conferimos o silêncio no terceiro tempo e a mudança de lado das chamadas. A avaliação musical por escuta ainda está pendente.
+
+No ensaio automatizado de duas rodadas, a carga recebe um resultado por acorde. Testamos defesa e resposta em cada nível. Com semente 2006, o replay independente de Jô foi comparado em intervalos de 5 e 311 ms. A execução em tela contra Jô continua pendente. Consulte [[Design/Duelo]] para os critérios de controle e resultado.
 
 ## Quadro do palco e áudio
 

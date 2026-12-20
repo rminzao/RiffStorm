@@ -4,10 +4,14 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**12 de 22 tarefas concluídas** · 15 decisões registradas
+**15 de 25 tarefas concluídas** · 19 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D019 · Confirmar o mesmo marco mostrado ao jogador|D019 · Confirmar o mesmo marco mostrado ao jogador]]
+- [[Decisoes/Registro#D018 · Separar a gravação de ensaio da execução do duelo|D018 · Separar a gravação de ensaio da execução do duelo]]
+- [[Decisoes/Registro#D017 · Ensaiar a viagem sem mudar o banco do jogador|D017 · Ensaiar a viagem sem mudar o banco do jogador]]
+- [[Decisoes/Registro#D016 · Julgar uma frase pelo ataque completo|D016 · Julgar uma frase pelo ataque completo]]
 - [[Decisoes/Registro#D015 · Reservar quatro segundos para a defesa em Betim|D015 · Reservar quatro segundos para a defesa em Betim]]
 - [[Decisoes/Registro#D014 · Separar as bandas e proteger o cachê|D014 · Separar as bandas e proteger o cachê]]
 - [[Decisoes/Registro#D013 · Mostrar o baterista acima da pista|D013 · Mostrar o baterista acima da pista]]

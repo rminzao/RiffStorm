@@ -26,6 +26,9 @@
 - [ ] C04 · Roteiro. Escrever ramificações do primeiro contrato, cachê, equipe e repercussão do show da garagem. Voltar a escolhas antigas depois de várias cidades.
 - [ ] C05 · Economia. Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
 - [x] B02 · Roteiro. Definir o primeiro duelo em Betim, seus ataques, defesas, escolhas e consequências em [[Design/Duelo]].
+- [x] B03 · Ritmo. Exercitar as duas rodadas de Betim com defesa e sem defesa nos cinco níveis, validar os temporizadores e proteger a carga dos acordes.
+- [x] C08 · Dados. Simular os desfechos da garagem e do bar com os dois transportes sem alterar o banco do jogador.
+- [x] M05 · Música. Compor Deixa o três vazio, conferir as pistas isoladas e validar a faixa com cinco mapas na lista local.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

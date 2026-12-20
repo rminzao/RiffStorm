@@ -140,3 +140,24 @@ Escolher frases que comecem e acabem entre grupos completos. Uma sustentação j
 3. Conferir bloqueio, devolução, interrupção e roubo sem carga. Simular duas tentativas de devolução do mesmo ataque. A segunda não pode gerar carga ou nova inversão.
 4. Testar a pausa no três, a resposta no quatro e uma reprise com queda de quadros. O julgamento e o aviso precisam seguir o áudio. Repetir o desempate com empate exato.
 5. Reabrir a carreira depois de cada decisão, antes de receber o cachê e depois da revanche. Verificar a memória de Nina e Lia, o equipamento, os convites, a data e a ausência de pagamento em duplicidade.
+
+## Integração do ensaio de Betim
+
+**Estado atual** — A grade de 120 BPM, o replay de Jô e as regras de carga, inversão, tremor, resposta e defesa já existem em código. O ensaio cobre duas rodadas em 80 segundos. Ainda falta ligar esses componentes às telas, ao áudio e aos comandos da partida. A cena completa de quatro rodadas continua em planejamento. Ver [[Decisoes/Registro]] e [[Qualidade/Evidencias]].
+
+| Prazo na música | Jô ataca | Jogador ataca |
+| --- | --- | --- |
+| Ganhar cargas | 16 até 24 s | 48 até 56 s |
+| Armar um poder | 24 até 26 s | 56 até 58 s |
+| Defender | 28, 28,5 e 29,5 s | 60, 60,5 e 61,5 s |
+| Confirmar o alvo após a defesa | 30 s | 62 s |
+| Aplicar o efeito | 34 até 38 s | 66 até 70 s |
+| Responder ao riff | 38 até 42 s | 70 até 74 s |
+| Fechar a rodada | 48 s | 80 s |
+
+O instante final de cada intervalo já pertence à próxima etapa. No Fácil, antecipar só a primeira nota de defesa para 27,5 ou 59,5 s. O tremor dura no máximo um segundo. No Fácil, basta acertar o primeiro ataque para interrompê-lo, pois o segundo chega depois desse prazo.
+
+1. **Entrada e pausa** — Em `jogo.cpp`, separar o ensaio da lista de músicas ao iniciar `play()`. Em `handle()`, reservar Triângulo ou P para confirmar o poder na vez do jogador. Debitar uma carga por confirmação aceita. Impedir o salto de introdução durante o duelo. Manter Quadrado ou E no poder normal. Pausa e desconexão congelam os dois músicos.
+2. **Julgamento** — Em `update()`, ligar `LaneEvents::advance` a `Round::step` e avançar Jô pelo mesmo tempo de áudio calibrado. Consolidar um resultado por ataque em `Duel::judge`. Testar acorde parcial e defesa aos 29,56 s antes de resolver o alvo aos 30 s. Preservar a ajuda e a penalidade reduzida da nota invertida.
+3. **Pista** — Em `highway()`, mostrar símbolo, nome, alvo e contagem acima do horizonte. Reservar quatro segundos inteiros com o alvo confirmado, inclusive na devolução. Conferir as etiquetas físicas das notas e dos alvos nos cinco níveis. Com movimento desligado, usar bordas estáticas.
+4. **Resultado** — Sair pelo resultado próprio do ensaio antes de `tour::result()` e da gravação de `recordID()`. Testar vitória, derrota por desempenho, falha e abandono. Os dois recordes, com e sem ajuda, o caixa e as dívidas devem permanecer iguais. O ensaio não paga cachê nem desconta a perua.

@@ -45,9 +45,18 @@ Planejar pelo menos dois recortes independentes por agente antes de iniciar o pr
 
 | Frente | Primeiro recorte | Próxima entrega independente | Reposição |
 | --- | --- | --- | --- |
-| Mapas | Introdução de Thunderstruck | Estrofes de Pitty, depois Slow Ride | School's Out, Best Shot e Asfalto |
-| Núcleo | Técnicas opcionais, sem mudar as triplas da DLL | Testes de soltura e recuperação em várias cadências | Recuperação e migração de carreira C03 |
-| Palco e vistoria | Validação silenciosa da cena de 6200 ms | Revisão da câmera com o quadro existente | Testes de integração entre editor e jogo |
-| Integração | Persistência das técnicas e visualização na pista | Edição das técnicas e trecho jogável | Conferir biblioteca, atualizar cofre e publicar |
+| Música | Conferir os cinco mapas de Deixa o três vazio e as duas rodadas de ensaio | Relacionar cada um dos ataques a uma palhetada na guitarra isolada | Preparar a terceira e quarta rodadas e uma coda em grade de teste, sem refazer o áudio até aprovar os tempos |
+| Núcleo | Reconstituir os quatro eventos antigos em memória | Conferir o saldo e os marcos por leitura de um único snapshot | Ensaiar a importação v2 em diretório temporário, repetir e confirmar que o original ficou intacto |
+| Palco e vistoria | Julgar as frases de Betim pelo horário do ataque | Simular Jô com entradas reproduzíveis nas cinco dificuldades | Conferir a inversão e a defesa com o botão anterior ainda pressionado, a câmera estática e a pausa |
+| Integração | Unir grade de composição e leitor nativo em battle.maps | Validar o instrumental, os controles e as gravações antes da instalação | Conectar o duelo à pista. Separar placar, pausa, saída e revanche da partida comum |
+
+### Como retomar uma entrega
+
+Consultar o último relatório da frente e os arquivos modificados antes de alocar o trabalho. Uma tarefa encerrada libera o próximo trecho imediatamente. Se o agente já encerrou a execução, reativá-lo com o contrato seguinte. Se o trecho depender da integração de outro, usar o caso de teste ou a revisão independente da coluna seguinte. Só o coordenador decide quando escrever no diretório de jogo e quais arquivos publicar.
+
+- Música entrega o intervalo da frase, a contagem de ataques completos, o desvio até o início do sinal e os limites do que conseguiu medir. A comparação da defesa inclui as duas rodadas nos cinco níveis.
+- Núcleo entrega o identificador do teste, o estado inicial e final e uma gravação interrompida ou repetida. O custo da perua só pode sair uma vez.
+- Palco informa o instante exato, o nível, a semente e o estado visível esperado. A entrada tardia de 60 ms precisa continuar válida antes do fechamento da defesa.
+- Integração confere as dependências no CMake, o teste isolado, a suíte de Release, a pasta local, o cofre e o hash remoto. Se um dado mudar, reabrir só a parte afetada.
 
 A ordem muda com resultados, dependências e bloqueios. Registre entregas em [[Qualidade/Evidencias]] e decisões em [[Decisoes/Registro]]. Para saber se um item já terminou, consulte [[Roadmap]].

@@ -2,7 +2,7 @@
 
 [[Projeto]] · [[Roadmap]] · [[Design/Garagem]] · [[Design/Duelo]] · [[Decisoes/Registro]] · [[Qualidade/Evidencias]]
 
-**Contrato proposto.** A carreira jogável continua na versão 1. O ensaio em C++ calcula as consequências dos registros da garagem e do bar e permite comparar as duas opções de transporte. Ele não abre bancos, grava arquivos ou altera o jogo. Migrar os bancos e liberar o capítulo 2 são entregas posteriores.
+**Contrato proposto.** A carreira jogável continua na versão 1. O ensaio em C++ calcula as consequências dos registros da garagem e do bar e permite comparar as duas opções de transporte. A projeção em itinerary.h trabalha em memória. A função de legacy.h abre a origem v1 só para leitura e coleta todos os eventos em uma única transação. O teste introduz uma gravação concorrente no WAL e verifica os bytes do banco e do diário antes e depois da leitura. Migrar os bancos e liberar o capítulo 2 são entregas posteriores.
 
 ## O que precisa sobreviver
 

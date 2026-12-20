@@ -80,3 +80,27 @@ O resultado agora reabre o arquivo sem permissão de criação e confirma o esta
 2026-12-20 · B01, composição e duelo
 
 Experimentamos as cinco dificuldades de Asfalto em duas rodadas. Dois compassos a 144 BPM oferecem 3333 ou 3334 ms, abaixo dos 4000 ms necessários para anunciar a mudança de botões. A frase ainda toca no terceiro tempo. A solução para o protótipo é uma grade própria a 120 BPM, com um silêncio no três. O Fácil começa a defesa um tempo antes para caberem três ataques sem exigir mais botões. A grade reduzida tem oito compassos de passagem e duas rodadas de dezesseis. A especificação de quatro rodadas e coda em [[Design/Duelo]] continua sendo a meta do encontro completo. Validar com charts.duel e comparar os horários entre análise musical e núcleo nativo.
+
+## D016 · Julgar uma frase pelo ataque completo
+2026-12-20 · B01, núcleo do duelo
+
+O músico ganha carga pelo grupo completo de botões. Pontos por partes de um acorde não criam cargas adicionais. A primeira leitura descartava uma defesa correta se o relógio da música já tivesse avançado além da nota. Agora o núcleo registra o ataque pelo tempo do mapa e aceita a conclusão enquanto a fase estiver aberta. Repetir o mesmo grupo não soma outra defesa. Depois do fechamento, a resposta não altera a decisão. Os testes cruzam os mapas produzidos em Python com o carregador C++ e simulam as duas rodadas com e sem bloqueio.
+
+O tremor previsto no Fácil durava até 35000 ms. O segundo ataque chegava aos 35500 ms. Para manter os intervalos da música, o acerto completo aos 34000 ms já interrompe o tremor no Fácil. Nos demais níveis, o segundo ataque aos 34500 ms ainda é necessário. O jogador pode escolher bordas estáticas. A interface do duelo e a aplicação dos poderes durante a partida ainda estão pendentes.
+
+## D017 · Ensaiar a viagem sem mudar o banco do jogador
+2026-12-20 · C07, continuidade
+
+O encontro com Jô depende de quem ficou com o amplificador. A projeção em memória refaz os eventos antigos e compara as duas escolhas de transporte. A perua custa R$ 60 e abre a primeira passagem de som. Guardar o equipamento com Beto preserva o caixa e permite encontrar Jô ao meio-dia. Uma oferta de amplificador ainda não é uma dívida. A projeção preservou a economia de 33229 resultados válidos do capítulo inicial e protegeu a escolha repetida. O contrato de [[Tecnica/Migracao]] exige ensaio em arquivos separados antes de qualquer mudança do banco em uso.
+
+## D018 · Separar a gravação de ensaio da execução do duelo
+2026-12-20 · B01, música e adversária
+
+A gravação segue a união dos 172 ataques dos cinco níveis. Há sete tempos que não aparecem no Insano. Gerar tudo a partir de uma única dificuldade deixaria notas sem palhetada nas demais. O arranjo original alterna os lados da chamada e da resposta. O sinal das pistas foi quantizado antes da soma para que a retirada da guitarra preserve o restante da banda. O gerador funciona localmente, sem modelo externo. O material de trabalho fica no E e o Git leva a receita e os testes. Conferir os comandos em tools/charts/BETIM.md.
+
+A fita de entradas de Jô usa uma semente e o nível para gerar pressionamentos e solturas. O julgamento usa o relógio das entradas. Isso permite reproduzir a partida em testes com quadros de durações diferentes. O acerto dela ainda não reage à inversão e as taxas de erro são provisórias. A música pode ser tocada na lista comum enquanto o encontro narrativo permanece em desenvolvimento.
+
+## D019 · Confirmar o mesmo marco mostrado ao jogador
+2026-12-20 · C03, revisão de restauração
+
+Entre a prévia e a confirmação, uma cópia pode ser alterada ou ficar inválida. A busca poderia então selecionar um marco anterior sem que o jogador soubesse. Agora a confirmação compara o estado exibido com a origem e a cópia temporária, antes de criar o arquivo principal. Se a seleção mudar, a tela pede uma nova confirmação. Uma vaga com todas as cópias danificadas fica preservada. Os testes de backup e de vagas simulam a troca, o recuo e a ausência de uma cópia válida.
