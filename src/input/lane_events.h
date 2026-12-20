@@ -86,9 +86,10 @@ struct LaneEvents {
     }
 
     template <class Game>
-    void advance(Game &game, int songMs, Uint32 now, rhythm::Keys kb, rhythm::Keys buttons) {
+    void advance(Game &game, int songMs, Uint32 now, rhythm::Keys kb, rhythm::Keys buttons,
+                 int ratePercent = 100) {
         for (const auto &e : pending) {
-            last = std::max(last, songMs - std::min(10000, age(now, e.stamp)));
+            last = std::max(last, songMs - std::min(10000, age(now, e.stamp)) * ratePercent / 100);
             game.step(last, e.snapshot);
         }
         pending.clear();

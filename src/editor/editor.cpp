@@ -1,6 +1,8 @@
 #include "partida.h"
 #include "importar.h"
 #include "analysis.h"
+#include "technique.h"
+input::LaneEvents previewInput;
 vector<Song> songs;
 int current = 0, diff = 1, sel = -1, speed = 100;
 Chart notes, original;
@@ -69,6 +71,15 @@ void save() {
         }
         ends[n.l] = n.t + max(n.d, 1);
     }
+    auto validated = v;
+    rhythm::normalizeTechniques(validated);
+    for (int i = 0; i < int(v.size()); ++i) {
+        if (v[i].technique != validated[i].technique) {
+            locate(v[i].t);
+            sel = int(find(notes.begin(), notes.end(), v[i]) - notes.begin());
+            throw runtime_error("Ligado inválido em " + fmt(v[i].t, true) + ". Use H para remover a marca.");
+        }
+    }
     auto path = song().dir / diffFile[diff];
     auto bak = path;
     bak += L".bak";
@@ -93,6 +104,22 @@ void push() {
         undoStack.erase(undoStack.begin());
     undoStack.push_back(notes);
     redoStack.clear();
+}
+void toggleTechnique() {
+    if (sel < 0)
+        return;
+    using rhythm::Technique;
+    auto &currentTechnique = notes[sel].technique;
+    auto next = currentTechnique == Technique::Pick ? editor::suggested(notes, sel) : Technique::Pick;
+    if (next == currentTechnique) {
+        toast("Marque uma subida ou volta curta entre notas simples, sem sustentações.");
+        return;
+    }
+    push();
+    currentTechnique = next;
+    toast(next == Technique::Hammer ? "Hammer-on   /   Aperte a próxima cor mantendo a anterior."
+          : next == Technique::Pull ? "Pull-off   /   Solte a cor mais alta no tempo da nota."
+                                    : "Toque comum restaurado.");
 }
 void history(bool redo) {
     auto &a = redo ? redoStack : undoStack;
@@ -211,6 +238,7 @@ void preview() {
     }
     sort(v.begin(), v.end());
     game.reset(move(v), diff, 0, true);
+    game.held = previewInput.reset(pad);
     trying = true;
     sound.loop();
     sound.seek(origin - max(1750, game.horizon()));
@@ -341,7 +369,11 @@ void click(int button) {
         shift(mx < 1431 ? -10 : 10, true);
         return;
     }
-    if (over(1283, 650, 296, 75)) {
+    if (over(1288, 645, 269, 44)) {
+        toggleTechnique();
+        return;
+    }
+    if (over(1288, 699, 269, 44)) {
         removeNote();
         return;
     }
@@ -401,6 +433,8 @@ void key(SDL_KeyboardEvent e) {
         return;
     if (k == SDLK_SPACE && !e.repeat)
         toggle();
+    if (k == SDLK_h && !ctrl && !e.repeat)
+        toggleTechnique();
     if (k == SDLK_DELETE)
         removeNote();
     if (ctrl && k == SDLK_s)
@@ -518,6 +552,10 @@ void draw() {
             continue;
         box(x, y, w, 21, paint[n.l]);
         box(x + 3, y + 2, w - 6, 2, alpha(white, 110));
+        if (n.technique != rhythm::Technique::Pick) {
+            oval(x + 12, y + 10, 8, 8, white);
+            txt(n.technique == rhythm::Technique::Hammer ? "H" : "P", x + 12, y + 10, 15, black, true);
+        }
         if (i == sel) {
             outline(x - 4, y - 4, w + 8, 29, white);
             outline(x - 5, y - 5, w + 10, 31, white);
@@ -543,13 +581,16 @@ void draw() {
         small(to_string(n.d) + " ms", 1425, 530, 23);
         chip(1288, 568, 130, 60, "- 10 ms");
         chip(1431, 568, 126, 60, "+ 10 ms");
-        chip(1288, 659, 269, 58, "EXCLUIR NOTA");
+        chip(1288, 645, 269, 44, editor::buttonLabel(n.technique), n.technique != rhythm::Technique::Pick,
+             24);
+        chip(1288, 699, 269, 44, "EXCLUIR NOTA", false, 24);
     } else {
         small("Clique para criar.", 1422, 404, 21, white, true);
         small("Arraste para mover.", 1422, 456, 21, white, true);
         small("Puxe a borda direita", 1422, 510, 21, white, true);
         small("para prolongar.", 1422, 543, 21, white, true);
-        small("Botão direito exclui.", 1422, 608, 21, white, true);
+        small("Botão direito exclui.", 1422, 600, 21, white, true);
+        small("H   /   Marcar ligado", 1422, 643, 20, cyan, true);
         txt(to_string(notes.size()) + " NOTAS", 1423, 696, 27, cyan, true);
     }
     chip(17, 781, 366, 65, solo ? "OUVIR MIXAGEM" : "OUVIR GUITARRA", solo, 31);
@@ -642,6 +683,49 @@ void test() {
     shift(1);
     save();
     check(song().load(diff) == notes, "Reabertura");
+    // Only the temporary imported chart in this test's disposable library is modified.
+    using rhythm::Technique;
+    notes = {{1000, 1, 0}, {1200, 2, 0}, {1400, 3, 0}, {1600, 2, 0}, {1800, 1, 0}};
+    for (int index = 1; index < 5; ++index) {
+        sel = index;
+        SDL_KeyboardEvent keyboard{};
+        keyboard.keysym.sym = SDLK_h;
+        key(keyboard);
+        check(notes[index].technique == (index < 3 ? Technique::Hammer : Technique::Pull),
+              "Sentido do ligado");
+    }
+    history(false);
+    check(notes.back().technique == Technique::Pick, "Desfazer ligado");
+    history(true);
+    sel = 3;
+    locate(1000);
+    draw();
+    shot("editor-ligados");
+    save();
+    check(song().load(diff) == notes, "Persistência de ligados");
+    auto raw = readJson(song().dir / diffFile[diff]);
+    check(raw[0].size() == 3 && raw[1][3] == 1 && raw[4][3] == 2, "Compatibilidade de triplas");
+    preview();
+    sound.run(false);
+    sound.seek(950);
+    draw();
+    shot("teste-ligados");
+    stopPreview();
+    sel = 1;
+    shift(20, true);
+    bool blocked = false;
+    try {
+        save();
+    } catch (const exception &) {
+        blocked = true;
+    }
+    check(blocked && song().load(diff) == original, "Proteger ligado inválido");
+    check(editor::suggested({{1000, 0, 0}, {1200, 2, 0, Technique::Hammer}, {1400, 1, 0}}, 2) ==
+              Technique::Pick,
+          "Não sugerir a soltura de uma cor que não está sob o dedo");
+    check(editor::suggested({{1350, 1, 0}, {1000, 0, 0}}, 0) == Technique::Hammer,
+          "Posição após arrastar a nota");
+    report << "Ligados OK\n";
     report << "OK\n";
 }
 void run() {
@@ -679,7 +763,11 @@ void run() {
                     continue;
                 }
                 if (trying) {
-                    if (action(e) == Back || action(e) == Pause)
+                    previewInput.push(e,
+                                      pad ? SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad)) : -1);
+                    if (action(e) == Back || action(e) == Pause ||
+                        (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) ||
+                        e.type == SDL_CONTROLLERDEVICEREMOVED)
                         stopPreview();
                     continue;
                 }
@@ -702,7 +790,8 @@ void run() {
                 }
             }
             if (trying) {
-                game.step(sound.now(), {down(0), down(1), down(2), down(3), down(4)});
+                previewInput.advance(game, sound.now(), SDL_GetTicks(), input::keyboard(),
+                                     input::controller(pad), speed);
                 if (sound.now() >= stopAt || !sound.active())
                     stopPreview();
             }

@@ -1,4 +1,5 @@
 #pragma once
+#include "../rhythm/legato.h"
 inline constexpr float hitY = 754;
 inline constexpr float skyline = 207;
 float fretWidth(float y) {
@@ -15,7 +16,8 @@ float atY(float ms) {
     return noteY(ms, game.horizon());
 }
 
-void gem(float x, float y, float r, C c, float visibility = 1) {
+void gem(float x, float y, float r, C c, float visibility = 1,
+         rhythm::Technique technique = rhythm::Technique::Pick) {
     auto hue = [&](C color, float intensity = 1.f) {
         return alpha(color, int(255 * intensity * visibility));
     };
@@ -28,7 +30,17 @@ void gem(float x, float y, float r, C c, float visibility = 1) {
     oval(x, y - h * .09f, r * .86f, h * .76f, hue(c));
     oval(x, y - h * .15f, r * .66f, h * .54f, hue(shade(c, .78f)));
     oval(x, y - h * .24f, r * .6f, h * .37f, hue(c));
-    oval(x - r * .12f, y - h * .42f, r * .39f, h * .13f, hue(white, .86f));
+    if (technique == rhythm::Technique::Pick) {
+        oval(x - r * .12f, y - h * .42f, r * .39f, h * .13f, hue(white, .86f));
+    } else {
+        // Keep the lane colour visible around a white centre. The chevron is
+        // readable even if the controller colours are difficult to distinguish.
+        float sign = technique == rhythm::Technique::Hammer ? -1.f : 1.f;
+        oval(x, y - h * .12f, r * .59f, h * .6f, hue(white));
+        for (float side : {-1.f, 1.f})
+            stroke(x + side * r * .26f, y + h * (-.12f - .18f * sign), x, y + h * (-.12f + .2f * sign),
+                   max(1.f, r * .084f), hue(black));
+    }
 }
 
 void receptor(int lane, int t) {
@@ -135,7 +147,8 @@ void highway(int t, Song &s, int visualLead = 0, float bend = 0) {
         if (y <= 925 && game.state[i] != 1) {
             const float fade = clamp((y - skyline) / 55, 0.f, 1.f);
             const bool missed = game.state[i] == 2;
-            gem(x, y, fretWidth(y) * .323f, missed ? shade(c, .32f) : c, missed ? fade * .45f : fade);
+            gem(x, y, fretWidth(y) * .323f, missed ? shade(c, .32f) : c, missed ? fade * .45f : fade,
+                n.technique);
         }
     }
     for (int l = 0; l < game.lanes; l++) {

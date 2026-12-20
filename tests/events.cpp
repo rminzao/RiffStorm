@@ -41,5 +41,14 @@ int main() {
     queue.push(e, 8);
     e.type = SDL_KEYUP;
     queue.push(e, 8);
-    return queue.pending.empty() ? 0 : 4;
+    if (!queue.pending.empty())
+        return 4;
+    // At 25% preview speed, 400 milliseconds of wall time are 100 ms of song.
+    input::LaneEvents slow;
+    game.reset({{1000, 1, 0}}, 4);
+    e.type = SDL_KEYDOWN;
+    e.common.timestamp = 600;
+    slow.push(e, 8);
+    slow.advance(game, 1100, 1000, {false, true}, {}, 25);
+    return game.perfect == 1 ? 0 : 5;
 }

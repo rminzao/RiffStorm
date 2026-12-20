@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <json.hpp>
 #include "guitar.h"
-#include "../rhythm/chart.h"
+#include "../rhythm/legato.h"
 namespace fs = std::filesystem;
 using namespace std;
 using J = nlohmann::json;
@@ -141,18 +141,29 @@ struct Song {
         auto j = readJson(dir / diffFile[diff]);
         check(j.is_array() && j.size() < 50000, "Mapa inválido");
         for (const auto &a : j) {
+            check(a.is_array() && (a.size() == 3 || a.size() == 4), "Formato de nota inválido.");
             Note n{a.at(0), a.at(1), a.at(2)};
+            if (a.size() == 4) {
+                check(a[3].is_number_integer() && (a[3] == 0 || a[3] == 1 || a[3] == 2),
+                      "Técnica de guitarra desconhecida.");
+                n.technique = static_cast<rhythm::Technique>(a[3].get<int>());
+            }
             if (n.l >= 0 && n.l < 5 && n.t >= 0 && n.t < 900000 && n.d >= 0 && n.d <= 900000)
                 v.push_back(n);
         }
         sort(v.begin(), v.end());
+        rhythm::normalizeTechniques(v);
         return v;
     }
     void save(int diff, Chart v) const {
         sort(v.begin(), v.end());
         J j = J::array();
-        for (auto n : v)
-            j.push_back({n.t, n.l, n.d});
+        for (auto n : v) {
+            J row = J::array({n.t, n.l, n.d});
+            if (n.technique != rhythm::Technique::Pick)
+                row.push_back(int(n.technique));
+            j.push_back(std::move(row));
+        }
         saveJson(dir / diffFile[diff], j);
     }
 };
