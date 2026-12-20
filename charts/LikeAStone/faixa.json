@@ -1,0 +1,14 @@
+{
+  "titulo": "Like a Stone",
+  "artista": "Audioslave",
+  "audio": "musica.flac",
+  "bpm": 108,
+  "solos": [
+    [
+      177023,
+      212707
+    ]
+  ],
+  "edicao": "Official Video",
+  "duracao_ms": 301697
+}
