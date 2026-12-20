@@ -34,8 +34,8 @@ inline std::string reminder(const career::betim::Visit &v) {
 }
 } // namespace departure_ui
 
-[[nodiscard]] inline Panel departurePanel(const tour::departure::Controller &c,
-                                          bool repertoireReady = false) {
+[[nodiscard]] inline Panel departurePanel(const tour::departure::Controller &c, bool repertoireReady = false,
+                                          bool tapeReady = false) {
     using namespace departure_ui;
     using Key = tour::departure::Command;
     const auto page = c.page();
@@ -111,6 +111,10 @@ inline std::string reminder(const career::betim::Visit &v) {
             route::choice(p, row, std::string("SAIR PARA ") + city + "    /    " + cost);
             break;
         case Key::Done:
+            if (tapeReady && page == Page::Declined && c.route() == Route::Decline) {
+                route::choice(p, row, "ENSAIAR A FITA");
+                break;
+            }
             route::choice(p, row,
                           c.route() == Route::Divinopolis                        ? "IR À PASSAGEM DE SOM"
                           : repertoireReady && c.route() == Route::BeloHorizonte ? "CONFERIR REPERTÓRIO"

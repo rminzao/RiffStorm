@@ -64,7 +64,7 @@ struct Scene {
         break;
     case Referral::None:
         scene.refusal =
-            band->initialResult() == Result::Lost
+            band->initialResult() == career::betim::Result::Lost
                 ? Line{nina, "“A Jô ganhou o sábado e a Lia tocou.", "A única oferta era do Dário.”"}
                 : Line{nina, "“A indicação caiu naquele sábado.", "A gente recusou a única data, em BH.”"};
         break;
@@ -73,7 +73,8 @@ struct Scene {
         scene.promise = {nina, "“Cê quebrou a promessa. A Lia quer", "o próximo acordo por escrito.”"};
     else if (band->ninaTrustDelta() > 0)
         scene.promise = {nina, "“Cê deu sua palavra e cumpriu.", "A Lia estreou no sábado.”"};
-    else if (band->answer() == Reply::PromiseSaturday && band->initialResult() == Result::Lost)
+    else if (band->answer() == career::betim::Reply::PromiseSaturday &&
+             band->initialResult() == career::betim::Result::Lost)
         scene.promise = {nina, "“Foi a Jô que escolheu o horário.", "A promessa acabou no duelo.”"};
 
     if (band->owesJo())

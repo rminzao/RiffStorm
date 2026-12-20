@@ -114,10 +114,9 @@ using Key = tour::departure::Command;
 using betimui::money;
 using betimui::Panel;
 
-Panel inspectVariant(const Controller &c, Page page, Key first, Key second, bool linked) {
+void inspectVariant(const Controller &c, Page page, Key first, Key second, const Panel &p) {
     const auto events = c.history().events().size();
     const auto balance = c.visit().balance();
-    const auto p = linked ? betimui::departurePanel(c, true) : betimui::departurePanel(c);
     const int count = first == Key::None ? 0 : second == Key::None ? 1 : 2;
     check(c.page() == page && c.count() == count && p.count() == count, "Menu shape");
     check(c.command(0) == first && c.command(1) == second, "Controller order");
@@ -125,7 +124,7 @@ Panel inspectVariant(const Controller &c, Page page, Key first, Key second, bool
         labels.clear();
         betimui::draw(p, 0);
         check(labels.empty() && !p.visible && p.hit(125, 590) == Panel::noHit, "Visible exit");
-        return p;
+        return;
     }
     check(p.visible && p.cash == money(balance) && p.notice.find("carreira salva") != std::string::npos,
           "Stale cash or warning");
@@ -157,22 +156,39 @@ Panel inspectVariant(const Controller &c, Page page, Key first, Key second, bool
     }
     check(c.visit().balance() == balance && c.history().events().size() == events,
           "Drawing modified history");
-    return p;
+}
+
+bool sameBounds(const betimui::Rect &a, const betimui::Rect &b) {
+    return a.x == b.x && a.y == b.y && a.w == b.w && a.h == b.h;
 }
 
 Panel inspect(const Controller &c, Page page, Key first, Key second = Key::None) {
-    const auto baseline = inspectVariant(c, page, first, second, false);
-    const auto connected = inspectVariant(c, page, first, second, true);
+    const auto baseline = betimui::departurePanel(c);
     const bool next = page == Page::Arrived && c.route() == Route::BeloHorizonte;
-    for (int i = 0; i < baseline.count(); ++i) {
-        const bool change = next && i == 0;
-        if (change)
-            check(baseline.count() == 1 && baseline.buttons[i].text == "SAIR DO ENSAIO",
-                  "Default exit changed");
-        check(connected.buttons[i].text == (change ? "CONFERIR REPERTÓRIO" : baseline.buttons[i].text) &&
-                  connected.command(i) == baseline.command(i),
-              "Unexpected route or command");
-    }
+    const bool home = page == Page::Declined && c.route() == Route::Decline;
+    if (next || home)
+        check(baseline.count() == 1 && baseline.buttons[0].text == "SAIR DO ENSAIO", "Default exit changed");
+    for (bool linked : {false, true})
+        for (bool tapeReady : {false, true}) {
+            const auto p = betimui::departurePanel(c, linked, tapeReady);
+            inspectVariant(c, page, first, second, p);
+            check(p.visible == baseline.visible && p.count() == baseline.count() &&
+                      sameBounds(p.backArea, baseline.backArea) && p.place == baseline.place &&
+                      p.title == baseline.title && p.role == baseline.role && p.speech == baseline.speech &&
+                      p.continuation == baseline.continuation && p.context == baseline.context &&
+                      p.detail == baseline.detail && p.notice == baseline.notice && p.cash == baseline.cash &&
+                      p.stats == baseline.stats && p.guitar == baseline.guitar && p.amp == baseline.amp,
+                  "Departure card changed");
+            for (std::size_t i = 0; i < p.buttons.size(); ++i) {
+                const auto &before = baseline.buttons[i], &after = p.buttons[i];
+                const auto expected = i == 0 && linked && next      ? "CONFERIR REPERTÓRIO"
+                                      : i == 0 && tapeReady && home ? "ENSAIAR A FITA"
+                                                                    : before.text;
+                check(after.text == expected && after.action == before.action &&
+                          sameBounds(after.bounds, before.bounds),
+                      "Unexpected label, command or button geometry");
+            }
+        }
     return baseline;
 }
 
@@ -196,7 +212,14 @@ void checkTrip(const History &before, Route route, int ready, int after) {
                   has(garage.detail, "Jô") ==
                       (v.owesJo() || v.ninaTrustDelta() > 0 || v.exitChoice() == Exit::LoadGear),
               "Garage consequences");
-        check(c.choose(0) && c.history().events().size() == signedSize && c.balance() == ready,
+        const auto enabled = betimui::departurePanel(c, true, true);
+        auto dismissed = c;
+        check(enabled.hit(95, 773) == Panel::back && dismissed.back() && dismissed.balance() == ready &&
+                  dismissed.history().events().size() == signedSize,
+              "Back from the garage");
+        inspect(dismissed, Page::Exit, Key::None);
+        check(c.choose(enabled.hit(96, 577)) && c.history().events().size() == signedSize &&
+                  c.balance() == ready,
               "Paid on refusal");
         inspect(c, Page::Exit, Key::None);
         return;
@@ -223,6 +246,7 @@ void checkTrip(const History &before, Route route, int ready, int after) {
     check(c.choose(0) && c.page() == Page::Preview && c.balance() == ready &&
               c.history().events().size() == signedSize,
           "Back charged fare");
+    inspect(c, Page::Preview, Key::Review);
     check(c.choose(0) && c.choose(review.hit(96, 668)), "Confirm departure by click");
     const auto arrived = inspect(c, Page::Arrived, Key::Done);
     check(has(arrived.place, city) && has(arrived.context, price) &&
@@ -289,6 +313,8 @@ int main() {
                               .finishOpening()
                               .leave(Exit::Radio);
         checkTrip(recap::evidence(a, lost), Route::BeloHorizonte, 78900, 78900);
+        const auto label = measure("ENSAIAR A FITA", 31, true);
+        std::cout << "Garage label " << label.w << "x" << label.h << " px, ";
         std::cout << "Betim departure UI OK: " << drawings << " layouts, " << cache.size() << " metrics, "
                   << checks << " checks\n";
     } catch (const std::exception &e) {
