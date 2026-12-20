@@ -1,12 +1,11 @@
 #pragma once
 #include "groups.h"
+#include "string_cue.h"
 #include <algorithm>
 #include <array>
 #include <optional>
 
 namespace battle {
-enum class StringState { Hidden, Preview, Broken, Repaired, Expired };
-
 // Observe only the resolved target's real groups. The broken string is
 // deliberately different from both repair buttons. Following the two
 // ordinary picks restores it automatically, including with rhythm assist.

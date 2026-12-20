@@ -1,5 +1,6 @@
 #pragma once
 #include "groups.h"
+#include "string_effect.h"
 #include "variation_input.h"
 #include "variation_replay.h"
 #include <deque>
@@ -25,9 +26,10 @@ template <class Player> class Match {
     Power selected = Power::Shake;
 
     explicit Match(Player &game, int shakePercent = 100, std::uint32_t seed = 2006, bool reverse = true,
-                   Arrangement version = Arrangement::Rehearsal)
+                   Arrangement version = Arrangement::Rehearsal, bool enableString = false)
         : duel({game.level, shakePercent, reverse}, {game.level, shakePercent, true}, Duel::rounds(version)),
-          player(game), rival(game.notes, game.level, seed), groups(duel, game.notes, rival.music().notes) {
+          player(game), rival(game.notes, game.level, seed), groups(duel, game.notes, rival.music().notes),
+          strings(game.notes, game.level, version), stringEnabled(enableString) {
         if (version == Arrangement::Stage && !game.notes.empty() && game.notes.back().t >= duel.end())
             throw std::invalid_argument("Use roundChart before starting the four-round match");
         // Only the human attacks in the even-numbered rounds. Validate both
@@ -63,9 +65,14 @@ template <class Player> class Match {
     bool extraAvailable() const {
         if (status != Outcome::Playing || duel.time() >= duel.end())
             return false;
-        const int round = std::max(0, duel.time() - Duel::introMs) / Duel::roundMs;
-        return calls[round / 2].has_value();
+        return calls[playerRound() / 2].has_value();
     }
+
+    bool stringAvailable() const {
+        return stringEnabled && status == Outcome::Playing && duel.time() < duel.end() &&
+               strings.available(playerRound());
+    }
+    const StringEffect &stringEffect() const { return strings; }
 
     std::optional<rhythm::Note> extraNote(Side side) const {
         if (status == Outcome::Playing)
@@ -87,8 +94,12 @@ template <class Player> class Match {
     void pause() {
         commands.clear();
         duel.pause();
+        strings.pause();
     }
-    void resume() { duel.resume(); }
+    void resume() {
+        duel.resume();
+        strings.resume();
+    }
 
     void enqueue(int stamp, Command command) {
         if (stamp < 0 || stamp >= duel.end() || stopped())
@@ -113,17 +124,17 @@ template <class Player> class Match {
             advanceTo(action.at, physical);
             if (stopped())
                 return;
-            const bool compatible = extraAvailable();
             if (action.command == Command::Arm) {
-                if (selected != Power::Difficulty || compatible)
-                    duel.attack(Side::Player, selected);
+                if (selectable(selected) && duel.attack(Side::Player, selected))
+                    stringArmed = selected == Power::String;
             } else {
-                constexpr std::array powers{Power::Invert, Power::Shake, Power::Riff, Power::Difficulty};
+                constexpr std::array powers{Power::Invert, Power::Shake, Power::Riff, Power::Difficulty,
+                                            Power::String};
                 const int direction = action.command == Command::Previous ? -1 : 1;
                 const int count = int(powers.size());
                 do {
                     selected = powers[(int(selected) - 1 + direction + count) % count];
-                } while (selected == Power::Difficulty && !compatible);
+                } while (!selectable(selected));
             }
         }
         advanceTo(t, keys);
@@ -144,6 +155,9 @@ template <class Player> class Match {
     Player &player;
     Opponent rival;
     Groups groups;
+    StringEffect strings;
+    const bool stringEnabled;
+    bool stringArmed = false;
     std::array<std::optional<Call>, Duel::maxRounds / 2> calls;
     rhythm::Keys physical{};
     std::deque<Timed> commands;
@@ -151,6 +165,19 @@ template <class Player> class Match {
     int next = 0;
     std::array<int, 2> complete{}, perfect{}, bonus{};
     static constexpr std::array offsets{Duel::armAt, Duel::previewAt, Duel::replyEnd};
+
+    int playerRound() const {
+        const int round = std::max(0, duel.time() - Duel::introMs) / Duel::roundMs;
+        return round % 2 ? round : round + 1;
+    }
+
+    bool selectable(Power power) const {
+        if (power == Power::Difficulty)
+            return extraAvailable();
+        if (power == Power::String)
+            return stringAvailable();
+        return true;
+    }
 
     int nextCut() const {
         const int round = next / int(offsets.size());
@@ -249,9 +276,17 @@ template <class Player> class Match {
         groups.consume(Side::Rival, rival.judge().events);
         const int previous = duel.time();
         groups.advance(t);
+        if (stringEnabled) {
+            strings.advance(t, groups.resolved());
+            const auto effect = duel.view(Side::Player);
+            if (effect.power == Power::String && effect.active) {
+                const auto cue = strings.view(effect.target);
+                if (cue.state == StringState::Repaired)
+                    duel.restoreString(effect.target, cue.restoredAt);
+            }
+        }
         constexpr int secondPair = Duel::introMs + 2 * Duel::roundMs;
-        if (previous < secondPair && t >= secondPair && t < duel.end() && selected == Power::Difficulty &&
-            !extraAvailable())
+        if (previous < secondPair && t >= secondPair && t < duel.end() && !selectable(selected))
             selected = Power::Shake;
         for (const auto &event : groups.resolved()) {
             if (event.stamp < Duel::introMs)
@@ -280,6 +315,12 @@ template <class Player> class Match {
         if (at == Duel::previewAt) {
             const int base = t - at;
             const auto preview = duel.view(Side::Player);
+            if (stringArmed) {
+                // The guard has just closed. A block passes None and seals
+                // this call, while a reversal passes the final recipient.
+                strings.preview(preview.target);
+                stringArmed = false;
+            }
             auto &call = calls[round / 2];
             if (preview.power == Power::Difficulty && preview.target != Side::None && call) {
                 call->target = preview.target;

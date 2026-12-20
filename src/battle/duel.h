@@ -1,5 +1,6 @@
 #pragma once
 #include "../rhythm/session.h"
+#include "side.h"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -8,8 +9,7 @@
 
 namespace battle {
 enum class Arrangement { Rehearsal, Stage };
-enum class Side { Player, Rival, None };
-enum class Power { None, Invert, Shake, Riff, Difficulty };
+enum class Power { None, Invert, Shake, Riff, Difficulty, String };
 enum class Phase { Intro, Charge, Arm, Guard, Preview, Impact, Response, Result, Finished, Failed };
 enum class Defense { None, Block, Reverse };
 
@@ -126,7 +126,7 @@ class Duel {
     bool attack(Side side, Power power) {
         if (phase() != Phase::Arm || paused || side != turn(current()) ||
             (power != Power::Invert && power != Power::Shake && power != Power::Riff &&
-             power != Power::Difficulty))
+             power != Power::Difficulty && power != Power::String))
             return false;
         auto &round = history[current()];
         if (round.power != Power::None || charges[id(side)] == 0)
@@ -137,6 +137,20 @@ class Duel {
         round.endsAt = start(current()) + (power == Power::Shake  ? shakeEnd
                                            : power == Power::Riff ? replyEnd
                                                                   : impactEnd);
+        return true;
+    }
+
+    // The Match observer already consolidated both real picks. End only
+    // this effect, without another award or an additional judgement.
+    bool restoreString(Side side, int at) {
+        if (!running() || !valid(side) || now < introMs || at > now)
+            return false;
+        auto &round = history[current()];
+        const int second = start(current()) + impactAt + (settings[id(side)].level ? 500 : 1500);
+        if (round.power != Power::String || round.target != side || round.defense == Defense::Block ||
+            at < second || at >= round.endsAt)
+            return false;
+        round.endsAt = at;
         return true;
     }
 

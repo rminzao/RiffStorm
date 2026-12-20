@@ -6,17 +6,6 @@
 #include <span>
 
 namespace battle {
-struct StringCue {
-    StringState state = StringState::Hidden;
-    int lane = -1, startsAt = -1, endsAt = -1, restoredAt = -1, hits = 0;
-    std::array<int, 2> picks{};
-    std::array<rhythm::Judgement, 2> results{};
-
-    bool warning() const { return state == StringState::Preview; }
-    bool altered() const { return state == StringState::Broken; }
-    bool operator==(const StringCue &) const = default;
-};
-
 // An observer, not another judge. Both prospective targets are checked
 // before play, so a reversal uses the same two timestamps as the attack.
 class StringEffect {
