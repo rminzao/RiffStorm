@@ -176,8 +176,10 @@ def intro_thunder(level, chart):
             lane = 1 + (step//32)%2 + 2*((step//(4 if level < 2 else 2))%2)
         else:
             lane = hand[(step//2)%16]
-        if level < 2:
-            lane = round((lane-1)*(LANES[level]-1)/3)
+        if level == 0:
+            lane = [0, 1, 2, 1, 0, 2, 1, 2][(step//8)%8]
+        elif level == 1:
+            lane -= 1
         notes.append([t, lane, 0])
     return notes + [n for n in chart if n[0] >= notes[-1][0]+GAPS[level]]
 
