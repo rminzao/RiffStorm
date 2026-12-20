@@ -160,8 +160,17 @@ inline void readIds(const std::filesystem::path &file, Report &result) {
     result.musicianId = names.words[2];
 }
 
+inline void standalone(const std::filesystem::path &file) {
+    for (const auto suffix : {L"-journal", L"-wal", L"-shm"})
+        require(backup_detail::attributes(file.native() + suffix) == INVALID_FILE_ATTRIBUTES,
+                "A retomada requer um ensaio sem arquivos auxiliares.");
+}
+
 inline Report verify(const std::filesystem::path &file, const Ticket &ticket, int slot) {
     require(backup_detail::databaseExists(file), "Banco de ensaio ausente.");
+    // Direct reopen and run retries can reach this verifier without a
+    // Reservation. A read-write SQLite open could recover a hot journal.
+    standalone(file);
     sqlite::Database db(file, sqlite::Open::Existing);
     sqlite::Transaction lock(db);
     require(sqlite::scalar(db, "PRAGMA application_id") == 0x52494646 &&
@@ -309,12 +318,6 @@ class Pinned {
                 claim.push_back(std::bit_cast<int>(word));
     }
 };
-
-inline void standalone(const std::filesystem::path &file) {
-    for (const auto suffix : {L"-journal", L"-wal", L"-shm"})
-        require(backup_detail::attributes(file.native() + suffix) == INVALID_FILE_ATTRIBUTES,
-                "A retomada requer um ensaio sem arquivos auxiliares.");
-}
 
 // Reject unknown files and WAL mode before asking SQLite to open for writing.
 inline void header(const std::filesystem::path &file, bool source) {
