@@ -52,23 +52,38 @@ def attacks(rows, level):
     """Group whole chords and reject malformed or overlapping presses."""
     available = [0] * WIDTH[level]
     result = []
+    grip = []
     for t, group in groupby(rows, key=lambda n: n[0]):
         if result and t-result[-1].t < 90:
             raise ValueError(f"Intervalo inválido aos {t} ms")
         keys = []
         end = t
-        linked = False
+        technique = 0
         for _, lane, hold, *kind in group:
             if kind not in ([], [0], [1], [2]) or hold < 0:
                 raise ValueError(f"Nota inválida aos {t} ms")
             if not 0 <= lane < len(available) or t < available[lane]:
                 raise ValueError(f"Cor indisponível aos {t} ms")
-            linked |= bool(kind and kind[0])
+            if kind:
+                technique = max(technique, kind[0])
             keys.append(lane)
             end = max(end, t + hold)
             available[lane] = t + hold + 85
+        linked = bool(technique)
         if len(keys) > (1, 1, 2, 3, 3)[level] or (linked and (not result or len(keys) > 1)):
             raise ValueError(f"Grupo inválido aos {t} ms")
+        if linked:
+            prev = result[-1]
+            if end > t or prev.end > prev.t or t-prev.t > 600 or len(prev.lanes) != 1:
+                raise ValueError(f"Ligado sem palhetada válida aos {t} ms")
+            if technique == 1 and keys[0] > grip[-1]:
+                grip.append(keys[0])
+            elif technique == 2 and len(grip) > 1 and keys[0] == grip[-2]:
+                grip.pop()
+            else:
+                raise ValueError(f"Ligado impossível aos {t} ms")
+        else:
+            grip = keys.copy()
         result.append(Attack(t, tuple(sorted(keys)), end, linked))
     return result
 

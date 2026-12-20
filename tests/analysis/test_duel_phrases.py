@@ -56,7 +56,9 @@ class Duels(unittest.TestCase):
 
     def test_invalid_groups_cannot_become_targets(self):
         for rows in ([[0, 0, 0], [89, 1, 0]], [[0, 1, 100], [184, 1, 0]],
-                     [[0, 0, 0], [0, 0, 0]], [[0, 0, 0, 1]]):
+                     [[0, 0, 0], [0, 0, 0]], [[0, 0, 0, 1]],
+                     [[0, 0, 0], [700, 1, 0, 1]], [[0, 0, 100], [200, 1, 0, 1]],
+                     [[0, 0, 0], [200, 2, 0, 1], [400, 1, 0, 2]]):
             with self.assertRaises(ValueError):
                 attacks(rows, 2)
 
