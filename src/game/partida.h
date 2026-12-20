@@ -2,6 +2,7 @@
 #include "palco.h"
 #include "stage_fx.h"
 #include "../rhythm/session.h"
+#include "../rhythm/segment.h"
 
 // SDL owns the input snapshot, colours and sound. The portable session only judges timed events.
 struct Round : rhythm::Session {

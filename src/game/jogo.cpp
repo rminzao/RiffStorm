@@ -20,12 +20,7 @@ int scrollSpeed() {
 void startPractice(int position) {
     int start = clamp(position, 0, max(0, sound.duration() - 10000));
     int end = min(sound.duration(), start + 10000);
-    Chart segment;
-    for (auto n : practiceNotes)
-        if (n.t >= start && n.t < end) {
-            n.d = min(n.d, end - n.t);
-            segment.push_back(n);
-        }
+    auto segment = rhythm::segment(practiceNotes, start, end);
     if (segment.empty()) {
         toast("Escolha um trecho com notas.");
         return;
@@ -34,7 +29,7 @@ void startPractice(int position) {
     practiceStart = start;
     practiceStop = end;
     game.reset(move(segment), diff, scrollSpeed(), true, rhythmAssist);
-    sound.seek(start - max(1300, game.horizon()));
+    sound.seek(min(start, game.notes.front().t) - max(1300, game.horizon()));
     screen = Play;
     game.held = laneEvents.reset(pad);
     sound.run(true);

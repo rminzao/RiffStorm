@@ -24,11 +24,11 @@ inline Technique suggested(const Chart &notes, int selected) {
 inline const char *buttonLabel(Technique technique) {
     switch (technique) {
     case Technique::Hammer:
-        return "H    HAMMER-ON";
+        return "HAMMER-ON    [H]";
     case Technique::Pull:
-        return "H    PULL-OFF";
+        return "PULL-OFF    [H]";
     default:
-        return "H    MARCAR LIGADO";
+        return "MARCAR LIGADO    [H]";
     }
 }
 } // namespace editor

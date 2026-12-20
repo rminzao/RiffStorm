@@ -228,20 +228,20 @@ void attachStem() {
 void preview() {
     returnAt = sound.now();
     stopAt = min(sound.duration(), origin + viewMs);
-    Chart v;
-    for (auto n : notes)
-        if (n.t >= origin && n.t < stopAt)
-            v.push_back(n);
+    auto sorted = notes;
+    sort(sorted.begin(), sorted.end());
+    rhythm::normalizeTechniques(sorted);
+    auto v = rhythm::segment(sorted, origin, stopAt);
     if (v.empty()) {
         toast("Nenhuma nota no trecho visível.");
         return;
     }
-    sort(v.begin(), v.end());
+    const int pickup = min(origin, v.front().t);
     game.reset(move(v), diff, 0, true);
     game.held = previewInput.reset(pad);
     trying = true;
     sound.loop();
-    sound.seek(origin - max(1750, game.horizon()));
+    sound.seek(pickup - max(1750, game.horizon()));
     sound.run(true);
 }
 void stopPreview() {
@@ -560,7 +560,7 @@ void draw() {
             outline(x - 4, y - 4, w + 8, 29, white);
             outline(x - 5, y - 5, w + 10, 31, white);
             box(x - 6, y + 4, 8, 13, white);
-            box(x + w - 6, y + 4, 8, 13, white);
+            box(x + w - (n.d ? 6 : 2), y + 4, n.d ? 8 : 4, 13, white);
         }
     }
     int cursor = toX(t);
@@ -711,6 +711,11 @@ void test() {
     draw();
     shot("teste-ligados");
     stopPreview();
+    origin = 1200;
+    preview();
+    check(game.notes == notes && sound.now() < 0, "Início da frase no pré-teste");
+    stopPreview();
+    origin = 0;
     sel = 1;
     shift(20, true);
     bool blocked = false;
