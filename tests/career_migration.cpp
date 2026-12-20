@@ -191,6 +191,61 @@ void afterCommit(const Fixture &f) {
     require(fs::remove(f.snapshot) && fs::remove(f.otherCopy), "Snapshot handles left open");
 }
 
+// The fixture passes only the outer test folder. The supervisor creates its
+// own trial and leaves an explicit ticket for the next process at a fixed path.
+Ticket supervisorTicket(const Ticket &outer) {
+    const auto record = outer.folder / "supervisor.ticket";
+    require(backup_detail::plainPath(record) && fs::hard_link_count(record) == 1 &&
+                fs::is_regular_file(record) && fs::file_size(record) <= 64,
+            "Invalid supervisor ticket");
+    std::ifstream in(record);
+    Ticket nested;
+    for (int &word : nested.key)
+        require(bool(in >> word), "Missing supervisor key");
+    in >> std::ws;
+    require(in.eof(), "Unexpected ticket data");
+    nested.folder = outer.folder / migration::detail::label(nested);
+    migration::detail::validate(nested);
+    return nested;
+}
+
+void supervisor(const Ticket &outer, const std::wstring &phase) {
+    if (phase == L"sup-resume" || phase == L"sup-reject") {
+        Trial restarted(supervisorTicket(outer));
+        if (phase == L"sup-reject") {
+            reject([&] { restarted.resume(1); }, "Supervisor accepted a different owner");
+            return;
+        }
+        const auto report = restarted.resume(1);
+        verifyIds(report);
+        require(report.slot == 1 && report.cashCents == 62'900 && report.events.size() == 4 &&
+                    restarted.resume(1) == report,
+                "Resuming changed imported events or IDs");
+        return;
+    }
+    require(phase == L"sup-before" || phase == L"sup-after", "Unexpected supervisor phase");
+    const auto snapshot = outer.folder / "input-v1.trial";
+    require(backup_detail::databaseExists(snapshot) && fs::hard_link_count(snapshot) == 1,
+            "Expected a test-only source");
+    Trial work(outer.folder);
+    const auto nested = work.handoff();
+    createBackup(snapshot, nested.folder / "input-v1.trial");
+    work.prepare(1);
+    std::string key;
+    for (auto word : nested.key)
+        key += std::to_string(word) + "\n";
+    migration::detail::reserve(outer.folder / "supervisor.ticket", key);
+    work.detach();
+    const auto stop = phase == L"sup-before" ? Stop::BeforeCommit : Stop::AfterCommit;
+    try {
+        work.resume(1, stop);
+    } catch (const Interrupted &event) {
+        require(event.point == stop, "Wrong supervisor boundary");
+        return;
+    }
+    throw std::runtime_error("Supervisor did not suspend");
+}
+
 // Only named phases are accepted. Every helper runs to completion in the
 // parent's private directory and reads its local source snapshot.
 void helper(int argc, wchar_t **argv) {
@@ -206,6 +261,10 @@ void helper(int argc, wchar_t **argv) {
         require(used == value.size(), "Invalid ticket number");
     }
     Trial trial(ticket);
+    if (phase.starts_with(L"sup-")) {
+        supervisor(ticket, phase);
+        return;
+    }
     require(phase == L"before" || phase == L"after" || phase == L"retry", "Unknown child phase");
     const auto snapshot = ticket.folder / "input-v1.trial";
     require(backup_detail::databaseExists(snapshot) && fs::hard_link_count(snapshot) == 1,
@@ -320,6 +379,123 @@ void restart(const Fixture &f) {
             "Published a trial or leaked files");
 }
 
+// Replace only a named test fixture, compare every file with its expected
+// bytes after rejection and put the exact original file back.
+void rejectReplacement(const Ticket &outer, const fs::path &file, auto populate) {
+    const fs::path original(file.native() + L".original");
+    require(!fs::exists(original), "Unexpected fixture backup");
+    fs::rename(file, original);
+    populate(original, file);
+    const auto saved = contents(outer.folder);
+    invoke(outer, L"sup-reject");
+    require(contents(outer.folder) == saved, "Rejected replacement changed files");
+    require(fs::remove(file), "Cannot release replacement fixture");
+    fs::rename(original, file);
+}
+
+void guardCases(const Ticket &outer, const Ticket &nested) {
+    const auto path = nested.folder / "slot-1.trial";
+    const auto copy = nested.folder / "input-v1.trial";
+    const auto initial = contents(outer.folder);
+    Trial trial(nested);
+    reject([&] { trial.prepare(1); }, "Overwrote reservation");
+    reject([&] { trial.resume(0); }, "Created a missing reservation");
+    reject([&] { trial.resume(3); }, "Accepted invalid slot");
+    const auto wrongSlot = nested.folder / "slot-2.trial";
+    require(!fs::exists(wrongSlot), "Unexpected slot");
+    fs::rename(path, wrongSlot);
+    reject([&] { trial.resume(2); }, "Moved reservation to another slot");
+    fs::rename(wrongSlot, path);
+    rejectReplacement(outer, path,
+                      [](const fs::path &, const fs::path &file) { migration::detail::reserve(file); });
+    rejectReplacement(outer, path, [](const fs::path &, const fs::path &file) {
+        migration::detail::reserve(file, "hands off");
+    });
+    rejectReplacement(outer, path, [](const fs::path &, const fs::path &file) {
+        sqlite::Database unrelated(file);
+        unrelated.exec("PRAGMA application_id=0x52303754; CREATE TABLE unrelated(value INTEGER)");
+    });
+    auto identicalCopy = [](const fs::path &saved, const fs::path &file) {
+        require(fs::copy_file(saved, file) && bytes(saved) == bytes(file),
+                "Cannot stage byte-identical copy");
+    };
+    rejectReplacement(outer, path, identicalCopy);
+    rejectReplacement(outer, copy, identicalCopy);
+    rejectReplacement(outer, copy,
+                      [](const fs::path &, const fs::path &file) { Store(file).choose(Choice::Promote); });
+    rejectReplacement(outer, nested.folder / "DISPOSABLE-TEST", identicalCopy);
+    // Same marker, same volume, same objects, but a different parent folder.
+    const auto alternate = outer.folder / "other-parent";
+    require(fs::create_directory(alternate), "Unexpected alternate parent");
+    auto moved = nested;
+    moved.folder = alternate / nested.folder.filename();
+    fs::rename(nested.folder, moved.folder);
+    reject([&] { Trial(moved).resume(1); }, "Allowed a relocated supervisor folder");
+    fs::rename(moved.folder, nested.folder);
+    require(fs::remove(alternate), "Left the alternate parent behind");
+    const fs::path orphan(path.native() + L"-journal");
+    migration::detail::reserve(orphan, "other transaction");
+    const auto journal = contents(outer.folder);
+    invoke(outer, L"sup-reject");
+    require(contents(outer.folder) == journal && fs::remove(orphan), "Touched a foreign sidecar");
+    require(contents(outer.folder) == initial, "Reservation guard left changes");
+}
+
+void supervisorRestart(const Fixture &f, bool beforeCommit) {
+    const auto original = contents(f.original.parent_path());
+    {
+        Trial fixture(f.work);
+        const auto outer = fixture.handoff();
+        const auto snapshot = outer.folder / "input-v1.trial";
+        const auto source = createBackup(f.original, snapshot);
+        const auto prepared = contents(outer.folder);
+        require(prepared.size() == 2, "Unexpected supervisor fixture files");
+        invoke(outer, beforeCommit ? L"sup-before" : L"sup-after");
+        // No object from the originating supervisor is alive here.
+        const auto nested = supervisorTicket(outer);
+        const auto copy = nested.folder / "input-v1.trial";
+        const auto path = nested.folder / "slot-1.trial";
+        const auto interrupted = contents(outer.folder);
+        require(interrupted.size() == 6 && contents(nested.folder).size() == 3 &&
+                    contents(f.original.parent_path()) == original &&
+                    prepared.at(snapshot) == bytes(snapshot),
+                "Supervisor leaked files or changed the original v1");
+        std::optional<Report> prior;
+        if (beforeCommit)
+            reject([&] { Trial(nested).reopen(1); }, "Live report exposed before commit");
+        else
+            prior = Trial(nested).reopen(1);
+        guardCases(outer, nested);
+        invoke(outer, L"sup-resume");
+        const auto restored = Trial(nested).reopen(1);
+        const auto finalFiles = contents(outer.folder);
+        require(restored.chapter == source && restored.cashCents == 62'900 && restored.events.size() == 4 &&
+                    finalFiles.size() == 6 && bytes(copy) == interrupted.at(copy),
+                "Lost source, events or money");
+        verifyIds(restored);
+        if (prior)
+            require(*prior == restored && finalFiles == interrupted, "Regenerated identities after commit");
+        else {
+            auto expected = interrupted;
+            expected.at(path) = bytes(path);
+            require(expected == finalFiles && bytes(path) != interrupted.at(path),
+                    "Changed more than the reservation");
+        }
+        invoke(outer, L"sup-resume");
+        require(Trial(nested).reopen(1) == restored && contents(outer.folder) == finalFiles &&
+                    contents(f.original.parent_path()) == original,
+                "Second supervisor reimported v1");
+        require(fs::remove(path) && fs::remove(copy) && fs::remove(nested.folder / "DISPOSABLE-TEST") &&
+                    fs::remove(nested.folder) && fs::remove(outer.folder / "supervisor.ticket") &&
+                    contents(outer.folder) == prepared && fs::remove(snapshot),
+                "Supervisor cleanup failed");
+        std::cout << (beforeCommit ? "Before" : "After")
+                  << " COMMIT supervisor: 6 files, stable retry, foreign files and swapped copies rejected\n";
+    }
+    require(fs::is_empty(f.work) && contents(f.original.parent_path()) == original,
+            "Leaked supervisor files");
+}
+
 void run(const Fixture &f) {
     roundTrip(f, Store(f.original).load());
     roundTrip(f, Store(f.original).choose(Choice::Rehearse));
@@ -329,6 +505,8 @@ void run(const Fixture &f) {
     interrupt(f);
     afterCommit(f);
     restart(f);
+    supervisorRestart(f, true);
+    supervisorRestart(f, false);
     require(fs::remove(f.original), "Release first fixture");
     Store(f.original).choose(Choice::Promote);
     Store(f.original).finish(Stage::Garage, 24, false);

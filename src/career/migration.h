@@ -1,6 +1,5 @@
 #pragma once
-#include "backup.h"
-#include "itinerary.h"
+#include "legacy.h"
 #include <fstream>
 #include <vector>
 
@@ -73,11 +72,39 @@ PRAGMA application_id=0x52494646;
 PRAGMA user_version=2;
 )sql";
 
+// A detached supervisor keeps a committed reservation in the trial itself.
+// A zero-length file, including a truncated v2, is never a reservation.
+using Claim = std::vector<int>;
+inline constexpr int pendingId = 0x52303754; // R07T
+
+inline bool checkClaim(const sqlite::Database &db, const Claim &expected) {
+    const int app = sqlite::scalar(db, "PRAGMA application_id");
+    const int version = sqlite::scalar(db, "PRAGMA user_version");
+    const bool pending = app == pendingId && version == 0;
+    require(pending || (app == 0x52494646 && version == 2), "Formato de ensaio desconhecido.");
+    require(
+        sqlite::scalar(db, "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='trial_owner'") ==
+                1 &&
+            sqlite::scalar(db, "SELECT count(*) FROM pragma_integrity_check WHERE integrity_check='ok'") == 1,
+        "Reserva sem identificação íntegra.");
+    if (pending)
+        require(sqlite::scalar(db, "SELECT count(*) FROM sqlite_master") == 1,
+                "A reserva contém objetos desconhecidos.");
+    sqlite::Statement rows(db, "SELECT part,value FROM trial_owner ORDER BY part");
+    for (std::size_t i = 0; i < expected.size(); ++i)
+        require(rows.row() && rows.integer(0) == int(i) && rows.integer(1) == expected[i],
+                "Origem, vaga ou arquivo da reserva divergente.");
+    require(!rows.row(), "Dados adicionais na reserva.");
+    return pending;
+}
+
 inline void write(const std::filesystem::path &file, const Ticket &ticket, int slot,
-                  const itinerary::Plan &plan, Stop stop) {
+                  const itinerary::Plan &plan, Stop stop, const Claim *claim = nullptr) {
     sqlite::Database db(file, sqlite::Open::Existing);
     db.exec("PRAGMA foreign_keys=ON");
     sqlite::Transaction tx(db);
+    if (claim)
+        require(checkClaim(db, *claim), "Reserva já convertida.");
     db.exec(schema);
     sqlite::Statement origin(db,
                              "INSERT INTO origin SELECT ?1,1,1,uuid,?2,?3,?4,?5 FROM identity WHERE role=1");
@@ -247,6 +274,111 @@ inline Ticket allocate(const std::filesystem::path &testFolder) {
     }
     return ticket;
 }
+// The source is the private, consolidated v1 copy. Keep the resolved files
+// open without delete sharing until all verifications and the import finish.
+class Pinned {
+    std::unique_ptr<void, decltype(&CloseHandle)> handle{nullptr, CloseHandle};
+    BY_HANDLE_FILE_INFORMATION info{};
+
+  public:
+    enum class Access { Directory, Read, Create, Update };
+    Pinned(const std::filesystem::path &file, Access access) {
+        const bool create = access == Access::Create;
+        const bool directory = access == Access::Directory;
+        require(backup_detail::plainPath(file) != create, "Caminho de ensaio inesperado.");
+        const DWORD sharing = FILE_SHARE_READ | (access == Access::Read ? 0 : FILE_SHARE_WRITE);
+        HANDLE raw = CreateFileW(file.c_str(), create ? GENERIC_WRITE : FILE_READ_ATTRIBUTES, sharing,
+                                 nullptr, create ? CREATE_NEW : OPEN_EXISTING,
+                                 FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        require(raw != INVALID_HANDLE_VALUE, "Não foi possível fixar o arquivo de ensaio.");
+        handle.reset(raw);
+        require(GetFileInformationByHandle(raw, &info) &&
+                    !(info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) &&
+                    bool(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == directory &&
+                    (directory || info.nNumberOfLinks == 1) && (info.nFileIndexHigh || info.nFileIndexLow),
+                "Identidade física da reserva indisponível.");
+    }
+
+    void identify(Claim &claim, bool includeRevision = false) const {
+        for (DWORD word : {info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow,
+                           info.ftCreationTime.dwHighDateTime, info.ftCreationTime.dwLowDateTime})
+            claim.push_back(std::bit_cast<int>(word));
+        if (includeRevision)
+            for (DWORD word : {info.nFileSizeHigh, info.nFileSizeLow, info.ftLastWriteTime.dwHighDateTime,
+                               info.ftLastWriteTime.dwLowDateTime})
+                claim.push_back(std::bit_cast<int>(word));
+    }
+};
+
+inline void standalone(const std::filesystem::path &file) {
+    for (const auto suffix : {L"-journal", L"-wal", L"-shm"})
+        require(backup_detail::attributes(file.native() + suffix) == INVALID_FILE_ATTRIBUTES,
+                "A retomada requer um ensaio sem arquivos auxiliares.");
+}
+
+// Reject unknown files and WAL mode before asking SQLite to open for writing.
+inline void header(const std::filesystem::path &file, bool source) {
+    standalone(file);
+    std::array<unsigned char, 100> bytes{};
+    std::ifstream in(file, std::ios::binary);
+    require(in.read(reinterpret_cast<char *>(bytes.data()), std::streamsize(bytes.size())) &&
+                std::memcmp(bytes.data(), "SQLite format 3", 16) == 0 && bytes[18] == 1 && bytes[19] == 1,
+            "O arquivo não é uma cópia consolidada.");
+    const bool riff = std::memcmp(bytes.data() + 68, "RIFF", 4) == 0;
+    const bool pending = std::memcmp(bytes.data() + 68, "R07T", 4) == 0;
+    require(source ? riff : (riff || pending), "Arquivo alheio ao ensaio.");
+}
+
+struct Reservation {
+    Pinned folder, markerFile, source;
+    itinerary::Plan plan;
+    Claim claim;
+    Pinned destination;
+
+    static itinerary::Plan readCopy(const std::filesystem::path &copy) {
+        header(copy, true);
+        return legacy::read(copy);
+    }
+
+    Reservation(const Ticket &ticket, int slot, const std::filesystem::path &target, bool create)
+        : folder(ticket.folder, Pinned::Access::Directory), markerFile(marker(ticket), Pinned::Access::Read),
+          source(ticket.folder / "input-v1.trial", Pinned::Access::Read),
+          plan(readCopy(ticket.folder / "input-v1.trial")),
+          destination(target, create ? Pinned::Access::Create : Pinned::Access::Update) {
+        validate(ticket);
+        if (!create)
+            header(target, false);
+        claim = {1, slot};
+        claim.insert(claim.end(), ticket.key.begin(), ticket.key.end());
+        // Renaming the whole directory can preserve both file and directory IDs.
+        claim.push_back(int(ticket.folder.native().size()));
+        for (wchar_t letter : ticket.folder.native())
+            claim.push_back(int(letter));
+        folder.identify(claim);
+        markerFile.identify(claim);
+        source.identify(claim, true);
+        destination.identify(claim);
+        for (const auto &event : plan.milestones()) {
+            claim.push_back(int(event.record.kind));
+            claim.push_back(event.record.value);
+        }
+    }
+
+    void persist(const std::filesystem::path &target) const {
+        sqlite::Database db(target, sqlite::Open::Existing);
+        sqlite::Transaction tx(db);
+        db.exec("PRAGMA application_id=0x52303754;"
+                "CREATE TABLE trial_owner(part INTEGER PRIMARY KEY, value INTEGER NOT NULL)");
+        for (std::size_t i = 0; i < claim.size(); ++i) {
+            sqlite::Statement row(db, "INSERT INTO trial_owner VALUES(?1,?2)");
+            row.bind(1, int(i));
+            row.bind(2, claim[i]);
+            require(!row.row(), "Falha ao gravar a reserva.");
+        }
+        require(checkClaim(db, claim), "Falha ao conferir a reserva.");
+        tx.commit();
+    }
+};
 } // namespace detail
 
 class Trial {
@@ -270,6 +402,41 @@ class Trial {
     Trial(const Trial &) = delete;
     Trial &operator=(const Trial &) = delete;
     Ticket handoff() const { return ticket; }
+
+    // Explicit handoff, with no disk search and no implicit adoption of files.
+    // Only the test harness keeps this ticket across supervisor lifetimes.
+    Ticket detach() {
+        detail::validate(ticket);
+        owner = false;
+        return ticket;
+    }
+
+    void prepare(int slot) {
+        const auto path = file(slot);
+        backup_detail::requireUnused(path);
+        // From the first reservation onward cleanup belongs to the harness.
+        // Even an exception during setup must not erase an uncertain candidate.
+        owner = false;
+        detail::Reservation proof(ticket, slot, path, true);
+        proof.persist(path);
+    }
+
+    Report resume(int slot, Stop stop = Stop::None) {
+        const auto path = file(slot);
+        detail::Reservation proof(ticket, slot, path, false);
+        bool pending;
+        {
+            sqlite::Database db(path, sqlite::Open::Existing);
+            sqlite::Transaction tx(db);
+            pending = detail::checkClaim(db, proof.claim);
+            tx.commit();
+        }
+        if (pending)
+            detail::write(path, ticket, slot, proof.plan, stop, &proof.claim);
+        Report result = reopen(slot);
+        detail::compare(result, proof.plan);
+        return result;
+    }
 
     ~Trial() {
         if (!owner)
