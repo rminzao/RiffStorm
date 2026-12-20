@@ -88,7 +88,7 @@ void mic() {
     stroke(401, 222, 411, 225, 2, white);
     stroke(418, 225, 410, 246, 3, shade(dim, .9f));
 }
-void draw(int t, const Song &song, bool power, bool drumRest = false) {
+void draw(int t, const Song &song, bool power, bool drumRest = false, int lastChordMs = -1) {
     if (!animated) {
         blit(stage);
         return;
@@ -110,7 +110,15 @@ void draw(int t, const Song &song, bool power, bool drumRest = false) {
     cel(artSet.drums, p.drums, 611, 22, 378);
     glow(816, 378, 262, 87, alpha(hot, 75 * pulse * heat));
     // The musicians are in front of the backlights, behind the microphone and pit.
-    cel(artSet.lead, p.lead, 72, 140 + heat * 3 * rise, 545);
+    float leadY = 140 + heat * 3 * rise;
+    if (lastChordMs >= 0) {
+        // Finish the downstroke once. Cell 3 rests the hand at the bridge.
+        // At 120 BPM the vertical beat crosses neutral at 250 ms.
+        p.lead = lastChordMs < 125 ? 1 : lastChordMs < 250 ? 2 : 3;
+        if (lastChordMs >= 250)
+            leadY = 140;
+    }
+    cel(artSet.lead, p.lead, 72, leadY, 545);
     cel(artSet.bass, p.bass, 1053, 126 - heat * 3 * rise, 531);
     mic();
     glow(131, 457, 212, 326, alpha(hot, 42 + 43 * pulse * heat));
