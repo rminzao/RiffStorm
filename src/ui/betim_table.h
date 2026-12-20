@@ -227,8 +227,17 @@ inline void refusals(Panel &p, const Visit &v, Page page, bool referred) {
     p.cash = money(board.balance);
     p.amp = tour::gear::project(v).label;
     switch (page) {
-    case Page::Receipt:
+    case Page::Receipt: {
+        // The ride is already paid on arrival. Only workshop purchases can
+        // change the cash between the opening and this return to the receipt.
+        const auto &opening = controller.opening();
+        p.role =
+            route::openingTime(opening) + " / Caixa ao chegar " + route::reais(opening.journey().balance());
+        const auto spent = opening.balance() - board.balance;
+        if (spent > 0)
+            p.role += " / Peças −" + money(spent);
         break;
+    }
     case Page::Bench:
         p.title = "BANCADA DE JÔ";
         say(p, dialogue::line(v, Moment::Bench));

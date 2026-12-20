@@ -267,6 +267,21 @@ void shop(Controller &c) {
     check(receipt.buttons[0].text.find("BANCADA") != std::string::npos &&
               receipt.buttons[1].text.find("MESA") != std::string::npos,
           "Receipt order");
+    const auto arrival = career::booking::Cents{c.opening().journey().balance()} * 100;
+    const auto fee = c.opening().balance() - arrival;
+    career::booking::Cents spent = 0;
+    check(receipt.role == betimui::route::openingTime(c.opening()) + " / Caixa ao chegar " + money(arrival) &&
+              receipt.speech.starts_with("Cachê pago   " + money(fee)),
+          "Receipt lost arrival cash or opening fee");
+    auto verify = [&](const Controller &desk) {
+        const auto p = inspect(desk, Page::Receipt, Key::Bench, Key::Pool);
+        check(p.role == receipt.role + (spent ? " / Peças −" + money(spent) : "") &&
+                  p.cash == money(arrival + fee - spent),
+              "Wrong workshop total or live cash");
+        check(p.speech == receipt.speech && p.continuation == receipt.continuation &&
+                  p.context == receipt.context && p.detail == receipt.detail,
+              "Return replaced the fee, promise, contact or farewell");
+    };
     check(c.choose(0), "Go to bench");
     const auto bench = inspect(c, Page::Bench, Key::Guitar, Key::Pool);
     check(bench.context.starts_with(debt ? "Bancada fechada" : "Bancada liberada"), "Wrong favor");
@@ -285,7 +300,13 @@ void shop(Controller &c) {
                       p.detail.find(money(before - item.cost)) != std::string::npos &&
                       p.buttons[1].text.ends_with(money(item.cost)),
                   "Price before purchase");
+            auto cancelled = c;
+            check(cancelled.choose(0) && cancelled.back() && cancelled.back() &&
+                      cancelled.history().events().size() == c.history().events().size(),
+                  "Cancelling a purchase changed the history");
+            verify(cancelled);
             check(c.choose(1) && c.visit().balance() == before - item.cost, "Charge on confirmation");
+            spent += item.cost;
             inspect(c, page, Key::Back);
         } else
             check(p.context.starts_with(item.block == workshop::Block::Favor ? "Falta ajudar" : "Vença Jô"),
@@ -293,8 +314,7 @@ void shop(Controller &c) {
         check(!c.choose(1) && c.choose(0), "Second purchase or back");
     }
     check(c.back() && c.back(), "Back to receipt");
-    const auto now = inspect(c, Page::Receipt, Key::Bench, Key::Pool);
-    check(now.speech == receipt.speech, "Purchases changed original fee");
+    verify(c);
 }
 
 void path(const Plan &plan, Reply reply, Result result, Slot slot, bool loan, bool radio) {

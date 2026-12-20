@@ -32,6 +32,10 @@ inline std::string_view stageAmp(tour::setlist::Amplifier source) {
     return {};
 }
 
+inline std::string openingTime(const career::betim::Visit &visit) {
+    return visit.slot() == career::betim::Slot::Saturday ? "SÁBADO ÀS 22H" : "DOMINGO ÀS 16H";
+}
+
 inline std::string reais(int amount) {
     return money(career::booking::Cents{amount} * 100);
 }
@@ -99,8 +103,7 @@ inline Panel receiptPanel(const career::betim::Visit &visit) {
     p.title = "ACERTO DO SHOW";
     // This standalone receipt identifies what was used at the opening.
     p.amp = tour::gear::project(visit).betim == Amp::Jo ? "AMPLIFICADOR DE JÔ" : "AMPLIFICADOR DA BANDA";
-    p.role =
-        visit.slot() == Slot::Saturday ? "ABERTURA   /   SÁBADO ÀS 22H" : "ABERTURA   /   DOMINGO ÀS 16H";
+    p.role = "ABERTURA   /   " + route::openingTime(visit);
     p.speech = "Cachê pago   " + money(paid) + "     /     Transporte já descontado   " +
                route::reais(plan.transport()->cost);
     const int trust = visit.ninaTrustDelta();
