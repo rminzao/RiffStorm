@@ -64,7 +64,20 @@ dever esse favor. O equipamento muda a história desta prévia.
 Na mesa de sinuca, revise as propostas. Você pode dispensar Dário
 e manter a indicação da banda, ou recusar tudo e voltar à garagem.
 Assinar a data não rende cachê. A viagem só é cobrada se você
-confirmar a saída. O ensaio termina na chegada ou na garagem.
+confirmar a saída.
+
+Com a indicação de Beto, abra a oferta de Sete Lagoas e escolha
+SIMULAR A BILHETERIA. Use esquerda e direita para mudar o público
+de um em um. Cima e baixo pulam entre os pontos de comparação.
+Com 32 pagantes a banda paga a viagem. Com 133, sobra R$ 0,50 a
+mais do que em BH. São hipóteses. Voltar mantém o contrato aberto.
+
+Em Divinópolis, confirme IR À PASSAGEM DE SOM. Se ficou devendo a
+Jô, escolha entre carregar as caixas e ensaiar com Lia. Ajudar Jô
+quita o favor. Ensaiar com Lia pode abrir o bis em Sabará, e a
+dívida fica para depois. Se o favor já estiver pago, o horário é
+livre. O ensaio termina nessa escolha, na chegada às outras casas
+ou na garagem. Os próximos shows ainda não estão disponíveis.
 
 DUELO DE BETIM   /   ENSAIO COM JÔ
 
@@ -79,7 +92,7 @@ devolver o ataque por 1 carga. Na inversão, siga os botões nas notas.
 Entre 16 e 24 s e entre 48 e 56 s, acerte 75% da frase para ganhar
 1 carga. Quatro ataques completos seguidos dão mais 1. Limite de 2.
 Use esquerda e direita para escolher inversão, tremor, desafio de
-riff ou palhetada extra. Dos 56 s até antes dos 58 s, aperte P ou
+riff, palhetada extra ou corda rompida. Entre 56 e 58 s, aperte P ou
 Triângulo para atacar com 1 carga. Quadrado ou E continua ativando
 o poder da guitarra.
 
@@ -87,6 +100,13 @@ Se Jô devolver a palhetada extra, toque o botão marcado com + na
 hora em que a nota passar pelo alvo. Não precisa segurar. No Fácil
 ela aparece no segundo tempo. Nos outros níveis, no quarto. O três
 continua vazio. O jogo só oferece a opção em mapas compatíveis.
+
+Corda rompida exige uma pista de guitarra separada. Se o aviso
+mostrar VOCÊ, o timbre da sua guitarra fica abafado. Acerte as
+duas primeiras palhetadas do riff para recuperar o som. Os botões
+continuam nos mesmos lugares. Se errar, o efeito termina sozinho
+aos 70 s. Se Jô for o alvo, acompanhe o reparo dela no painel.
+A guitarra que você ouve continua sendo a sua.
 
 Pause com Espaço ou Options. Em Tremor, use esquerda e direita para
 ajustar de 0 a 100% em passos de 25%. Em 0%, as bordas ficam fixas.
