@@ -61,7 +61,8 @@
 - [x] B14 · Duelo. Armar Improviso no lugar do ataque e conferir recuperação, interrupção e limite nos cinco mapas de Betim.
 - [x] C25 · Carreira. Em Sabará, emprestar ou guardar o cabo reformado e reconhecer a fita vermelha de Nina em uma ação separada.
 - [x] P07 · Palco. Encerrar o último acorde de Betim e ouvir a passagem de Lia no resumo de Sabará quando o ensaio estiver comprovado.
-- [ ] B15 · Duelo. Marcar as três notas que valem escudo e quando a última ainda pode devolver o ataque. Distinguir as duas palhetadas de corte.
+- [x] B15 · Duelo. Marcar o escudo, distinguir a dupla de corte e indicar a possibilidade de devolução e a perda de bloqueio.
+- [x] B16 · Duelo. Antecipar as quatro notas da resposta de riff e o alvo decidido depois do escudo.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

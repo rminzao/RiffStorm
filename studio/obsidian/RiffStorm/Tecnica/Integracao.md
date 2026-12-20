@@ -95,3 +95,7 @@ A tela de resumo recebe a mesma visita e o registro de Divinópolis que já fora
 O cliente lê 154.350 quadros de baixo e 110.250 da mixagem por busca em FLAC estéreo PCM24 a 44.100 Hz. Confere o identificador do áudio em STREAMINFO e SHA-256 das duas janelas decodificadas. O comando de produção tools/analysis/lia_entry.py recebe a faixa, cinco mapas, mixagem, guitarra, baixo e bateria. Use o Python de áudio configurado em RIFF_AUDIO_PYTHON. Nenhum desses FLAC é carregado no repositório.
 
 O teste público audio.lia_reprise usa uma música incompatível e arquivos ausentes. Para comparar com a produção, execute lia_reprise_audio_test com os caminhos do baixo, mixagem e Asfalto nessa ordem. No teste de visita isolada, os parâmetros --visit, --song e --bass de tests/analysis/duel_smoke.py aceitam a pasta de Betim e o arquivo de baixo. O diretório descartável recebe as cópias. A saída da escuta devolve o cursor ao segundo botão do resumo. O teste sem baixo continua cobrindo a instalação mínima.
+
+## Planos de leitura no duelo
+
+A partida prepara GuardPlans e RiffPlans com a grade do nível escolhido. A pista recebe guardMarks e o painel recebe guardLost e riffCall. O desenho só consulta as notas planejadas e o estado público do julgamento. A prova comparativa lê um dos dois jogos repetidamente, inclusive em pausa, e deixa o outro avançar com a mesma sequência de comandos. Ambos devem manter o mesmo resultado, os mesmos receptores e as mesmas cargas.

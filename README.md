@@ -14,7 +14,11 @@ Em Sabará, abra o resumo da viagem. Se reformou o cabo de guitarra, escolha **F
 
 Recusou todas as datas na mesa de sinuca? Em Contagem, escolha **Ensaiar a fita**. Toque **Asfalto** em cerca de 37 segundos sem solo ou em 1 minuto e 13 segundos com solo. No resultado, **Quadrado** ou **R** repete, **X** ou **Enter** troca a versão e **Círculo** ou **Esc** sai. É um ensaio local. A banda não recebe cachê nem envia a fita para Sabará.
 
-O instrumental original [Deixa o três vazio](tools/charts/BETIM.md) tem cinco mapas de ensaio. Selecione a faixa em **Jogar** e use **Options** no DualSense ou **Espaço** no teclado para enfrentar Jô em duas rodadas. X ou Enter toca a faixa normalmente. Quando Jô atacar, dá para cortar a inversão. Com carga disponível, aperte **Triângulo** ou **P** perto dos 25 s, depois toque **L2** aos 26 s e **L1** aos 26,5 s. Acertar as duas preserva a carga. Uma falha gasta uma carga e ainda permite bloquear. Sem reservar, o escudo funciona como antes.
+O instrumental original [Deixa o três vazio](tools/charts/BETIM.md) tem cinco mapas de ensaio. Selecione a faixa em **Jogar** e use **Options** no DualSense ou **Espaço** no teclado para enfrentar Jô em duas rodadas. X ou Enter toca a faixa normalmente. Quando Jô atacar, dá para cortar a inversão. Com carga disponível, aperte **Triângulo** ou **P** perto dos 25 s, depois toque **L2** aos 26 s e **L1** aos 26,5 s. Acertar as duas preserva a carga. Uma falha gasta uma carga e ainda permite bloquear. Mesmo sem reservar, toque a dupla de 26 e 26,5 s. Use **A** e **S** no teclado.
+
+As notas com **escudo** começam aos 27,5 s no Fácil e aos 28 s nos outros níveis. Acertar duas das três bloqueia o ataque. O aro duplo na última indica que ainda dá para devolver. Acerte as três, com um Perfeito na última e uma carga disponível. Se aparecer **Sem bloqueio**, as notas ainda valem pontos.
+
+Nos mapas originais, parta de Tremor e aperte uma vez para a direita para escolher **Desafio de riff**. A chamada mostra quem responde e os quatro comandos. Se for a sua vez, acerte pelo menos três entre 70 e 74 s para recuperar até 4 de desempenho.
 
 Para recuperar desempenho com **Improviso**, parta de Tremor e aperte quatro vezes para a direita. Triângulo ou P entre 56 e 58 segundos gasta uma carga no lugar do ataque. Se Jô não cortar sua frase, toque as quatro notas de 70 a 74 segundos. Três acertos recuperam 6 de desempenho e quatro recuperam 10. O bônus entra ao fim da frase e respeita o limite de 100.
 

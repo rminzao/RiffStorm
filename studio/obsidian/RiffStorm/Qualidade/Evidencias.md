@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 204 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 213 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -85,7 +85,7 @@ O teste de navegação percorreu 9.276 estados e 20.870 transições a partir de
 
 ## A nota devolvida por Jô
 
-O duelo com a faixa local produziu 40 capturas. No Insano, com a semente 2019, a partida armou **Palhetada extra** aos 56.500 ms e Jô devolveu aos 62.000 ms. O aviso de quatro segundos antecedeu a frase dos 66 s. A nota de L1 aos 67.500 ms sobreviveu à pausa. No teste do acerto, o toque virtual levou o combo de 17 a 18. No teste sem o toque, o combo caiu a zero e o desempenho de 100 a 93. A pontuação da música permaneceu em 71.600 no instante do julgamento nos dois casos.
+O duelo com a faixa local produziu 47 capturas. No Insano, com a semente 2019, a partida armou **Palhetada extra** aos 56.500 ms e Jô devolveu aos 62.000 ms. O aviso de quatro segundos antecedeu a frase dos 66 s. A nota de L1 aos 67.500 ms sobreviveu à pausa. No teste do acerto, o toque virtual levou o combo de 17 a 18. No teste sem o toque, o combo caiu a zero e o desempenho de 100 a 93. A pontuação da música permaneceu em 71.600 no instante do julgamento nos dois casos.
 
 ![[Qualidade/Quadros/Palhetada.png]]
 
@@ -240,3 +240,27 @@ O teste de caminhos percorreu 300 acertos de viagem e 140 pedidos de cabo. A pro
 ![[Qualidade/Quadros/CaboVolta.png]]
 
 Em Sete Lagoas, duas simulações de público com zero e 200 pessoas terminaram com o mesmo repasse de R$ 5 no teste isolado com dois ingressos pagos e uma cortesia. Esses canhotos só existem na prova. A prévia continua na portaria. As avaliações de controle físico e de som pelos alto-falantes continuam abertas.
+
+### Escudo, chamada e confiança da banda
+
+A prova de leitura em duas partidas comparou 2.381 estados na formação curta e 4.219 na longa. Os dois observadores usaram os mesmos comandos e o segundo repetiu leituras sem alterar acertos, saldos ou resultado. Para comparar os aros sobre a mesma nota verde, o teste ajustou a velocidade visual para 85% somente nas duas capturas de 28.400 ms. O ensaio restaurou a velocidade anterior antes de continuar. O tempo de julgamento é o mesmo nas duas imagens.
+
+![[Qualidade/Quadros/DepoisDaDupla.png]]
+![[Qualidade/Quadros/EscudoSimples.png]]
+![[Qualidade/Quadros/EscudoDuplo.png]]
+![[Qualidade/Quadros/SemBloqueio.png]]
+
+Com a semente 2019, no Fácil Jô responde ao desafio. No Insano ela devolve e o jogador vê os quatro comandos. O Difícil bloqueia e não exibe uma falsa chamada. Conferência do painel aos 66.500 e 70.000 ms.
+
+![[Qualidade/Quadros/RiffRival.png]]
+![[Qualidade/Quadros/RiffJogador.png]]
+![[Qualidade/Quadros/RiffResposta.png]]
+
+Em Sabará, o resumo mantém a passagem de Lia e a variação assinada de confiança de Nina. Na outra visita, o favor foi pago com trabalho e o texto esclarece a ausência de compras.
+
+![[Qualidade/Quadros/ConfiancaNina.png]]
+![[Qualidade/Quadros/FavorEmSabara.png]]
+
+### Articulação de guitarra
+
+Em [[Qualidade/Solos]], a comparação de Sunshine orienta o treino nos mapas Expert e Insano. O segundo gesto aos 147.969 ms tem pouca evidência de um ataque novo no sinal analisado. O trecho de Like a Stone tem duas opções para sustentar a nota nos três primeiros níveis. Dependem de avaliação musical. Os dez mapas das duas músicas permanecem intactos.

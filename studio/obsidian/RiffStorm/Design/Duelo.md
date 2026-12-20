@@ -195,3 +195,9 @@ Com uma carga, parta de Tremor e aperte quatro vezes para a direita na faixa de 
 | Normal até Insano | 70 · 70,5 · 72 · 73,5 |
 
 Aos 74 s, três acertos recuperam até 6 de desempenho e quatro recuperam até 10. O recibo mostra a diferença que coube até 100. A execução comum continua valendo em caso de interrupção. Ver [[Decisoes/Registro]] D059 e D060.
+
+## Como ler as defesas de Jô
+
+No primeiro ataque, toque a dupla verde e vermelha mesmo se não tiver reservado o corte. O escudo indica quais notas de fato defendem. Acerte duas das três para bloquear. Com devolução ligada, uma carga livre e os dois primeiros acertos completos, o aro duplo indica que o último Perfeito ainda pode mandar o golpe de volta. Uma falha na dupla reservada deixa disponível apenas o bloqueio.
+
+Para desafiar Jô, parta de Tremor e vá uma vez para a direita. Após a defesa, a chamada mostra os quatro botões na ordem da resposta. Se aparecer Você responde, repita de 70 a 74 s. Três acertos rendem ao alvo até 4 de desempenho. A mensagem Jô responde identifica quando é a vez dela. Um bloqueio encerra o desafio antes da chamada.

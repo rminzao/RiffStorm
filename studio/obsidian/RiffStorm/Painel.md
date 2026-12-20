@@ -4,10 +4,15 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**47 de 58 tarefas concluídas** · 64 decisões registradas
+**49 de 59 tarefas concluídas** · 69 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D069 · Conferir a articulação antes de alterar um mapa|D069 · Conferir a articulação antes de alterar um mapa]]
+- [[Decisoes/Registro#D068 · Esclarecer o que mudou em Sabará|D068 · Esclarecer o que mudou em Sabará]]
+- [[Decisoes/Registro#D067 · Anunciar quem responde ao riff|D067 · Anunciar quem responde ao riff]]
+- [[Decisoes/Registro#D066 · Retirar um pedido impossível sem esconder o placar|D066 · Retirar um pedido impossível sem esconder o placar]]
+- [[Decisoes/Registro#D065 · Separar as duas notas de corte dos três escudos|D065 · Separar as duas notas de corte dos três escudos]]
 - [[Decisoes/Registro#D064 · Deixar o último acorde respirar|D064 · Deixar o último acorde respirar]]
 - [[Decisoes/Registro#D063 · Validar a leitura mesmo quando o decodificador aceita o arquivo|D063 · Validar a leitura mesmo quando o decodificador aceita o arquivo]]
 - [[Decisoes/Registro#D062 · Ouvir a passagem de som que de fato aconteceu|D062 · Ouvir a passagem de som que de fato aconteceu]]
@@ -79,7 +84,6 @@ Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 - **C07 · Dados** — Migrar o banco mantendo a história da banda e validar calendário e vínculos entre personagens.
 - **C05 · Economia** — Modelar amplificadores, captadores, empresário, ônibus, manutenção e dívidas. Simular uma turnê inteira em cenários de público baixo e lotação.
 - **C19 · Carreira** — Tocar o primeiro contrato depois da viagem. Confirmar o resultado da apresentação e o acerto uma única vez, com bilheteria independente do nível.
-- **B15 · Duelo** — Marcar as três notas que valem escudo e quando a última ainda pode devolver o ataque. Distinguir as duas palhetadas de corte.
 - **B01 · Duelo** — Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - **P03 · Direção** — Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 - **C06 · Roteiro** — Rotas internacionais, avião, conflitos, reencontros e finais. Medir horas de campanha, custo de cada rota e efeitos persistentes.

@@ -134,8 +134,12 @@ Acerte o verde (L2) aos 26 s e o vermelho (L1) aos 26,5 s.
 Acertou as duas? A inversão cai e a carga continua sua. Se uma
 passar, você gasta 1 carga e ainda pode bloquear, sem devolver.
 
-Se preferir guardar a carga, deixe o aviso passar sem apertar nada.
-Quando vir o escudo, acerte 2 de 3 para bloquear.
+Para guardar a carga, deixe de apertar só Triângulo ou P.
+A dupla verde e vermelha ainda vale pontos. Toque L2 e L1 ou A e S.
+Depois vêm as notas com escudo. A primeira chega aos 27,5 s no
+Fácil e aos 28 s nos outros níveis. Acerte 2 de 3 para bloquear.
+O aro duplo no último escudo indica que dá para devolver o ataque.
+Se aparecer SEM BLOQUEIO, continue tocando para marcar pontos.
 Com a devolução ligada, acerte os 3 com um PERFEITO no último para
 devolver o ataque por 1 carga. Na inversão, siga os botões nas notas.
 
@@ -145,6 +149,14 @@ Use esquerda e direita para escolher inversão, tremor, desafio de
 riff, roubo de carga, palhetada extra, improviso ou corda rompida.
 Entre 56 e 58 s, aperte P ou Triângulo para usar 1 carga.
 Quadrado ou E continua ativando o poder da guitarra.
+
+De Tremor, aperte uma vez para a direita para o Desafio de riff.
+Na CHAMADA, veja quem responde e os quatro comandos. Se a vez for
+sua, repita a frase de 70 a 74 s. Acerte 3 de 4 para recuperar
+até 4 de desempenho. Se aparecer JÔ RESPONDE, a vez é dela.
+
+Os atalhos abaixo valem para os mapas originais de Betim. Ao editar
+um mapa, o seletor pula poderes que deixaram de ser compatíveis.
 
 Partindo de Tremor, duas vezes para a direita selecionam Roubo de
 carga. Três vezes escolhem Palhetada extra. No roubo, confira os

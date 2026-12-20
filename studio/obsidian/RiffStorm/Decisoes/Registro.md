@@ -407,3 +407,30 @@ Uma parada em seco durante o ataque da banda criava um salto de amplitude na sim
 2026-12-20 · P03 e BET-07
 
 Nos dois segundos entre o último acorde e o placar, a guitarrista repetia uma sequência de palhetadas. Agora encerra o movimento uma vez e repousa a mão na ponte aos 80,25 s. O relógio é o da cena da carreira. Empate, eliminação antes do fim, palco estático e duelo avulso ficam fora dessa atuação. A mensagem de Lia permanece em cena. A atuação específica de Lia ainda depende de arte própria.
+
+## D065 · Separar as duas notas de corte dos três escudos
+2026-12-20 · B15
+
+O aviso de defender já aparecia sobre as notas de 26 e 26,5 s. Esses dois ataques valem pontos e só interrompem a inversão se o jogador reservou a carga. Para bloquear, as três marcas ficam nos instantes de defesa do mapa. O primeiro escudo chega em 27,5 s no Fácil e 28 s nos outros níveis. Os dois seguintes chegam aos 28,5 e 29,5 s.
+
+Um aro interno na última marca explica quando o último Perfeito ainda pode devolver o golpe. Esse aro depende dos acertos anteriores, da carga, da preferência de devolução e do resultado do corte. Um grupo com tecla a mais pode perder a defesa mesmo com um dos dedos certo. Por isso a leitura cruza as entradas encerradas e o número de grupos creditados. Não usa a futura execução de Jô.
+
+## D066 · Retirar um pedido impossível sem esconder o placar
+2026-12-20 · B15
+
+A primeira versão marcava o último ataque mesmo quando duas notas já haviam passado. Com ajuda no Fácil, a segunda ainda vale aos 28.700 ms. Um milissegundo depois, se faltaram as duas, a defesa já não é possível. O pedido muda para Sem bloqueio e a música continua. Sem escudo também pode significar que o jogador já bloqueou e não pode devolver. A contagem de acertos permanece à vista. A decisão da adversária só é anunciada quando seu prazo se encerra.
+
+## D067 · Anunciar quem responde ao riff
+2026-12-20 · B16
+
+O aviso para responder chegava ao mesmo tempo que a primeira nota. Com a ajuda ligada, o julgamento já aceitava entradas antes. A chamada agora apresenta as quatro teclas da resposta entre 66 e 70 s, depois que a defesa confirmou o alvo. A dica de pausa no três depende das notas do mapa. Uma edição que descaracterize a repetição não recebe uma prévia inventada. A pontuação continua com o juiz de ritmo.
+
+## D068 · Esclarecer o que mudou em Sabará
+2026-12-20 · C04 e C05
+
+A fala de Jô sobre a bancada podia dar a impressão de que haveria outra loja naquela visita. O texto de apoio agora explica que não há compras em Sabará. A linha de contexto mostra o efeito da escolha de sábado sobre a confiança de Nina em Betim quando a diferença é conhecida e não nula. O ensaio de Lia e a montagem de Jô permanecem na sua própria linha.
+
+## D069 · Conferir a articulação antes de alterar um mapa
+2026-12-20 · M04
+
+Num par rápido de Sunshine, as duas entradas com 105 ms de intervalo têm espectros parecidos e o segundo quase não tem transiente agudo. Isso também acontece com uma articulação ligada. Os números sozinhos não identificam o instrumento ou justificam apagar o toque. O treino já permite comparar os dois gestos. Em Like a Stone, uma sustentação mais longa pode representar melhor o fim da subida nos níveis iniciais. Uma das alternativas muda ataques manuais. Os mapas permanecem como estão enquanto a diferença musical estiver em aberto. Ver [[Qualidade/Solos]].
