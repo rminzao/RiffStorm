@@ -1,6 +1,8 @@
 #pragma once
 #include "legato.h"
 #include <algorithm>
+#include <atomic>
+#include <cstdint>
 #include <cstdlib>
 #include <stdexcept>
 #include <utility>
@@ -27,6 +29,10 @@ struct Feedback {
 
 class Session {
   public:
+    // A replay can reuse the same Round and the same chart. This identity
+    // changes only on reset and is never part of the score or saved progress.
+    std::uint64_t generation() const noexcept { return runGeneration; }
+
     int level = 1, scroll = 100, lanes = 4;
     bool practice = false, assist = false, failed = false;
     Chart notes;
@@ -91,6 +97,8 @@ class Session {
         if (difficulty < 0 || difficulty >= levels)
             throw std::invalid_argument("Invalid difficulty");
         *this = Session{};
+        static std::atomic<std::uint64_t> nextGeneration{1};
+        runGeneration = nextGeneration.fetch_add(1, std::memory_order_relaxed);
         level = difficulty;
         practice = training;
         assist = assistEnabled;
@@ -173,6 +181,7 @@ class Session {
     }
 
   private:
+    std::uint64_t runGeneration = 0;
     static constexpr int inactive = -5000;
     static constexpr int releaseToleranceMs = 75;
     struct Group {
