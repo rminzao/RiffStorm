@@ -49,6 +49,12 @@ inline void symbol(battle::CueIcon icon, float x, float y, C tint) {
         line(4, 5, 16, 5);
         line(10, -1, 10, 11);
         break;
+    case CueIcon::BrokenString:
+        line(-17, 0, -9, 0);
+        line(-9, 0, -3, -10);
+        line(3, 10, 9, 0);
+        line(9, 0, 17, 0);
+        break;
     case CueIcon::Shield:
         for (float sign : {-1.f, 1.f}) {
             line(0, -16, sign * 14, -10);
@@ -86,10 +92,10 @@ inline void edges(const battle::Cue &c, int now) {
 // The host calls this after highway() and before its pause menu. The 1600x900
 // canvas leaves x446..1272 above the skyline free of metadata and artwork.
 inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int playerHp, int rivalHp,
-                        bool returnPower = true, bool extraAvailable = true) {
+                        bool returnPower = true, bool extraAvailable = true, bool stringAvailable = false) {
     using namespace battle;
     const Device device = pad ? Device::DualSense : Device::Keyboard;
-    const Cue c = cue(duel, device, selected);
+    const Cue c = cue(duel, device, selected, stringAvailable);
     const auto &v = c.view;
     box(464, 12, 672, 64, alpha(black, 230));
     musician(478, "VOCÊ", playerHp, v.charges, cyan);
@@ -108,7 +114,13 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
                               : "Devolução desligada. Ative com P na pausa.",
                   800, 158, 20, white, true, 636);
         } else {
-            if (extraAvailable)
+            if (stringAvailable && extraAvailable)
+                txt("INVERSÃO / TREMOR / DESAFIO DE RIFF / PALHETADA EXTRA / CORDA ROMPIDA", 800, 111, 19,
+                    yellow, true, 636);
+            else if (stringAvailable)
+                txt("INVERSÃO   /   TREMOR   /   DESAFIO DE RIFF   /   CORDA ROMPIDA", 800, 111, 23, yellow,
+                    true, 636);
+            else if (extraAvailable)
                 txt("INVERSÃO   /   TREMOR   /   DESAFIO DE RIFF   /   PALHETADA EXTRA", 800, 111, 23, yellow,
                     true, 636);
             else

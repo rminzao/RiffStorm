@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "charts")
 import betim
 
 
-def run(src, root, song, visit=False):
+def run(src, root, song, visit=False, stem=False):
     for name in ("RiffStorm.exe", "SDL2.dll"):
         shutil.copy2(src / name, root / name)
     shutil.copytree(src / "Arte", root / "Arte")
@@ -30,6 +30,8 @@ def run(src, root, song, visit=False):
         with wave.open(str(dest / "silencio.wav"), "wb") as wav:
             wav.setparams((1, 2, 44100, 0, "NONE", ""))
             wav.writeframes(bytes(82 * 44100 * 2))
+        if stem:
+            shutil.copy2(dest / "silencio.wav", dest / "guitarra.wav")
     if visit:
         shutil.copytree(src / "Musicas" / "Asfalto", root / "Musicas" / "Asfalto")
     flag = "--teste-visita" if visit else "--teste-duelo"
@@ -50,7 +52,10 @@ def run(src, root, song, visit=False):
                       "contagem", "lia", "vitoria", "horario", "nina", "abertura", "acerto",
                       "bancada", "sinuca", "contrato", "aceite", "pedal", "conector", "recusa", "garagem",
                       "coxia", "fita", "estrada", "viagem", "festival", "passagem", "conflito", "montagem",
-                      "revisao-lia", "favor", "baixo"))
+                      "revisao-lia", "favor", "baixo", "sete", "risco", "empate", "bilheteria", "portaria"))
+    elif song or stem:
+        names += tuple("duelo-corda-" + label for label in
+                       ("selecao", "aviso", "quebrada", "erro", "reparada", "automatica"))
     for name in names:
         if (root / (name + ".bmp")).stat().st_size < 1600 * 900 * 3:
             raise RuntimeError("Captura incompleta " + name)
@@ -64,10 +69,11 @@ if __name__ == "__main__":
     parser.add_argument("--keep", type=Path)
     parser.add_argument("--song", type=Path)
     parser.add_argument("--visit", action="store_true")
+    parser.add_argument("--stem", action="store_true")
     args = parser.parse_args()
     if args.keep:
         args.keep.mkdir(exist_ok=False)
-        run(args.src.resolve(), args.keep.resolve(), args.song, args.visit)
+        run(args.src.resolve(), args.keep.resolve(), args.song, args.visit, args.stem)
     else:
         with tempfile.TemporaryDirectory(prefix="riff-duel-") as tmp:
-            run(args.src.resolve(), Path(tmp), args.song, args.visit)
+            run(args.src.resolve(), Path(tmp), args.song, args.visit, args.stem)

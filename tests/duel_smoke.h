@@ -60,7 +60,7 @@ void testDuel() {
     sound.run(false);
     check(screen == Play && !rehearsal->duel.view(Side::Player).paused, "Retomar duelo");
     // Deliberately miss all three guards in the first round to inspect the mirror.
-    bool defend = false;
+    bool defend = false, skipRepair = false;
     size_t i = 0;
     auto until = [&](int ms) {
         while (i < game.notes.size() && game.notes[i].t <= ms) {
@@ -68,7 +68,7 @@ void testDuel() {
             rehearsal->step(t - 20, {});
             rhythm::Keys keys{};
             while (i < game.notes.size() && game.notes[i].t == t) {
-                if (defend || t < 28000 || t >= 30000)
+                if ((defend || t < 28000 || t >= 30000) && !(skipRepair && t == 66500))
                     keys[game.button(game.notes[i].l, t)] = true;
                 ++i;
             }
@@ -186,6 +186,72 @@ void testDuel() {
         check(screen == Results && prefs == before, "Poder alterou recordes");
         handle(Back);
         check(screen == Setlist && !rehearsal, "Fim da rodada extra");
+    }
+    // The same seed returns the broken string to the player. The two
+    // normal chart notes repair it. No second judge, gesture or hold.
+    const bool hasGuitar = !sound.guitar.samples.empty();
+    using State = battle::StringState;
+    for (bool miss : {false, true}) {
+        i = 0;
+        skipRepair = miss;
+        handle(Pause);
+        sound.run(false);
+        check(screen == Play && rehearsal && rehearsal->stringAvailable() == hasGuitar,
+              "Corda rompida sem guitarra isolada");
+        until(56500);
+        sound.seek(56500);
+        handle(Left);
+        handle(Left);
+        rehearsal->step(56500, game.held);
+        if (!hasGuitar) {
+            check(rehearsal->selected == battle::Power::Difficulty, "Opção sem pista de guitarra");
+            handle(Pause);
+            pick = 3;
+            handle(OK);
+            check(screen == Setlist && !rehearsal, "Saída do duelo sem guitarra");
+            break;
+        }
+        check(rehearsal->selected == battle::Power::String, "Seleção de corda");
+        if (!miss)
+            frame(56500, "duelo-corda-selecao");
+        handle(Triangle);
+        until(62000);
+        auto string = [&] { return rehearsal->stringEffect().view(Side::Player); };
+        check(string().warning() && string().lane == 0 &&
+                  rehearsal->stringEffect().view(Side::Rival).state == State::Hidden,
+              "Devolução de corda no lado errado");
+        if (!miss)
+            frame(62000, "duelo-corda-aviso");
+        until(66000);
+        check(string().altered() && string().hits == 1, "Primeira palhetada de reparo");
+        const int mistakes = game.mistakes, hits = game.hits;
+        sound.seek(66100);
+        handle(Pause);
+        check(screen == Paused && string().altered(), "Pausa perdeu a corda");
+        handle(Pause);
+        sound.run(false);
+        until(66200);
+        if (!miss)
+            frame(66200, "duelo-corda-quebrada");
+        until(66750);
+        check(game.mistakes == mistakes + miss && game.hits == hits + !miss &&
+                  string().state == (miss ? State::Broken : State::Repaired),
+              "Contagem dupla no reparo");
+        frame(66750, miss ? "duelo-corda-erro" : "duelo-corda-reparada");
+        until(70000);
+        check(string().restoredAt == (miss ? 70000 : 66500) && !string().altered(),
+              "Duração da corda incorreta");
+        if (miss) {
+            frame(70000, "duelo-corda-automatica");
+            until(71600);
+            check(!showduel::stringRepairCue(rehearsal->stringEffect(), Side::Player, 71600).visible(),
+                  "Aviso ultrapassou a frase");
+        }
+        until(80000);
+        update();
+        check(screen == Results && prefs == before, "A corda alterou recordes");
+        handle(Back);
+        check(screen == Setlist && !rehearsal, "Saída após reparo");
     }
     handle(OK);
     sound.run(false);

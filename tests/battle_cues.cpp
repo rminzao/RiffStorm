@@ -263,19 +263,27 @@ bool visible(std::string_view word) {
                        [&](const auto &field) { return field.text.find(word) != string::npos; });
 }
 
-void inspect(const Duel &duel, bool available = true) {
+void inspect(const Duel &duel, bool available = true, Power selected = Power::Difficulty,
+             bool stringAvailable = false) {
     for (bool controller : {false, true}) {
         pad = controller;
         drawn.clear();
         ++overlays;
-        const auto state = cue(duel, controller ? dualSense : keyboard, Power::Difficulty);
-        showduel::drawDuelHud(duel, Power::Difficulty, 100, 17, true, available);
+        const auto state = cue(duel, controller ? dualSense : keyboard, selected, stringAvailable);
+        showduel::drawDuelHud(duel, selected, 100, 17, true, available, stringAvailable);
         if (state.view.paused) {
-            check(!visible("PALHETADA"), "Cue drawn over pause");
+            check(!visible("PALHETADA") && !visible("CORDA ROMPIDA"), "Cue drawn over pause");
         } else if (state.view.phase == Phase::Intro) {
-            check(visible("PALHETADA EXTRA") == available && visible("DESAFIO DE RIFF"), "Wrong intro");
+            check(visible("PALHETADA EXTRA") == available && visible("CORDA ROMPIDA") == stringAvailable &&
+                      visible("DESAFIO DE RIFF"),
+                  "Wrong intro");
         } else {
-            check(visible("PALHETADA EXTRA") == !state.name.empty(), "Missing extra pick");
+            check(visible("PALHETADA EXTRA") == (state.name == "PALHETADA EXTRA") &&
+                      visible("CORDA ROMPIDA") == (state.name == "CORDA ROMPIDA"),
+                  "Power availability");
+            if (state.view.power == Power::String)
+                check(!visible("SOM") && !visible("TIMBRE") && !visible("SILÊNCIO") && !visible("ATAQUES"),
+                      "Unexpected audio or extra repair meter");
             if (!state.title.empty())
                 check(visible(state.title), "Missing phase");
             if (!state.instruction.empty())
@@ -368,6 +376,86 @@ void extraPick(int level, int shift) {
     }
 }
 
+void brokenString(int level, int shift) {
+    auto d = charged(level, shift);
+    const auto from = (shift / Duel::roundMs) % 2 ? player : rival;
+    const auto to = from == player ? rival : player;
+    const auto power = Power::String;
+    const int preview = 30000 + shift, start = 34000 + shift;
+    auto draw = [](const Duel &duel) { inspect(duel, true, Power::String, true); };
+    check(!cue(d, dualSense, power).canArm && cue(d, keyboard, power).name.empty(),
+          "String selected without opt-in");
+    inspect(d, true, power, false);
+    const auto arm = cue(d, dualSense, power, true);
+    check(arm.canArm == (from == player) && arm.view.attacker == from, "Wrong string turn");
+    if (from == player)
+        check(arm.icon == CueIcon::BrokenString && arm.name == "CORDA ROMPIDA" &&
+                  arm.instruction.starts_with("TRIÂNGULO") &&
+                  cue(d, keyboard, power, true).instruction.starts_with("P   /"),
+              "Arm control");
+    draw(d);
+    check(d.attack(from, power), "String attack");
+    const auto armed = at(d, 25999 + shift);
+    check(armed.remainingMs == 1 && armed.icon == CueIcon::BrokenString && armed.title == "PODER ARMADO" &&
+              armed.name == "CORDA ROMPIDA" && armed.target == (to == player ? "VOCÊ" : "JÔ"),
+          "Missing string attack");
+    draw(d);
+    const auto guard = at(d, 26000 + shift);
+    check(guard.remainingMs == 4000 && guard.icon == CueIcon::Shield && !guard.confirmed &&
+              guard.instruction.find("2 DE 3") != string::npos,
+          "String guard timing");
+    draw(d);
+    auto reverse = d;
+    check(reverse.judge(to, (level ? 28000 : 27500) + shift, J::Assisted) &&
+              reverse.judge(to, 28500 + shift, J::Good),
+          "Block");
+    auto blocked = reverse;
+    const auto block = at(blocked, preview);
+    check(block.title == (to == player ? "VOCÊ BLOQUEOU" : "JÔ BLOQUEOU") && block.icon == CueIcon::Shield &&
+              block.name.empty() && block.target.empty() && block.instruction.empty() && !block.confirmed,
+          "Blocked string still pending");
+    draw(blocked);
+    check(at(blocked, start).title.empty(), "Blocked string started");
+    check(reverse.advance(preview - 440) && reverse.judge(to, preview - 500, J::Perfect),
+          "Late string reversal");
+    for (bool returned : {false, true}) {
+        auto round = returned ? reverse : d;
+        const auto target = returned ? from : to;
+        check(!at(round, preview - 1).confirmed, "Premature string warning");
+        const auto warning = at(round, preview);
+        check(warning.confirmed && warning.remainingMs == 4000 && warning.view.target == target &&
+                  warning.target == (target == player ? "VOCÊ" : "JÔ") &&
+                  warning.icon == (returned ? CueIcon::Return : CueIcon::BrokenString),
+              "String warning");
+        if (returned)
+            check(warning.title == (from == player ? "JÔ DEVOLVEU" : "VOCÊ DEVOLVEU"), "Return label");
+        draw(round);
+        round.pause();
+        check(!round.advance(start) && cue(round, dualSense).remainingMs == 4000, "Paused string");
+        draw(round);
+        round.resume();
+        check(at(round, start - 1).remainingMs == 1, "String countdown");
+        const auto impact = at(round, start);
+        check(impact.view.active && impact.icon == CueIcon::BrokenString && impact.name == "CORDA ROMPIDA" &&
+                  impact.remainingMs == 4000 && impact.view.target == target &&
+                  impact.instruction ==
+                      (target == player ? "OS BOTÕES CONTINUAM IGUAIS" : "JÔ SEGUE O RIFF DELA"),
+              "Wrong impact");
+        draw(round);
+        labels(round, level, target, start, false);
+        const int second = start + (level ? 500 : 1500);
+        auto repaired = round;
+        check(repaired.advance(second - 1) && !repaired.restoreString(target, second - 1) &&
+                  repaired.advance(second) && repaired.restoreString(target, second) &&
+                  cue(repaired, keyboard).title.empty(),
+              "String cue stayed up after repair");
+        draw(repaired);
+        check(at(round, start + 3999).remainingMs == 1 && at(round, start + 4000).title.empty(),
+              "String automatic recovery");
+        draw(round);
+    }
+}
+
 void accessibility() {
     for (int intensity : {0, 50, 100}) {
         auto d = charged(2, 0, intensity);
@@ -402,9 +490,13 @@ int main() {
         check(intro.advance(7000), "Intro timing");
         inspect(intro);
         inspect(intro, false);
+        inspect(intro, true, Power::String, true);
+        inspect(intro, false, Power::String, true);
         for (int level = 0; level < rhythm::levels; ++level)
-            for (int shift : {0, 32000, 64000, 96000})
+            for (int shift : {0, 32000, 64000, 96000}) {
                 extraPick(level, shift);
+                brokenString(level, shift);
+            }
         choiceAndPause();
         accessibility();
         std::cout << "Battle cues OK: " << overlays << " overlays, " << widths.size() << " labels, " << checks

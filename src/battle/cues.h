@@ -4,7 +4,7 @@
 
 namespace battle {
 enum class Device { DualSense, Keyboard };
-enum class CueIcon { None, CrossedArrows, CrackedSpeaker, Riff, Shield, Return, ExtraPick };
+enum class CueIcon { None, CrossedArrows, CrackedSpeaker, Riff, Shield, Return, ExtraPick, BrokenString };
 
 // The banner belongs to the player's highway. Keep the source view for round,
 // charges, hit counters and accessibility. All text refers to static literals.
@@ -32,7 +32,7 @@ inline std::string_view buttonLabel(const Duel &duel, Side side, int lane, int n
     return device == Device::DualSense ? pad[button] : keys[button];
 }
 
-inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake) {
+inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, bool stringAvailable = false) {
     Cue c;
     c.view = duel.view(Side::Player);
     const auto &v = c.view;
@@ -46,6 +46,10 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake) {
     if (v.target != Side::None)
         c.target = incoming ? "VOCÊ" : "JÔ";
 
+    // Match opts in only for a phrase with two verified repair attacks.
+    // A stale cursor must never advertise an unavailable power.
+    if (selected == Power::String && !stringAvailable)
+        selected = Power::None;
     const auto shown = choosing && mine && v.charges ? selected : v.power;
     switch (shown) {
     case Power::Invert:
@@ -63,6 +67,10 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake) {
     case Power::Difficulty:
         c.name = "PALHETADA EXTRA";
         c.icon = CueIcon::ExtraPick;
+        break;
+    case Power::String:
+        c.name = "CORDA ROMPIDA";
+        c.icon = CueIcon::BrokenString;
         break;
     case Power::None:
         break;
@@ -122,6 +130,19 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake) {
             c.instruction = incoming ? "VEM UMA NOTA EXTRA NO SEU RIFF" : "MAIS UMA NOTA NO RIFF DE JÔ";
         else if (v.active)
             c.instruction = incoming ? "SEU RIFF GANHOU UMA NOTA" : "O RIFF DE JÔ GANHOU UMA NOTA";
+    }
+    // Only the side panel knows the two repair results. A reversed
+    // attack follows the final target and never changes button labels.
+    if (shown == Power::String) {
+        if (c.canArm)
+            c.instruction = device == Device::DualSense ? "TRIÂNGULO   /   ROMPER A CORDA DE JÔ"
+                                                        : "P   /   ROMPER A CORDA DE JÔ";
+        else if (v.phase == Phase::Guard)
+            c.instruction = incoming ? "2 DE 3 PROTEGEM A CORDA" : "JÔ BLOQUEIA COM 2 DE 3";
+        else if (v.phase == Phase::Arm)
+            c.instruction = incoming ? "JÔ MIRA SUA GUITARRA" : "VOCÊ MIRA A GUITARRA DE JÔ";
+        else if (v.warning || v.active)
+            c.instruction = incoming ? "OS BOTÕES CONTINUAM IGUAIS" : "JÔ SEGUE O RIFF DELA";
     }
     if (v.paused) {
         c.title = "PAUSA";

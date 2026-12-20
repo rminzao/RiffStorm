@@ -3,6 +3,7 @@
 #include "../battle/match.h"
 #include "../battle/rehearsal_chart.h"
 #include "../ui/duel_hud.h"
+#include "../ui/string_repair_cues.h"
 #include <memory>
 #include "performance.h"
 #include "calibration.h"
@@ -97,11 +98,13 @@ void play(bool duelMode = false) {
     if (duelMode)
         check(hasDuel() && duration >= 80000 && chart.back().t < 80000,
               "O duelo requer a versão de ensaio de Betim.");
+    const bool isolatedGuitar = !stem.empty();
     sound.set(move(audio), move(stem));
     rehearsal.reset();
     game.reset(move(chart), diff, scrollSpeed(), false, rhythmAssist);
     if (duelMode)
-        rehearsal = std::make_unique<BetimMatch>(game, shakeStrength, 2019, returnPower);
+        rehearsal = std::make_unique<BetimMatch>(game, shakeStrength, 2019, returnPower,
+                                                 battle::Arrangement::Rehearsal, isolatedGuitar);
     screen = Play;
     expiry = 0;
     game.held = laneEvents.reset(pad);
@@ -136,6 +139,12 @@ bool extraFeedback() {
     return true;
 }
 
+void syncStringEffect() {
+    // A reversal can change the recipient. Never filter the human's
+    // guitar for a cue that belongs to the virtual opponent.
+    sound.stringEffect(rehearsal->stringEffect().view(battle::Side::Player), offset);
+}
+
 void pauseRound(int eventAge = 0) {
     if (rehearsal) {
         // Process presses and power commands received before Options or focus loss.
@@ -143,6 +152,7 @@ void pauseRound(int eventAge = 0) {
         laneEvents.advance(*rehearsal, sound.now() - offset - eventAge, SDL_GetTicks() - eventAge,
                            laneEvents.keyboardHeld, laneEvents.padHeld);
         extraFeedback();
+        syncStringEffect();
         rehearsal->pause();
     } else {
         laneEvents.advance(game, sound.now() - offset - eventAge, SDL_GetTicks() - eventAge,
@@ -695,9 +705,18 @@ void draw() {
     if (screen == Play || screen == Paused)
         highway(sound.now() - offset, song(), videoOffset, performance::whammyAmount,
                 rehearsal ? rehearsal->extraNote(battle::Side::Player) : std::nullopt);
-    if (screen == Play && rehearsal)
+    if (screen == Play && rehearsal) {
         showduel::drawDuelHud(rehearsal->duel, rehearsal->selected, game.hp, rehearsal->opponent().hp,
-                              returnPower, rehearsal->extraAvailable());
+                              returnPower, rehearsal->extraAvailable(), rehearsal->stringAvailable());
+        // The last repair stays visible briefly after the duel clears
+        // its active target. Only the affected side has a visible cue.
+        for (auto side : {battle::Side::Player, battle::Side::Rival}) {
+            const auto status =
+                showduel::stringRepairCue(rehearsal->stringEffect(), side, rehearsal->duel.time());
+            if (status.visible())
+                showduel::drawStringRepairCue(status);
+        }
+    }
     if (screen == Play && rehearsal && tour::preview::run) {
         const auto &sequence = tour::preview::run->sequence->sequence();
         const int ms = sound.now() - offset;
@@ -821,6 +840,7 @@ void update() {
     if (rehearsal) {
         laneEvents.advance(*rehearsal, t, SDL_GetTicks(), input::keyboard(), input::controller(pad));
         extraHit = extraFeedback();
+        syncStringEffect();
     } else
         laneEvents.advance(game, t, SDL_GetTicks(), input::keyboard(), input::controller(pad));
     performance::update(t, before, song().bpm, vibration, extraHit);
