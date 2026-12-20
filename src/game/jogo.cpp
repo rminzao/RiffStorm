@@ -1,8 +1,11 @@
 #include "partida.h"
+#include "performance.h"
 enum Screen { Menu, Setlist, Play, Paused, Results, Settings };
 Screen screen = Menu;
 int pick = 0, sel = 0, diff = 1, volume = 75, offset = 0, setting = 0;
 bool vibration = true;
+bool padPage = false;
+int padRow = 0;
 int scrollOverride = 0;
 int practiceStart = 0, practiceStop = 0;
 Chart practiceNotes;
@@ -37,6 +40,8 @@ void persist() {
     prefs["volume"] = volume;
     prefs["atraso"] = offset;
     prefs["vibrar"] = vibration;
+    for (int i=0;i<ds::Count;++i)
+        prefs["dualsense"][ds::keys[i]]=performance::options[i];
     prefs["nivel"] = diff;
     prefs["pista"] = scrollOverride;
     saveJson("perfil.json", prefs);
@@ -51,6 +56,7 @@ void loadList() {
     sel = clamp(sel, 0, max(0, int(songs.size()) - 1));
 }
 void play() {
+    performance::reset();
     auto chart = song().load(diff);
     check(!chart.empty(), "Abra o editor e adicione notas nesta dificuldade.");
     vector<float> stem;
@@ -102,13 +108,26 @@ void handle(Action a) {
                 quit = true;
         }
     } else if (screen == Settings) {
+        if (padPage) {
+            if (a==Back || (a==OK && padRow==ds::Count)) {
+                padPage=false;
+                persist();
+            } else if(a==Up || a==Down) {
+                padRow=(padRow+dir+ds::Count+1)%(ds::Count+1);
+            } else if(padRow<ds::Count && (dir || a==OK)) {
+                auto &enabled=performance::options[padRow];
+                enabled=dir ? dir>0 : !enabled;
+                persist();
+            }
+            return;
+        }
         if (a == Back) {
             screen = Menu;
             persist();
             return;
         }
         if (a == Up || a == Down)
-            setting = (setting + dir + 6) % 6;
+            setting = (setting + dir + 7) % 7;
         else if (dir || a == OK) {
             if (setting == 0) {
                 volume = clamp(volume + dir * 5, 0, 100);
@@ -132,6 +151,10 @@ void handle(Action a) {
                     scrollOverride = clamp(scrollOverride + dir * 5, 50, 300);
             }
             if (setting == 5) {
+                padPage=true;
+                padRow=0;
+            }
+            if (setting == 6) {
                 screen = Menu;
                 persist();
             }
@@ -222,8 +245,15 @@ void click(bool move) {
                 return;
             }
     } else if (!move && screen == Settings) {
-        for (int i = 0; i < 6; i++)
-            if (over(238, 245 + i * 65, 1070, 58)) {
+        if (padPage) {
+            for(int i=0;i<=ds::Count;++i)
+                if (over(236,218+i*51,1109,47)) {
+                    padRow=i; handle(OK); return;
+                }
+            return;
+        }
+        for (int i = 0; i < 7; i++)
+            if (over(238, 235 + i * 56, 1070, 53)) {
                 setting = i;
                 handle(mx < 905 ? Left : Right);
                 return;
@@ -263,25 +293,54 @@ void settings() {
     box(0, 0, 1600, 900, alpha(black, 165));
     box(205, 60, 1190, 784, alpha(black, 236));
     tape(240, 93, 504, 80);
+    if (padPage) {
+        txt("DUALSENSE",265,130,54,black);
+        small(ds::dual(pad) ? "Controle PS5 conectado" : "Conecte o DualSense diretamente ao Windows",790,132,21,cyan,false,540);
+        const char* label[]={"LUZ RGB","INCLINAR PARA ATIVAR","GATILHOS ADAPTATIVOS",
+            "RESPOSTA TÁTIL USB","MICROFONE DO CONTROLE","LEDS DE JOGADOR","MODO SHOWMAN",
+            "ALAVANCA DE DISTORÇÃO","BATIMENTO CARDÍACO","VOLTAR"};
+        const char* hint[]={"A luz acompanha o combo, a energia baixa e o poder.",
+            "Comece nivelado. Eleve o lado esquerdo a 45° por 150 ms com ao menos meia barra.",
+            "Resistência leve em L2 e R2 durante notas sustentadas.",
+            "Requer vibração e saída USB de quatro canais. Sem ela, usa vibração comum.",
+            "Só mede volume local durante a partida. Sem gravação. Faça barulho para animar a plateia.",
+            "Até cinco luzes indicam a carga de poder.",
+            "Mova o controle no ritmo dos acertos. Pontuação de palco separada da precisão.",
+            "Incline para frente ou para trás ao segurar notas. Requer guitarra isolada.",
+            "Pulso duplo quando o desempenho estiver baixo. Requer vibração.",
+            "Voltar às configurações gerais."};
+        for(int i=0;i<=ds::Count;i++) {
+            int y=218+i*51;
+            if (padRow==i) tape(236,y,1109,46);
+            C c=padRow==i?black:white;
+            txt(label[i],265,y+24,29,c);
+            if(i<ds::Count)
+                txt(performance::options[i]?"<   LIGADO   >":"<   DESLIGADO   >",1125,y+24,27,
+                    padRow==i?black:(performance::options[i]?cyan:dim),true);
+        }
+        small(hint[padRow],800,760,20,white,true,1060);
+        small("Direcional   /   Escolher e ajustar      •      X   /   Alternar      •      Círculo   /   Voltar",800,801,18,dim,true,1050);
+        return;
+    }
     txt("CONFIGURAÇÕES", 265, 130, 54, black);
     small(pad ? string("Controle   /   ") + SDL_GameControllerName(pad)
               : "Conecte o DualSense via USB de dados ou Bluetooth",
           245, 209, 23, cyan);
     string names[] = {"VOLUME",     "ATRASO DO ÁUDIO",     "VIBRAÇÃO",
-                      "TELA CHEIA", "VELOCIDADE DA PISTA", "VOLTAR"};
+                      "TELA CHEIA", "VELOCIDADE DA PISTA", "DUALSENSE", "VOLTAR"};
     string vals[] = {to_string(volume) + " %",
                      to_string(offset) + " ms",
                      vibration ? "LIGADA" : "DESLIGADA",
                      "F11",
                      scrollOverride ? scrollLabel(scrollOverride) : "AUTO",
-                     ""};
-    for (int i = 0; i < 6; i++) {
-        int y = 245 + 65 * i;
+                     "AJUSTAR",""};
+    for (int i = 0; i < 7; i++) {
+        int y = 235 + 56 * i;
         if (i == setting)
-            tape(236, y, 1109, 58);
+            tape(236, y, 1109, 52);
         C c = i == setting ? black : white;
         txt(names[i], 265, y + 32, 35, c);
-        if (i != 5)
+        if (i != 6)
             txt("<     " + vals[i] + "     >", 905, y + 32, 33, c, true);
     }
     small(setting == 4
@@ -394,6 +453,13 @@ void draw() {
         setlist();
     if (screen == Play || screen == Paused)
         highway(sound.now() - offset, song());
+    if (screen==Play && performance::options[ds::Showman] && pad && !game.practice) {
+        const auto &s=performance::show;
+        bool fresh=sound.now()-offset-s.last < 800;
+        box(18,207,285,46,alpha(black,215));
+        small("PALCO   +"+to_string(s.points),35,230,21,fresh?yellow:cyan);
+        if (performance::audio.mic) small("MIC",244,230,15,paint[0]);
+    }
     if (screen == Play && game.practice) {
         box(510, 22, 580, 80, alpha(black, 216));
         txt("TREINO   " + fmt(practiceStart) + "  -  " + fmt(practiceStop), 800, 46, 28, yellow, true);
@@ -418,6 +484,8 @@ void draw() {
                 " NOTAS",
             800, 268, 30, white, true);
         txt(to_string(game.score), 800, 371, 111, white, true);
+        if (performance::show.points)
+            small("SHOWMAN   +"+to_string(performance::show.points)+"   /   Pontos de palco",800,618,22,cyan,true);
         if (game.failed)
             txt("DESEMPENHO ZERADO", 800, 485, 42, red, true);
         else
@@ -442,13 +510,14 @@ void draw() {
     }
 }
 void update() {
-    if (screen != Play)
+    if (screen != Play) {
+        performance::stop();
         return;
+    }
     int t = sound.now() - offset;
     int before = game.hits;
     game.step(t, {down(0), down(1), down(2), down(3), down(4)});
-    if (vibration && pad && game.hits != before)
-        SDL_GameControllerRumble(pad, 5000, 8000, 45);
+    performance::update(t,before,song().bpm,vibration);
     if (game.practice) {
         if (t >= practiceStop || !sound.active())
             startPractice(practiceStart);
@@ -640,6 +709,14 @@ void test() {
     check(scrollOverride == 0, "Velocidade automática");
     draw();
     shot("config");
+    setting=5;
+    handle(OK);
+    check(padPage,"Página DualSense");
+    padRow=ds::Mic;
+    draw();
+    shot("dualsense");
+    handle(Back);
+    check(!padPage,"Retorno DualSense");
     report << "OK\n";
 }
 void run() {
@@ -654,6 +731,9 @@ void run() {
             volume = clamp(prefs.value("volume", 75), 0, 100);
             offset = clamp(prefs.value("atraso", 0), -300, 300);
             vibration = prefs.value("vibrar", true);
+            if (prefs.contains("dualsense") && prefs["dualsense"].is_object())
+                for (int i=0;i<ds::Count;++i)
+                    performance::options[i]=prefs["dualsense"].value(ds::keys[i],ds::defaults[i]);
         } catch (...) {
             prefs = J::object();
         }
@@ -669,6 +749,7 @@ void run() {
         try {
             while (SDL_PollEvent(&e)) {
                 bool hadPad = pad;
+                if(e.type==SDL_CONTROLLERDEVICEREMOVED) performance::stop();
                 commonEvent(e);
                 if (e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.sym == SDLK_F8) {
                     show::animated = !show::animated;
@@ -687,7 +768,8 @@ void run() {
                     click(e.type == SDL_MOUSEMOTION);
                 handle(action(e));
             }
-            update();
+            if(!quit) update();
+            if(screen!=Play || quit) performance::stop();
         } catch (exception &err) {
             toast(err.what(), 4500);
         }
@@ -697,4 +779,9 @@ void run() {
             SDL_Delay(4);
     }
 }
-int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) { return program("RiffStorm  /  Rock Brasil", run); }
+int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
+    return program("RiffStorm  /  Rock Brasil", [](){
+        struct Shutdown { ~Shutdown() { performance::stop(); } } shutdown;
+        run();
+    });
+}
