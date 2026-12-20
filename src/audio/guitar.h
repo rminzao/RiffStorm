@@ -1,4 +1,5 @@
 #pragma once
+#include "string_tone.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -7,11 +8,13 @@
 // Called only under the SDL playback lock. No allocations in the sample loop.
 struct GuitarBus {
     std::vector<float> samples;
+    audio::StringTone tone;
     int duck = 0, cheer = 0, effect = 0, errorKind = 0;
     uint32_t noise = 0x1967abcd;
     float gain = 1, target = 1, bend = 0, ratio = 1, phase = 0, wet = 0, air = 0;
 
     void reset() {
+        tone.reset();
         duck = cheer = effect = errorKind = 0;
         gain = target = ratio = 1;
         bend = wet = phase = air = 0;
@@ -79,10 +82,11 @@ struct GuitarBus {
         return idx + 2 < int(samples.size()) ? a + float(pos - frame) * (samples[idx + 2] - a) : a;
     }
 
-    float mix(float original, double pos, int c) const {
+    float mix(float original, double pos, int c) {
         if (!std::isfinite(original))
             original = 0;
-        if (samples.empty() || (gain == 1.f && wet < .0001f))
+        const bool clean = gain == 1.f && wet < .0001f;
+        if (samples.empty() || (clean && !tone.needsStem()))
             return original;
         float dry = read(pos, c);
         float lead = dry;
@@ -93,9 +97,13 @@ struct GuitarBus {
             float pitch = read(pos + (phase - .5f) * 1664, c) * u + read(pos + (b - .5f) * 1664, c) * (1 - u);
             lead += wet * (pitch - dry);
         }
-        const float value = original + (lead * gain - dry);
-        if (!std::isfinite(value))
+        // Process just the isolated post-bend contribution. During warm-up
+        // a clean track still passes through without any sample arithmetic.
+        const float isolated = lead * gain;
+        const float base = clean ? original : original + (isolated - dry);
+        if (!std::isfinite(base))
             return original;
+        const float value = tone.mix(base, isolated, c);
         // A soft knee only on extra peaks. Preserve the original backing and
         // leave already-loud transients untouched when the guitar recedes.
         const float magnitude = std::abs(value);

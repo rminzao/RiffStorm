@@ -207,6 +207,11 @@ struct Sound {
         Lock l(id);
         guitar.presence(combo, activePower);
     }
+    void stringEffect(const battle::StringCue &playerCue, int offsetMs) {
+        Lock l(id);
+        if (!guitar.samples.empty())
+            guitar.tone.set(battle::Side::Player, playerCue, offsetMs);
+    }
     void cheer() {
         Lock l(id);
         guitar.cheer = 39690;
@@ -249,8 +254,13 @@ struct Sound {
             if (pos >= data.size() / 2)
                 playing = false;
             int k = (int)pos;
-            if (playing)
+            if (playing) {
                 guitar.tick();
+                // A single position for both channels. When paused neither
+                // the warm-up nor the 10 ms recovery may advance.
+                if (!guitar.samples.empty())
+                    guitar.tone.tick(pos);
+            }
             float fx = playing ? guitar.audience() + guitar.errorSound() : 0.f;
             if (crowdFrames > 0) {
                 // Short, detuned descending crowd vowel. No additional audio files.

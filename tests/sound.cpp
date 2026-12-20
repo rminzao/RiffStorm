@@ -41,6 +41,60 @@ void gains() {
     check(std::isfinite(bus.mix(bus.samples[0], 0, 1)), "Non-finite output");
 }
 
+void stringPlayback() {
+    // Run Sound::render directly. The same synthetic material on left
+    // and right also catches a filter clock advanced once per channel.
+    constexpr int length = 44100;
+    vector<float> stem(2 * length), original(2 * length), out(2 * length);
+    for (int k = 0; k < length; ++k) {
+        const float lead = (k % 2 == 0 ? .25f : -.25f);
+        stem[2 * k] = stem[2 * k + 1] = lead;
+        original[2 * k] = original[2 * k + 1] = .16f + lead;
+    }
+    Sound player;
+    player.gain(100);
+    battle::StringCue cue;
+    cue.state = battle::StringState::Preview;
+    cue.startsAt = 150;
+    cue.endsAt = 650;
+    for (const bool supplied : {false, true}) {
+        player.set(original, supplied ? stem : vector<float>{});
+        player.stringEffect(cue, 50);
+        player.run(true);
+        player.render(out.data(), 12000);
+        const auto cursor = player.pos;
+        player.run(false);
+        player.render(out.data() + 24000, 512);
+        check(player.pos == cursor &&
+                  all_of(out.begin() + 24000, out.begin() + 25024, [](float v) { return v == 0; }),
+              "String filter advanced during pause");
+        player.run(true);
+        player.render(out.data() + 24000, length - 12000);
+        for (int i = 0; i < length; ++i) {
+            check(out[2 * i] == out[2 * i + 1], "Mismatched guitar channels");
+            if (!supplied || i < 8820 || i >= 30870)
+                check(out[2 * i] == original[2 * i], "Changed clean material outside calibrated window");
+            if (supplied && i >= 10000 && i < 30000)
+                check(abs(out[2 * i] - .16f) < .05f, "String filter did not isolate the guitar");
+        }
+    }
+    player.seek(0);
+    player.run(true);
+    player.stringEffect(cue, 50);
+    player.render(out.data(), 10000);
+    cue.state = battle::StringState::Repaired;
+    cue.restoredAt = 180;
+    player.stringEffect(cue, 50);
+    player.render(out.data() + 20000, 11000);
+    check(out[20000] != original[20000] &&
+              equal(out.begin() + 21170, out.begin() + 42000, original.begin() + 21170),
+          "Early repair failed to restore the guitar");
+    player.seek(0);
+    player.run(true);
+    player.render(out.data(), length);
+    check(out == original, "Seek retained a broken string");
+}
+
 void playback() {
     // Drive the real callback with a memory buffer. No audio devices are opened.
     constexpr int frames = 18000;
@@ -92,6 +146,7 @@ int main() {
     try {
         gains();
         playback();
+        stringPlayback();
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';
         return 10;
