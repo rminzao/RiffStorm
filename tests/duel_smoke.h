@@ -144,8 +144,8 @@ void testDuel() {
               "Palhetada antes da devolução");
         until(62000);
         const auto extra = rehearsal->extraNote(Side::Player);
-        check(extra && extra->l == 1 && extra->t == 67500 && !extra->d &&
-                  !rehearsal->extraNote(Side::Rival), "Palhetada na pista errada");
+        check(extra && extra->l == 1 && extra->t == 67500 && !extra->d && !rehearsal->extraNote(Side::Rival),
+              "Palhetada na pista errada");
         if (press)
             frame(62000, "duelo-previa-extra");
         until(66900);
@@ -170,9 +170,9 @@ void testDuel() {
         }
         sound.seek(end);
         handle(Pause);
-        check(screen == Paused && !rehearsal->extraNote(Side::Player) &&
-                  game.mistakes == misses + !press && game.combo == (press ? streak + 1 : 0) &&
-                  game.hits == count && game.score == score && rehearsal->attacks(Side::Player) == attacks + press &&
+        check(screen == Paused && !rehearsal->extraNote(Side::Player) && game.mistakes == misses + !press &&
+                  game.combo == (press ? streak + 1 : 0) && game.hits == count && game.score == score &&
+                  rehearsal->attacks(Side::Player) == attacks + press &&
                   game.hp == (press ? min(100, health + 2) : health - rhythm::rules[diff].penalty),
               "Julgamento duplicado ou ausente na palhetada");
         check(game.msg == (press ? "EXTRA PERFEITA!" : "PERDEU A EXTRA") && !extraFeedback(),
