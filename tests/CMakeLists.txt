@@ -1,7 +1,8 @@
 # Exercise the built binaries in a disposable directory. The editor writes a test song.
+option(RIFF_KEEP_SMOKE "Keep screenshots and disposable test copies for visual inspection" OFF)
 foreach(app IN ITEMS RiffStorm RiffStormEditor)
   add_test(NAME ${app}.smoke COMMAND ${CMAKE_COMMAND}
-    "-DAPP=${app}" "-DSRC=$<TARGET_FILE_DIR:${app}>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/smoke-${app}"
+    "-DKEEP=${RIFF_KEEP_SMOKE}" "-DAPP=${app}" "-DSRC=$<TARGET_FILE_DIR:${app}>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/smoke-${app}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/smoke.cmake")
   set_tests_properties(${app}.smoke PROPERTIES TIMEOUT 130)
 endforeach()

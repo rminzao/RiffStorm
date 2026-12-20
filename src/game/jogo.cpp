@@ -939,7 +939,7 @@ void test() {
     shot("capitulo");
     handle(OK);
     check(screen == Menu, "Voltar");
-    report << "Carreira OK\\n";
+    report << "Carreira OK\n";
     report << "Calibração OK\n";
     report << "OK\n";
 }
