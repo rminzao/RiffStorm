@@ -52,8 +52,19 @@ Se perder, a Fita Isolante abre no domingo. O empate pede revanche.
 Toque Asfalto até o fim para receber o cachê de R$ 360 no sábado
 ou R$ 220 no domingo. Falhou? Tente o show de novo sem pagar outra
 viagem. No acerto, confira a confiança de Nina e a indicação para
-a próxima cidade. Círculo ou Esc sai do ensaio nos painéis.
+a próxima cidade. Círculo ou Esc volta um painel. No recibo,
+sai do ensaio.
 Na pista, pause antes de escolher VOLTAR À CARREIRA.
+
+Na bancada, Jô monta o pedal por R$ 90 se você ganhou o projeto
+no duelo. Reformar o conector custa R$ 25. Deixou a caixa com Jô
+pra correr até a rádio? A bancada fica fechada enquanto a banda
+dever esse favor. O equipamento muda a história desta prévia.
+
+Na mesa de sinuca, revise as propostas. Você pode dispensar Dário
+e manter a indicação da banda, ou recusar tudo e voltar à garagem.
+Assinar a data não rende cachê. A viagem só é cobrada se você
+confirmar a saída. O ensaio termina na chegada ou na garagem.
 
 DUELO DE BETIM   /   ENSAIO COM JÔ
 
@@ -67,9 +78,15 @@ devolver o ataque por 1 carga. Na inversão, siga os botões nas notas.
 
 Entre 16 e 24 s e entre 48 e 56 s, acerte 75% da frase para ganhar
 1 carga. Quatro ataques completos seguidos dão mais 1. Limite de 2.
-Use esquerda e direita para escolher inversão, tremor ou desafio de
-riff. Aos 56 s, aperte P ou Triângulo antes dos 58 s para atacar
-com 1 carga. Quadrado ou E continua ativando o poder da guitarra.
+Use esquerda e direita para escolher inversão, tremor, desafio de
+riff ou palhetada extra. Dos 56 s até antes dos 58 s, aperte P ou
+Triângulo para atacar com 1 carga. Quadrado ou E continua ativando
+o poder da guitarra.
+
+Se Jô devolver a palhetada extra, toque o botão marcado com + na
+hora em que a nota passar pelo alvo. Não precisa segurar. No Fácil
+ela aparece no segundo tempo. Nos outros níveis, no quarto. O três
+continua vazio. O jogo só oferece a opção em mapas compatíveis.
 
 Pause com Espaço ou Options. Em Tremor, use esquerda e direita para
 ajustar de 0 a 100% em passos de 25%. Em 0%, as bordas ficam fixas.
