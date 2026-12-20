@@ -50,11 +50,14 @@ struct Frame {
                     {nina, "“Vai lá dar uma força pra Jô? Então avisa", "a Lia pra não ficar te esperando.”"},
                     "Montar o palco quita o favor e libera a bancada.",
                     "Você perde a passagem extra. A da banda fica."};
-        return {Cut::ReviewLia,
-                {lia, "“Eu puxo no grave. Cê deixa o três vazio", "e vem com tudo no quatro. Fechou?”"},
-                "Com a passagem extra, Lia pode abrir o bis em Sabará.",
-                v.owesJo() ? "Você ainda deve a Jô. Bancada fechada até ajudar."
-                           : "Sem dívida com Jô. A bancada continua livre."};
+        return {
+            Cut::ReviewLia,
+            v.hasPedal()
+                ? Line{lia, "“Eu puxo no grave. Cê deixa o três vazio.", "No quatro, abre o pedal devagar.”"}
+                : Line{lia, "“Eu puxo no grave. Cê deixa o três vazio", "e vem com tudo no quatro. Fechou?”"},
+            "Com a passagem extra, Lia pode abrir o bis em Sabará.",
+            v.owesJo() ? "Você ainda deve a Jô. Bancada fechada até ajudar."
+                       : "Sem dívida com Jô. A bancada continua livre."};
     }
 
     if (v.owesJo())
