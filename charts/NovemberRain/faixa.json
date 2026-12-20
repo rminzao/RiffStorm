@@ -1,0 +1,20 @@
+{
+  "titulo": "November Rain",
+  "artista": "Guns N' Roses",
+  "bpm": 79,
+  "audio": "musica.flac",
+  "solos": [
+    [
+      253400,
+      285000
+    ],
+    [
+      301800,
+      339800
+    ],
+    [
+      410650,
+      518500
+    ]
+  ]
+}
