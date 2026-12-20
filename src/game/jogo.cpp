@@ -4,6 +4,7 @@
 #include "../battle/rehearsal_chart.h"
 #include "../ui/duel_hud.h"
 #include "../ui/string_repair_cues.h"
+#include "../ui/steal_preview.h"
 #include <memory>
 #include "performance.h"
 #include "calibration.h"
@@ -104,7 +105,7 @@ void play(bool duelMode = false) {
     game.reset(move(chart), diff, scrollSpeed(), false, rhythmAssist);
     if (duelMode)
         rehearsal = std::make_unique<BetimMatch>(game, shakeStrength, 2019, returnPower,
-                                                 battle::Arrangement::Rehearsal, isolatedGuitar);
+                                                 battle::Arrangement::Rehearsal, isolatedGuitar, true);
     screen = Play;
     expiry = 0;
     game.held = laneEvents.reset(pad);
@@ -707,7 +708,16 @@ void draw() {
                 rehearsal ? rehearsal->extraNote(battle::Side::Player) : std::nullopt);
     if (screen == Play && rehearsal) {
         showduel::drawDuelHud(rehearsal->duel, rehearsal->selected, game.hp, rehearsal->opponent().hp,
-                              returnPower, rehearsal->extraAvailable(), rehearsal->stringAvailable());
+                              returnPower, rehearsal->extraAvailable(), rehearsal->stringAvailable(),
+                              rehearsal->stealAvailable());
+        // A receipt replaces the offer only on the downbeat. Neither
+        // the HUD nor a paused frame is allowed to settle the transfer.
+        if (rehearsal->stealAvailable()) {
+            const auto &duel = rehearsal->duel;
+            const auto receipt = showduel::stealCue(rehearsal->lastSteal(), duel);
+            const bool selected = rehearsal->selected == battle::Power::Steal;
+            showduel::drawStealCue(receipt.visible() ? receipt : showduel::stealPreviewCue(duel, selected));
+        }
         // The last repair stays visible briefly after the duel clears
         // its active target. Only the affected side has a visible cue.
         for (auto side : {battle::Side::Player, battle::Side::Rival}) {

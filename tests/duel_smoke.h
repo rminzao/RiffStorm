@@ -60,15 +60,20 @@ void testDuel() {
     sound.run(false);
     check(screen == Play && !rehearsal->duel.view(Side::Player).paused, "Retomar duelo");
     // Deliberately miss all three guards in the first round to inspect the mirror.
-    bool defend = false, skipRepair = false;
+    bool defend = false, skipRepair = false, singleCharge = false;
     size_t i = 0;
     auto until = [&](int ms) {
         while (i < game.notes.size() && game.notes[i].t <= ms) {
             const int t = game.notes[i].t;
             rehearsal->step(t - 20, {});
             rhythm::Keys keys{};
+            // The Insano charging phrase has six attacks per bar. Omit
+            // every fourth attack to earn the quota but never a streak.
+            const int phrase = t - (t < 48000 ? 16000 : 48000);
+            const bool rest = singleCharge && phrase >= 0 && phrase < 8000 &&
+                              (phrase % 4000 == 750 || phrase % 4000 == 2250 || phrase % 4000 == 3750);
             while (i < game.notes.size() && game.notes[i].t == t) {
-                if ((defend || t < 28000 || t >= 30000) && !(skipRepair && t == 66500))
+                if (!rest && (defend || t < 28000 || t >= 30000) && !(skipRepair && t == 66500))
                     keys[game.button(game.notes[i].l, t)] = true;
                 ++i;
             }
@@ -132,6 +137,7 @@ void testDuel() {
         check(screen == Play && rehearsal && rehearsal->extraAvailable(), "Mapa sem palhetada extra");
         until(56500);
         sound.seek(56500);
+        handle(Right);
         handle(Right);
         handle(Right);
         rehearsal->step(56500, game.held);
@@ -252,6 +258,73 @@ void testDuel() {
         check(screen == Results && prefs == before, "A corda alterou recordes");
         handle(Back);
         check(screen == Setlist && !rehearsal, "Saída após reparo");
+    }
+    // In the second round the 2019 tape returns the steal. A single
+    // charge has already been spent arming, so the reversal must refund
+    // both musicians. With two charges, the last one changes hands.
+    skipRepair = false;
+    for (bool refund : {false, true}) {
+        singleCharge = refund;
+        returnPower = refund;
+        i = 0;
+        handle(Pause);
+        sound.run(false);
+        check(screen == Play && rehearsal && rehearsal->stealAvailable(), "Roubo indisponível");
+        until(56500);
+        sound.seek(56500);
+        handle(Right);
+        handle(Right);
+        rehearsal->step(56500, game.held);
+        const auto &duel = rehearsal->duel;
+        auto card = [&] { return showduel::stealCue(rehearsal->lastSteal(), duel); };
+        const auto offer = rehearsal->stealPreview();
+        const auto risk = showduel::stealPreviewCue(duel, true);
+        check(rehearsal->selected == battle::Power::Steal && offer.canArm() && offer.reverse &&
+                  offer.now.total[0] == (refund ? 1 : 2) && risk.visible() && risk.balances == offer.now.total,
+              "Saldos na escolha do roubo");
+        frame(56500, refund ? "duelo-roubo-ultima" : "duelo-roubo-escolha");
+        handle(Triangle);
+        until(58000);
+        check(!showduel::stealPreviewCue(duel, true).visible() && !card().visible() &&
+                  duel.view(Side::Player).charges == offer.paid.total[0],
+              "Custo incorreto ao armar o roubo");
+        until(62000);
+        check(duel.view(Side::Player).defense == battle::Defense::Reverse && !rehearsal->lastSteal(),
+              "Devolução de roubo antes do impacto");
+        if (!refund)
+            frame(62000, "duelo-roubo-aviso");
+        until(65999);
+        check(!rehearsal->lastSteal() && !card().visible(), "Cobrança antecipada do roubo");
+        until(66000);
+        const auto receipt = rehearsal->lastSteal();
+        check(receipt && receipt == offer.reverse && receipt->at == 66000 && card().visible() &&
+                  card().balances == receipt->after.total &&
+                  duel.view(Side::Player).charges == receipt->after.total[0] &&
+                  duel.view(Side::Rival).charges == receipt->after.total[1],
+              "Relógio, projeção ou saldo divergente no roubo");
+        if (refund) {
+            check(receipt->result == battle::TransferResult::NoFreeCharge && receipt->after == offer.now &&
+                      receipt->attackRefund == battle::ChargeRefund::Returned &&
+                      receipt->reverseRefund == battle::ChargeRefund::Returned,
+                  "Reembolso do roubo incompleto");
+        } else
+            check(receipt->result == battle::TransferResult::Moved && receipt->victim == Side::Player &&
+                      receipt->after.total[0] == 0,
+                  "A carga do jogador não foi transferida");
+        frame(66000, refund ? "duelo-roubo-reembolso" : "duelo-roubo-impacto");
+        handle(Pause);
+        check(screen == Paused && !card().visible(), "Recibo do roubo durante a pausa");
+        handle(Pause);
+        sound.run(false);
+        until(69999);
+        check(card().visible() && rehearsal->lastSteal() == receipt, "Roubo repetido após pausa");
+        until(70000);
+        check(!card().visible(), "Recibo de roubo fora da janela");
+        until(80000);
+        update();
+        check(screen == Results && prefs == before, "O roubo alterou recordes");
+        handle(Back);
+        check(screen == Setlist && !rehearsal, "Fim do roubo");
     }
     handle(OK);
     sound.run(false);

@@ -25,7 +25,7 @@ def run(src, root, song, visit=False, stem=False):
     else:
         for level, name in enumerate(("facil", "medio", "dificil", "especialista", "insano")):
             (dest / (name + ".json")).write_text(json.dumps(betim.chart(level)), encoding="utf8")
-        meta = dict(titulo="Deixa o três vazio", artista="RiffStorm", audio="silencio.wav", bpm=120)
+        meta = dict(betim.META, audio="silencio.wav")
         (dest / "faixa.json").write_text(json.dumps(meta), encoding="utf8")
         with wave.open(str(dest / "silencio.wav"), "wb") as wav:
             wav.setparams((1, 2, 44100, 0, "NONE", ""))
@@ -46,7 +46,8 @@ def run(src, root, song, visit=False, stem=False):
     names = ("duelo-lista", "duelo-intro", "duelo-pausa", "duelo-defesa", "duelo-aviso",
                  "duelo-espelho", "duelo-inversao", "duelo-escolha", "duelo-final", "duelo-derrota",
                  "duelo-selecao-extra", "duelo-previa-extra", "duelo-palhetada", "duelo-extra-acerto",
-                 "duelo-extra-erro")
+                 "duelo-extra-erro", "duelo-roubo-ultima", "duelo-roubo-escolha", "duelo-roubo-aviso",
+                 "duelo-roubo-reembolso", "duelo-roubo-impacto")
     if visit:
         names = tuple("visita-" + label for label in ("capitulo", "perua", "caixa", "camarim",
                       "contagem", "lia", "vitoria", "horario", "nina", "abertura", "acerto",
