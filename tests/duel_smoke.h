@@ -89,6 +89,9 @@ void testDuel() {
     until(27000);
     check(rehearsal->duel.view(Side::Player).warning, "Aviso da oponente");
     frame(27000, "duelo-defesa");
+    until(28800);
+    check(rehearsal->guardLost() && !rehearsal->guardMarks(), "Escudo ativo sem chance de bloqueio");
+    frame(28800, "duelo-sem-bloqueio");
     until(31000);
     check(rehearsal->duel.mapping(Side::Player, 34000).inverted, "Inversão confirmada");
     frame(31000, "duelo-aviso");
@@ -183,6 +186,10 @@ void testDuel() {
             check(!cut->paused() && cut->state() == CutState::Reserved, "Reserva não sobreviveu à pausa");
         }
         until(26000);
+        if (late) {
+            check(!rehearsal->guardLost() && rehearsal->guardMarks(), "Defesa disponível sem a dupla");
+            frame(26000, "duelo-apos-dupla");
+        }
         if (!late)
             check(cut->hits() == 1 && cut->state() == CutState::Reserved, "Primeira palhetada de corte");
         if (mode == 0)
@@ -195,8 +202,26 @@ void testDuel() {
             frame(26700, missCut ? "duelo-corte-falha" : "duelo-corte-sucesso");
         until(28000);
         check(!caption().visible(), "O cartão encobriu o compasso de defesa");
+        const auto marks = rehearsal->guardMarks();
+        if (mode == 0)
+            check(!marks, "Escudos de um ataque já cortado");
+        else
+            check(marks && marks->defender == Side::Player && marks->canReverse == late &&
+                      marks->notes[0].t == 28000 && marks->notes[1].t == 28500 && marks->notes[2].t == 29500,
+                  "Escudo ou devolução não confere com o corte");
         if (missCut)
             frame(28000, "duelo-corte-bloqueio");
+        if (mode != 0) {
+            // Inspect the very same green pick, at the same position.
+            // Only the camera speed changes for these two screenshots.
+            until(28400);
+            const int scroll = game.scroll;
+            game.scroll = 85;
+            frame(28400, missCut ? "duelo-escudo-simples" : "duelo-escudo-duplo");
+            game.scroll = scroll;
+            until(28800);
+            check(bool(rehearsal->guardMarks()) == late, "Último escudo sem possibilidade de devolução");
+        }
         until(30000);
         const auto expected = late ? battle::Defense::Reverse
                             : missCut ? battle::Defense::Block : battle::Defense::None;
@@ -413,6 +438,47 @@ void testDuel() {
         check(screen == Results && prefs == before, "O roubo alterou recordes");
         handle(Back);
         check(screen == Setlist && !rehearsal, "Fim do roubo");
+    }
+    // Same short Betim recording, three possible responses from the 2019 tape.
+    singleCharge = returnPower = false;
+    for (int level : {0, 2, 4}) {
+        diff = level;
+        i = 0;
+        handle(Pause);
+        sound.run(false);
+        until(56500);
+        sound.seek(56500);
+        handle(Right);
+        rehearsal->step(56500, game.held);
+        check(rehearsal->selected == battle::Power::Riff, "Seleção do riff");
+        handle(Triangle);
+        until(61999);
+        check(!rehearsal->riffCall(), "O riff antecipou a defesa");
+        until(66500);
+        auto call = rehearsal->riffCall();
+        if (level == 2)
+            check(!call, "Riff bloqueado ainda aparece");
+        else {
+            check(call && call->target == (level ? Side::Player : Side::Rival) &&
+                      call->startsAt == 70000 && call->endsAt == 74000 && call->restOnThree &&
+                      call->notes[0].t == 70000 && call->notes[1].t == (level ? 70500 : 71500),
+                  "Aviso de resposta errado");
+            frame(66500, level ? "duelo-riff-voce" : "duelo-riff-jo");
+            handle(Pause);
+            check(!rehearsal->riffCall(), "Chamada na pausa");
+            handle(Pause);
+            sound.run(false);
+            check(rehearsal->riffCall() == call, "Retomar perdeu a chamada");
+        }
+        until(70000);
+        check(!rehearsal->riffCall(), "A prévia cobriu a resposta");
+        if (level == 4)
+            frame(70000, "duelo-riff-resposta");
+        until(80000);
+        update();
+        check(screen == Results && prefs == before, "O riff gerou recorde");
+        handle(Back);
+        check(screen == Setlist && !rehearsal, "Saída do riff");
     }
     // Give up the second attack to recover. On the third run Jô can
     // still catch up by cutting this phrase, so she risks a charge.

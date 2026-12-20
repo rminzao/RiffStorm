@@ -739,7 +739,7 @@ void draw() {
     if (screen == Play || screen == Paused)
         highway(sound.now() - offset, song(), videoOffset, performance::whammyAmount,
                 rehearsal ? rehearsal->extraNote(battle::Side::Player) : std::nullopt, countView.drumRest,
-                countView.lastChordMs);
+                countView.lastChordMs, screen == Play && rehearsal ? rehearsal->guardMarks() : std::nullopt);
     if (screen == Play && rehearsal) {
         // Let Nina count in. The central shield covers her sticks until the fourth beat.
         const auto *cut = rehearsal->cutAttempt();
@@ -747,7 +747,8 @@ void draw() {
             showduel::drawDuelHud(rehearsal->duel, rehearsal->selected, game.hp, rehearsal->opponent().hp,
                                   returnPower, rehearsal->extraAvailable(), rehearsal->stringAvailable(),
                                   rehearsal->stealAvailable(), cut && cut->state() == battle::CutState::Reserved,
-                                  rehearsal->improvAvailable());
+                                  rehearsal->improvAvailable(), rehearsal->riffCall(),
+                                  rehearsal->guardLost());
         if (cut)
             showduel::drawCutCue(showduel::cutCue(
                 *cut, rehearsal->duel, true, 0, bool(pad), rehearsal->improvAttempt() != nullptr));
