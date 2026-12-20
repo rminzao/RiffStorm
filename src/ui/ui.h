@@ -1,5 +1,6 @@
 #pragma once
 #include "base.h"
+#include "../input/lane_events.h"
 void color(C c) {
     SDL_SetRenderDrawColor(ren, c.r, c.g, c.b, c.a);
 }
@@ -178,18 +179,7 @@ bool button(SDL_GameControllerButton b) {
     return pad && SDL_GameControllerGetButton(pad, b);
 }
 bool down(int l) {
-    static SDL_Scancode keys[] = {SDL_SCANCODE_A, SDL_SCANCODE_S, SDL_SCANCODE_D, SDL_SCANCODE_F,
-                                  SDL_SCANCODE_G};
-    if (SDL_GetKeyboardState(nullptr)[keys[l]])
-        return true;
-    if (!pad)
-        return false;
-    if (l == 0 || l == 3)
-        return SDL_GameControllerGetAxis(pad, l ? SDL_CONTROLLER_AXIS_TRIGGERRIGHT
-                                                : SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 7400;
-    return button(l == 1   ? SDL_CONTROLLER_BUTTON_LEFTSHOULDER
-                  : l == 2 ? SDL_CONTROLLER_BUTTON_RIGHTSHOULDER
-                           : SDL_CONTROLLER_BUTTON_A);
+    return input::keyboard()[l] || input::controller(pad)[l];
 }
 enum Action { None, Up, Down, Left, Right, OK, Back, Pause, Square, Triangle, LB, RB, Restart };
 Action action(SDL_Event e) {

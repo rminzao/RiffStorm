@@ -7,6 +7,8 @@ int videoOffset = 0;
 Screen screen = Menu;
 int pick = 0, sel = 0, diff = 1, volume = 75, offset = 0, setting = 0;
 bool vibration = true;
+bool rhythmAssist = true;
+input::LaneEvents laneEvents;
 bool padPage = false;
 int padRow = 0;
 int scrollOverride = 0;
@@ -31,9 +33,10 @@ void startPractice(int position) {
     sound.run(false);
     practiceStart = start;
     practiceStop = end;
-    game.reset(move(segment), diff, scrollSpeed(), true);
+    game.reset(move(segment), diff, scrollSpeed(), true, rhythmAssist);
     sound.seek(start - max(1300, game.horizon()));
     screen = Play;
+    game.held = laneEvents.reset(pad);
     sound.run(true);
 }
 vector<Song> songs;
@@ -46,6 +49,7 @@ void persist() {
     prefs["atraso"] = offset;
     prefs["videoMs"] = videoOffset;
     prefs["vibrar"] = vibration;
+    prefs["ajudaRitmo"] = rhythmAssist;
     for (int i = 0; i < ds::Count; ++i)
         prefs["dualsense"][ds::keys[i]] = performance::options[i];
     prefs["nivel"] = diff;
@@ -55,8 +59,8 @@ void persist() {
 Song &song() {
     return songs.at(sel);
 }
-string recordID() {
-    return "v12/" + utf(song().dir.filename()) + "/" + diffFile[diff];
+string recordID(bool assisted) {
+    return string(assisted ? "assist-v2/" : "v12/") + utf(song().dir.filename()) + "/" + diffFile[diff];
 }
 void loadList() {
     sound.run(false);
@@ -79,9 +83,10 @@ void play() {
     }
     sound.set(decode(song().audio.c_str()), move(stem));
     check(chart.back().t < sound.duration(), "Há notas após o fim da música.");
-    game.reset(move(chart), diff, scrollSpeed());
+    game.reset(move(chart), diff, scrollSpeed(), false, rhythmAssist);
     screen = Play;
     expiry = 0;
+    game.held = laneEvents.reset(pad);
     sound.seek(min(0, game.notes[0].t - max(2000, game.horizon())));
     sound.run(true);
 }
@@ -106,7 +111,7 @@ void openCalibration() {
     expiry = 0;
     screen = Calibrate;
 }
-void calibrationInput(Action a) {
+void calibrationInput(Action a, int age = 0) {
     auto &c = calibrationRun;
     if (a == Back || (c.phase == calibration::Done && a == OK && ticks() >= c.nextStart)) {
         sound.run(false);
@@ -122,7 +127,7 @@ void calibrationInput(Action a) {
             return;
         }
         c.start();
-    } else if (c.tap(sound.now())) {
+    } else if (c.tap(sound.now() - age)) {
         const auto prior = prefs;
         int oldA = offset, oldV = videoOffset;
         offset = c.audio;
@@ -176,7 +181,7 @@ void handle(Action a) {
             return;
         }
         if (a == Up || a == Down)
-            setting = (setting + dir + 8) % 8;
+            setting = (setting + dir + 9) % 9;
         else if (dir || a == OK) {
             if (setting == 0) {
                 volume = clamp(volume + dir * 5, 0, 100);
@@ -207,6 +212,10 @@ void handle(Action a) {
                 openCalibration();
             }
             if (setting == 7) {
+                rhythmAssist = dir ? dir > 0 : !rhythmAssist;
+                persist();
+            }
+            if (setting == 8) {
                 screen = Menu;
                 persist();
             }
@@ -250,6 +259,10 @@ void handle(Action a) {
         }
         if (a == Restart)
             play();
+        if (a == Triangle && canSkipIntro(sound.now() - offset)) {
+            sound.seek(introTarget() + offset);
+            game.held = laneEvents.reset(pad);
+        }
         if (a == Square)
             game.activate(sound.now() - offset);
     } else if (screen == Paused) {
@@ -267,8 +280,7 @@ void handle(Action a) {
             loadList();
         else if (a == Pause || a == Back || a == OK) {
             screen = Play;
-            for (int i = 0; i < 5; i++)
-                game.held[i] = down(i);
+            game.held = laneEvents.reset(pad);
             sound.run(true);
         }
     } else if (screen == Results) {
@@ -308,10 +320,10 @@ void click(bool move) {
                 }
             return;
         }
-        for (int i = 0; i < 8; i++)
-            if (over(238, 235 + i * 49, 1070, 47)) {
+        for (int i = 0; i < 9; i++)
+            if (over(238, 235 + i * 44, 1109, 42)) {
                 setting = i;
-                handle(mx < 905 ? Left : Right);
+                handle(i >= 5 ? OK : mx < 905 ? Left : Right);
                 return;
             }
     } else if (!move && screen == Setlist) {
@@ -377,7 +389,7 @@ void settings() {
         for (int i = 0; i <= ds::Count; i++) {
             int y = 218 + i * 51;
             if (padRow == i)
-                tape(236, y, 1109, 46);
+                tape(236, y, 1109, 42);
             C c = padRow == i ? black : white;
             txt(label[i], 265, y + 24, 29, c);
             if (i < ds::Count)
@@ -394,8 +406,9 @@ void settings() {
     small(pad ? string("Controle   /   ") + SDL_GameControllerName(pad)
               : "Conecte o DualSense via USB de dados ou Bluetooth",
           245, 209, 23, cyan);
-    string names[] = {"VOLUME",    "ATRASO DO ÁUDIO",        "VIBRAÇÃO", "TELA CHEIA", "VELOCIDADE DA PISTA",
-                      "DUALSENSE", "CALIBRAR ÁUDIO E VÍDEO", "VOLTAR"};
+    string names[] = {
+        "VOLUME",    "ATRASO DO ÁUDIO",        "VIBRAÇÃO",       "TELA CHEIA", "VELOCIDADE DA PISTA",
+        "DUALSENSE", "CALIBRAR ÁUDIO E VÍDEO", "AJUDA DE RITMO", "VOLTAR"};
     string vals[] = {to_string(volume) + " %",
                      to_string(offset) + " ms",
                      vibration ? "LIGADA" : "DESLIGADA",
@@ -403,17 +416,19 @@ void settings() {
                      scrollOverride ? scrollLabel(scrollOverride) : "AUTO",
                      "AJUSTAR",
                      "INICIAR",
+                     rhythmAssist ? "LIGADA" : "DESLIGADA",
                      ""};
-    for (int i = 0; i < 8; i++) {
-        int y = 235 + 49 * i;
+    for (int i = 0; i < 9; i++) {
+        int y = 235 + 44 * i;
         if (i == setting)
-            tape(236, y, 1109, 46);
+            tape(236, y, 1109, 42);
         C c = i == setting ? black : white;
         txt(names[i], 265, y + 25, 32, c);
-        if (i != 7)
+        if (i != 8)
             txt("<     " + vals[i] + "     >", 955, y + 25, 31, c, true);
     }
-    small(setting == 4
+    small(setting == 7 ? "QUASE aceita até 45 ms extras, vale 40 pontos e mantém o combo. Recordes separados."
+          : setting == 4
               ? "Esquerda e direita ajustam a pista. X ou Enter restaura o automático. O áudio mantém o "
                 "ritmo."
               : "Teste os botões abaixo. Se você ouve a música depois das notas, aumente o atraso.",
@@ -473,14 +488,17 @@ void setlist() {
         small(to_string(sel + 1) + " / " + to_string(songs.size()) + "     •     " + to_string(song().bpm) +
                   " BPM",
               86, 730, 19, dim);
-        small("RECORDE   " + to_string(prefs.value(recordID(), 0)), 584, 730, 19, cyan, false, 240);
+        small("NORMAL   " + to_string(prefs.value(recordID(false), 0)), 363, 730, 18,
+              rhythmAssist ? dim : cyan, false, 212);
+        small("COM AJUDA   " + to_string(prefs.value(recordID(true), 0)), 589, 730, 18,
+              rhythmAssist ? cyan : dim, false, 234);
     }
     box(895, 656, 551, 111, black);
     chip(918, 678, 80, 65, pad ? "L1" : "<", false, 34);
     chip(1344, 678, 80, 65, pad ? "R1" : ">", false, 34);
     txt(diffName[diff], 1172, 692, 38, levelColor[diff], true, 326);
     small(to_string(rules[diff].lanes) + " cores    /    " + scrollLabel(scrollSpeed()) + "    /    ±" +
-              to_string(rules[diff].window) + " ms",
+              to_string(rhythm::hitWindow(diff, rhythmAssist)) + " ms",
           1172, 737, 17, white, true, 330);
     box(0, 781, 1600, 119, black);
     string lab[] = {"JOGAR", "EDITAR NOTAS", sound.active() ? "PARAR" : "PRÉVIA", "VOLTAR"};
@@ -592,7 +610,7 @@ void update() {
     }
     int t = sound.now() - offset;
     int before = game.hits;
-    game.step(t, {down(0), down(1), down(2), down(3), down(4)});
+    laneEvents.advance(game, t, SDL_GetTicks(), input::keyboard(), input::controller(pad));
     performance::update(t, before, song().bpm, vibration);
     if (game.practice) {
         if (t >= practiceStop || !sound.active())
@@ -607,7 +625,7 @@ void update() {
     }
     if (!sound.active()) {
         screen = Results;
-        prefs[recordID()] = max(game.score, prefs.value(recordID(), 0));
+        prefs[recordID(game.assist)] = max(game.score, prefs.value(recordID(game.assist), 0));
         persist();
     }
 }
@@ -784,6 +802,11 @@ void test() {
     check(scrollOverride == 0, "Velocidade automática");
     draw();
     shot("config");
+    setting = 7;
+    handle(Left);
+    check(!rhythmAssist && recordID(false) != recordID(true), "Desligar ajuda");
+    handle(OK);
+    check(rhythmAssist, "Ajuda de ritmo");
     setting = 5;
     handle(OK);
     check(padPage, "Página DualSense");
@@ -833,6 +856,7 @@ void run() {
             offset = clamp(prefs.value("atraso", 0), -300, 300);
             videoOffset = clamp(prefs.value("videoMs", 0), -300, 300);
             vibration = prefs.value("vibrar", true);
+            rhythmAssist = prefs.value("ajudaRitmo", true);
             if (prefs.contains("dualsense") && prefs["dualsense"].is_object())
                 for (int i = 0; i < ds::Count; ++i)
                     performance::options[i] = prefs["dualsense"].value(ds::keys[i], ds::defaults[i]);
@@ -856,6 +880,8 @@ void run() {
                 if (e.type == SDL_CONTROLLERDEVICEREMOVED)
                     performance::stop();
                 commonEvent(e);
+                if (screen == Play)
+                    laneEvents.push(e, pad ? SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad)) : -1);
                 if (e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.sym == SDLK_F8) {
                     show::animated = !show::animated;
                     toast(show::animated ? "Palco animado" : "Palco estático");
@@ -868,9 +894,9 @@ void run() {
                          (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST)))
                         calibrationRun.stop("Etapa pausada. Inicie novamente quando estiver pronto.");
                     else if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
-                        calibrationInput(OK);
+                        calibrationInput(OK, input::age(SDL_GetTicks(), e.common.timestamp));
                     else
-                        calibrationInput(action(e));
+                        calibrationInput(action(e), input::age(SDL_GetTicks(), e.common.timestamp));
                     continue;
                 }
                 if (screen == Play && ((hadPad && !pad) || (e.type == SDL_WINDOWEVENT &&

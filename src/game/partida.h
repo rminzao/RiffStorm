@@ -52,6 +52,12 @@ struct Round : rhythm::Session {
         sound.hit(result.milestone ? result.milestone : combo);
     }
 } game;
+int introTarget() {
+    return game.notes.front().t - max(2000, game.horizon());
+}
+bool canSkipIntro(int t) {
+    return !game.practice && !game.notes.empty() && game.notes.front().t > 8000 && t < introTarget() - 250;
+}
 float laneX(float lane, float y) {
     return 800 + (lane - 2) * (36 + .237f * (y - 231));
 }
@@ -167,7 +173,10 @@ void highway(int t, Song &s, int visualLead = 0) {
         txt(game.msg, 802, 657, 32, black, true);
         txt(game.msg, 800, 655, 32, game.tint, true);
     }
-    if (t < game.notes.front().t - 900)
+    if (canSkipIntro(t)) {
+        box(555, 424, 490, 73, alpha(black, 224));
+        txt(pad ? "TRIÂNGULO   PULAR INTRO" : "P   PULAR INTRO", 800, 460, 34, yellow, true);
+    } else if (t < game.notes.front().t - 900)
         txt("PREPARE-SE", 800, 460, 48, yellow, true);
     tape(24, 14, 323, 54);
     txt(upper(s.artist), 43, 41, 38, black, false, 281);
