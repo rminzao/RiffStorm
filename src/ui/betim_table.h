@@ -1,5 +1,6 @@
 #pragma once
 #include "../game/betim_table.h"
+#include "../game/workshop_budget.h"
 #include "../stage/betim_contract.h"
 #include "betim_route.h"
 #include "sete_preview.h"
@@ -109,13 +110,29 @@ inline std::string itemState(const Option &item) {
     }
 }
 
-inline void equipment(Panel &p, const Visit &v, const Option &item) {
+inline void equipment(Panel &p, const Visit &v, const Option &item,
+                      const career::betim::workshop::Board &board) {
     const bool pedal = item.action == Task::Pedal;
     p.title = pedal ? "PEDAL DE VOLUME" : "CONECTOR DO CABO";
     say(p, dialogue::line(v, pedal ? Moment::Pedal : Moment::Connector));
-    if (item.available()) {
-        p.context = "Custo agora   /   " + money(item.cost);
-        p.detail = "Se confirmar, sobram " + money(v.balance() - item.cost) + " no caixa.";
+    if (const auto estimate = tour::workshop::budget(board, item.action)) {
+        const auto left = money(estimate->afterPurchase);
+        if (!estimate->bh && !estimate->referral) {
+            p.context = "Custo agora   /   " + money(item.cost);
+            p.detail = "Se confirmar, sobram " + left + " no caixa.";
+            return;
+        }
+        // Keep the live band balance untouched. Arrival is before the show.
+        p.context = "Após a compra   " + left + "   /   Custo da peça   " + money(item.cost);
+        p.detail = "Após a ida   ";
+        if (estimate->bh)
+            p.detail += "BH " + money(estimate->bh->balance);
+        if (estimate->referral) {
+            if (estimate->bh)
+                p.detail += "   /   ";
+            p.detail += estimate->referral->route == Route::Divinopolis ? "Divinópolis " : "Sete Lagoas ";
+            p.detail += money(estimate->referral->balance);
+        }
     } else {
         p.context = itemState(item);
         p.detail =
@@ -231,7 +248,7 @@ inline void refusals(Panel &p, const Visit &v, Page page, bool referred) {
         break;
     case Page::Pedal:
     case Page::Connector:
-        equipment(p, v, *focus);
+        equipment(p, v, *focus, board);
         break;
     case Page::Pool:
         table(p, v);
