@@ -114,10 +114,10 @@ using Key = tour::departure::Command;
 using betimui::money;
 using betimui::Panel;
 
-Panel inspect(const Controller &c, Page page, Key first, Key second = Key::None) {
+Panel inspectVariant(const Controller &c, Page page, Key first, Key second, bool linked) {
     const auto events = c.history().events().size();
     const auto balance = c.visit().balance();
-    const auto p = betimui::departurePanel(c);
+    const auto p = linked ? betimui::departurePanel(c, true) : betimui::departurePanel(c);
     const int count = first == Key::None ? 0 : second == Key::None ? 1 : 2;
     check(c.page() == page && c.count() == count && p.count() == count, "Menu shape");
     check(c.command(0) == first && c.command(1) == second, "Controller order");
@@ -129,7 +129,8 @@ Panel inspect(const Controller &c, Page page, Key first, Key second = Key::None)
     }
     check(p.visible && p.cash == money(balance) && p.notice.find("carreira salva") != std::string::npos,
           "Stale cash or warning");
-    check(p.hit(95, 773) == Panel::back && p.move(0, -1) == count - 1 && p.move(count - 1, 1) == 0,
+    check(p.command(p.hit(95, 773)) == betimui::Command::Back && p.hit(95, 773) == Panel::back &&
+              p.move(0, -1) == count - 1 && p.move(count - 1, 1) == 0,
           "Back and navigation");
     check(p.hit(96, 577) == 0 && p.hit(853, 652) == 0 && p.hit(96, 653) == Panel::noHit &&
               p.hit(96, 668) == (count == 1 ? Panel::noHit : 1) && p.hit(96, 744) == Panel::noHit,
@@ -157,6 +158,22 @@ Panel inspect(const Controller &c, Page page, Key first, Key second = Key::None)
     check(c.visit().balance() == balance && c.history().events().size() == events,
           "Drawing modified history");
     return p;
+}
+
+Panel inspect(const Controller &c, Page page, Key first, Key second = Key::None) {
+    const auto baseline = inspectVariant(c, page, first, second, false);
+    const auto connected = inspectVariant(c, page, first, second, true);
+    const bool next = page == Page::Arrived && c.route() == Route::BeloHorizonte;
+    for (int i = 0; i < baseline.count(); ++i) {
+        const bool change = next && i == 0;
+        if (change)
+            check(baseline.count() == 1 && baseline.buttons[i].text == "SAIR DO ENSAIO",
+                  "Default exit changed");
+        check(connected.buttons[i].text == (change ? "CONFERIR REPERTÓRIO" : baseline.buttons[i].text) &&
+                  connected.command(i) == baseline.command(i),
+              "Unexpected route or command");
+    }
+    return baseline;
 }
 
 bool has(const std::string &text, std::string_view token) {
@@ -211,10 +228,17 @@ void checkTrip(const History &before, Route route, int ready, int after) {
     check(has(arrived.place, city) && has(arrived.context, price) &&
               has(arrived.amp, route == Route::BeloHorizonte ? "CASA" : "BANDA"),
           "Arrival, cost or amp");
+    check(arrived.buttons[0].text ==
+              (route == Route::Divinopolis ? "IR À PASSAGEM DE SOM" : "SAIR DO ENSAIO"),
+          "Default arrival action");
     check(has(arrived.detail, "por escrito") == v.liaWantsWrittenDeal(), "Promise erased");
     check(arrived.cash == money(after) && c.balance() == after &&
               c.history().events().size() == signedSize + 1 && !c.visit().date()->receipt(),
           "Premature receipt");
+    auto cancelled = c;
+    check(cancelled.back() && cancelled.page() == Page::Exit && cancelled.balance() == after &&
+              !cancelled.visit().date()->receipt(),
+          "Back changed the arrival");
     const auto resumed = inspect(Controller(c.history()), Page::Arrived, Key::Done);
     check(resumed.cash == arrived.cash && resumed.speech == arrived.speech, "Resuming changed cash or scene");
     check(c.choose(0) && c.balance() == after && !c.visit().date()->receipt(), "Leaving paid a fee");

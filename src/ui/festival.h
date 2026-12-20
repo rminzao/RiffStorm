@@ -5,9 +5,9 @@
 // Render only the afternoon in Divinópolis. The host owns menu focus,
 // confirmation and history. The first row of any review cancels the review.
 namespace betimui {
-[[nodiscard]] inline Panel
-festivalPanel(const career::betim::festival::Session &session,
-              std::optional<career::betim::festival::Choice> review = std::nullopt) {
+[[nodiscard]] inline Panel festivalPanel(const career::betim::festival::Session &session,
+                                         std::optional<career::betim::festival::Choice> review = std::nullopt,
+                                         bool repertoireReady = false) {
     namespace stage = riffstorm::stage::betim::festival;
     using stage::Cut;
     const auto frame = stage::frame(session, review);
@@ -43,7 +43,7 @@ festivalPanel(const career::betim::festival::Session &session,
     case Cut::Helped:
     case Cut::Rehearsed:
         p.title = frame.cut == Cut::Helped ? "PALCO MONTADO" : "O BAIXO DE LIA";
-        route::choice(p, 0, "SAIR DO ENSAIO");
+        route::choice(p, 0, repertoireReady ? "CONFERIR REPERTÓRIO" : "SAIR DO ENSAIO");
         break;
     case Cut::Hidden:
         return {};

@@ -116,11 +116,12 @@ using festival::Choice;
 using festival::Session;
 using tour::festival::Menu;
 
-Panel inspect(const Menu &menu, int count) {
+Panel inspectVariant(const Menu &menu, int count, bool linked) {
     const auto &session = menu.session();
     const auto before = session.history();
     const auto balance = session.balance();
-    const auto p = betimui::festivalPanel(session, menu.review());
+    const auto p = linked ? betimui::festivalPanel(session, menu.review(), true)
+                          : betimui::festivalPanel(session, menu.review());
     check(menu.count() == count && p.count() == count, "Menu layout");
     if (!count) {
         labels.clear();
@@ -130,7 +131,8 @@ Panel inspect(const Menu &menu, int count) {
     }
     check(p.visible && p.cash == money(balance) && p.notice.find("carreira salva") != std::string::npos,
           "Stale cash or warning");
-    check(p.hit(95, 773) == Panel::back && p.move(0, -1) == count - 1 && p.move(count - 1, 1) == 0,
+    check(p.command(p.hit(95, 773)) == betimui::Command::Back && p.hit(95, 773) == Panel::back &&
+              p.move(0, -1) == count - 1 && p.move(count - 1, 1) == 0,
           "Back and navigation");
     check(p.hit(96, 577) == 0 && p.hit(853, 652) == 0 && p.hit(96, 653) == Panel::noHit &&
               p.hit(96, 668) == (count == 1 ? Panel::noHit : 1) && p.hit(96, 744) == Panel::noHit,
@@ -164,6 +166,22 @@ Panel inspect(const Menu &menu, int count) {
         p.guitar.starts_with(session.visit().journey().chapter().guitar == 2 ? "Guitarra 02" : "Guitarra 01"),
         "Wrong pickups");
     return p;
+}
+
+Panel inspect(const Menu &menu, int count) {
+    const auto baseline = inspectVariant(menu, count, false);
+    const auto connected = inspectVariant(menu, count, true);
+    const bool next = count && menu.session().choice().has_value();
+    for (int i = 0; i < baseline.count(); ++i) {
+        const bool change = next && i == 0;
+        if (change)
+            check(baseline.count() == 1 && baseline.buttons[i].text == "SAIR DO ENSAIO",
+                  "Default exit changed");
+        check(connected.buttons[i].text == (change ? "CONFERIR REPERTÓRIO" : baseline.buttons[i].text) &&
+                  connected.command(i) == baseline.command(i),
+              "Unexpected route or command");
+    }
+    return baseline;
 }
 
 void afternoon(const History &arrival) {
@@ -211,6 +229,10 @@ void afternoon(const History &arrival) {
               "Resumed panel diverged");
         const auto paid = Session::resume(session.history().record({Id::Settlement}), memory);
         inspect(Menu(paid), 0);
+        auto cancelled = menu;
+        check(cancelled.back() && cancelled.finished() && cancelled.session().choice() == option &&
+                  cancelled.session().balance() == arrival.balance(),
+              "Back changed the afternoon");
         check(menu.choose(0) && menu.finished(), "Return to host");
     }
 }

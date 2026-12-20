@@ -5,7 +5,8 @@
 // Call only for a validated, completed performance. The card shows cash
 // now. The receipt separately reports the deposit and the whole trip's net.
 namespace betimui {
-[[nodiscard]] inline Panel settlementPanel(const tour::settlement::Controller &controller) {
+[[nodiscard]] inline Panel settlementPanel(const tour::settlement::Controller &controller,
+                                           bool sabaraReady = false) {
     using career::booking::Route;
     using tour::settlement::Page;
     if (controller.page() == Page::Exit)
@@ -53,7 +54,8 @@ namespace betimui {
         p.continuation += net > 0 ? "+" : "−";
     p.continuation += money(net < 0 ? -net : net);
     if (paid) {
-        route::choice(p, 0, "SAIR DO ENSAIO");
+        const bool next = sabaraReady && (r.route == Route::BeloHorizonte || r.route == Route::Divinopolis);
+        route::choice(p, 0, next ? "SEGUIR PARA SABARÁ" : "SAIR DO ENSAIO");
     } else {
         route::choice(p, 0, "VOLTAR");
         p.buttons[0].action = Command::Back;
