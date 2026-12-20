@@ -1,6 +1,7 @@
 #pragma once
 #include "../career/legacy.h"
 #include "../ui/betim_table.h"
+#include "../ui/betim_departure.h"
 
 // This rehearsal has no write path into the completed chapter's Store.
 // The normal setlist and tour ignore it unless the player opts in.
@@ -9,7 +10,7 @@ namespace sc = riffstorm::stage::betim;
 namespace cb = career::betim;
 using career::itinerary::Plan;
 using career::itinerary::Transport;
-enum class Part { Trip, Amp, Scene, Duel, Opening, Receipt };
+enum class Part { Trip, Amp, Scene, Duel, Opening, Receipt, Travel };
 
 struct Run {
     Plan history;
@@ -20,6 +21,7 @@ struct Run {
     std::optional<cb::Visit> arrival;
     std::optional<sc::VisitSequence> sequence, soundcheck;
     std::optional<table::Controller> desk;
+    std::optional<departure::Controller> travel;
 
     Run(const Plan &plan, int selection) : history(plan), priorSelection(selection) {}
 
@@ -30,6 +32,8 @@ struct Run {
             return betimui::ampPanel(*arrival);
         if (part == Part::Receipt)
             return betimui::tablePanel(*desk);
+        if (part == Part::Travel)
+            return betimui::departurePanel(*travel);
         return part == Part::Scene ? betimui::panel(*sequence) : betimui::Panel{};
     }
     void cut(Part next) {
@@ -110,18 +114,30 @@ inline void restart() {
         run->sequence = run->soundcheck;
 }
 
-inline void tableAction(std::optional<int> row) {
-    auto &desk = *run->desk;
-    const bool changed = row ? desk.choose(*row) : desk.back();
-    if (desk.page() == table::Page::Exit)
-        return exitPreview();
-    if (changed)
-        run->cursor = 0;
+inline void afterShow(std::optional<int> row) {
+    auto &r = *run;
+    if (r.part == Part::Receipt && row && r.desk->command(*row) == table::Command::Done) {
+        // A signature fixes the route. Review travel separately, including
+        // zero-cost transport. A refusal can only return to the garage.
+        r.travel.emplace(r.desk->history());
+        r.cut(Part::Travel);
+        return;
+    }
+    const auto navigate = [&](auto &menu, auto last) {
+        const bool changed = row ? menu.choose(*row) : menu.back();
+        if (changed)
+            r.cursor = 0;
+        return menu.page() == last;
+    };
+    const bool done = r.part == Part::Receipt ? navigate(*r.desk, table::Page::Exit)
+                                              : navigate(*r.travel, departure::Page::Exit);
+    if (done)
+        exitPreview();
 }
 
 inline void backPanel() {
-    if (run->part == Part::Receipt)
-        return tableAction(std::nullopt);
+    if (run->part == Part::Receipt || run->part == Part::Travel)
+        return afterShow(std::nullopt);
     exitPreview();
 }
 
@@ -130,8 +146,8 @@ inline void choose(int index) {
     const auto card = r.panel();
     if (index < 0 || index >= card.count())
         return;
-    if (r.part == Part::Receipt)
-        return tableAction(index);
+    if (r.part == Part::Receipt || r.part == Part::Travel)
+        return afterShow(index);
     if (r.part == Part::Trip) {
         r.arrival.emplace(r.history.choose(index ? Transport::LeaveWithBeto : Transport::Van));
         r.cut(Part::Amp);
@@ -145,17 +161,36 @@ inline void choose(int index) {
     using enum betimui::Command;
     auto &v = *r.sequence;
     switch (card.command(index)) {
-    case Skip: v.skip(); break;
-    case Promise: v.choose(sc::Reply::Promise); break;
-    case InviteLia: v.choose(sc::Reply::InviteLia); break;
-    case GiveSaturday: v.choose(sc::Saturday::Jo); break;
-    case KeepSaturday: v.choose(sc::Saturday::Band); break;
-    case LoadGear: v.choose(cb::Exit::LoadGear); break;
-    case SkipRadio: v.choose(cb::Exit::SkipRadio); break;
-    case Radio: v.choose(cb::Exit::Radio); break;
-    case StartDuel: return launch(Part::Duel);
-    case StartOpening: return launch(Part::Opening);
-    default: return;
+    case Skip:
+        v.skip();
+        break;
+    case Promise:
+        v.choose(sc::Reply::Promise);
+        break;
+    case InviteLia:
+        v.choose(sc::Reply::InviteLia);
+        break;
+    case GiveSaturday:
+        v.choose(sc::Saturday::Jo);
+        break;
+    case KeepSaturday:
+        v.choose(sc::Saturday::Band);
+        break;
+    case LoadGear:
+        v.choose(cb::Exit::LoadGear);
+        break;
+    case SkipRadio:
+        v.choose(cb::Exit::SkipRadio);
+        break;
+    case Radio:
+        v.choose(cb::Exit::Radio);
+        break;
+    case StartDuel:
+        return launch(Part::Duel);
+    case StartOpening:
+        return launch(Part::Opening);
+    default:
+        return;
     }
     r.afterLine();
 }

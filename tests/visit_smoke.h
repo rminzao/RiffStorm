@@ -145,7 +145,8 @@ void testVisit() {
     sound.seek(sound.duration());
     update();
     check(screen == Results && pv::run->sequence->visit().balance() == 98900 &&
-              pv::run->sequence->visit().owesJo(), "Acerto da abertura");
+              pv::run->sequence->visit().owesJo(),
+          "Acerto da abertura");
     handle(OK);
     handle(OK);
     check(part(P::Receipt) && !pv::run->sequence->finishOpening(), "Acerto duplicado");
@@ -153,8 +154,8 @@ void testVisit() {
     using Page = tour::table::Page;
     using Route = career::booking::Route;
     auto atTable = [&](Page page, int cents) {
-        check(part(P::Receipt) && pv::run->desk && pv::run->desk->page() == page &&
-                  pv::run->cursor == 0 && pv::run->desk->board().balance == cents &&
+        check(part(P::Receipt) && pv::run->desk && pv::run->desk->page() == page && pv::run->cursor == 0 &&
+                  pv::run->desk->board().balance == cents &&
                   pv::run->desk->count() == pv::run->panel().count(),
               "Página, seleção ou saldo da bancada divergente");
         intact();
@@ -165,8 +166,8 @@ void testVisit() {
     handle(OK);
     handle(OK);
     atTable(Page::Pedal, 98900);
-    check(pv::run->desk->focus()->block == cb::workshop::Block::Favor &&
-              pv::run->panel().count() == 1, "Compra liberada sem devolver o favor");
+    check(pv::run->desk->focus()->block == cb::workshop::Block::Favor && pv::run->panel().count() == 1,
+          "Compra liberada sem devolver o favor");
     mx = 157;
     my = 799;
     click(false);
@@ -193,6 +194,26 @@ void testVisit() {
     check(date && date->route() == Route::BeloHorizonte && !date->departed() && !date->receipt(),
           "Assinatura antecipou a viagem ou o cachê");
     capture("visita-aceite");
+    using Trip = tour::departure::Page;
+    auto travel = [&](Trip page, int cents) {
+        check(part(P::Travel) && pv::run->travel && pv::run->travel->page() == page &&
+                  pv::run->travel->balance() == cents && pv::run->cursor == 0 &&
+                  pv::run->travel->count() == pv::run->panel().count() &&
+                  !pv::run->travel->visit().date()->receipt(),
+              "Viagem ou acerto antes do show");
+        intact();
+    };
+    handle(OK);
+    travel(Trip::Preview, 98900);
+    handle(OK);
+    travel(Trip::Confirm, 98900);
+    handle(Back);
+    travel(Trip::Preview, 98900);
+    handle(OK);
+    select(1);
+    travel(Trip::Arrived, 98900);
+    check(pv::run->travel->visit().date()->departed(), "Viagem por conta da casa sem partida");
+    capture("visita-coxia");
     handle(OK);
     check(screen == Tour && !pv::run && !rehearsal, "Fim da prévia");
     intact();
@@ -249,9 +270,10 @@ void testVisit() {
     select(1);
     atTable(Page::RefusedDario, 67400);
     capture("visita-recusa");
+    const auto fork = *pv::run;
     handle(OK);
-    check(pv::run->desk->command(0) == tour::table::Command::Divinopolis &&
-              pv::run->panel().count() == 1, "A recusa de Dário apagou a indicação de Jô");
+    check(pv::run->desk->command(0) == tour::table::Command::Divinopolis && pv::run->panel().count() == 1,
+          "A recusa de Dário apagou a indicação de Jô");
     handle(Back);
     handle(Back);
     atTable(Page::Pool, 67400);
@@ -262,8 +284,39 @@ void testVisit() {
     atTable(Page::Closed, 67400);
     check(pv::run->desk->board().selected == Route::Decline, "Proposta irrecusável");
     capture("visita-garagem");
+    handle(OK);
+    travel(Trip::Declined, 67400);
+    check(!pv::run->travel->visit().date()->departed(), "Recusa gerou viagem");
+    capture("visita-fita");
     handle(Back);
     check(screen == Tour && !pv::run && !rehearsal, "A recusa impediu sair");
+    intact();
+
+    // Branch from the exact same rehearsal before the second refusal.
+    pv::run.emplace(fork);
+    atTable(Page::RefusedDario, 67400);
+    handle(OK);
+    handle(OK);
+    handle(OK);
+    select(1);
+    atTable(Page::Closed, 67400);
+    handle(OK);
+    travel(Trip::Preview, 67400);
+    capture("visita-estrada");
+    handle(OK);
+    travel(Trip::Confirm, 67400);
+    capture("visita-viagem");
+    handle(OK);
+    travel(Trip::Preview, 67400);
+    handle(OK);
+    select(1);
+    travel(Trip::Arrived, 59400);
+    select(1);
+    travel(Trip::Arrived, 59400);
+    check(pv::run->travel->route() == Route::Divinopolis, "Festival perdido");
+    capture("visita-festival");
+    handle(OK);
+    check(screen == Tour && !pv::run, "Fim da viagem ao festival");
     intact();
     // Van, no loan. Drop out early. The slot belongs to Jo, with no payment yet.
     handle(OK);
@@ -281,7 +334,8 @@ void testVisit() {
     check(screen == Results && rehearsal->result() == battle::Outcome::Loss, "Eliminação de carreira");
     handle(OK);
     check(pv::run->sequence->visit().slot() == cb::Slot::Sunday &&
-              pv::run->sequence->visit().balance() == 56900, "Domingo sem pagamento");
+              pv::run->sequence->visit().balance() == 56900,
+          "Domingo sem pagamento");
     handle(OK);
     handle(OK);
     check(part(P::Opening) && screen == Play, "Segunda abertura");

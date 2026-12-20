@@ -80,7 +80,7 @@ inline std::string rowText(Key key, const std::optional<Option> &focus) {
     case Key::DeclineAll:
         return "DEVOLVER O TALÃO E RECUSAR TUDO";
     case Key::Done:
-        return "SAIR DO ENSAIO";
+        return focus->route == Route::Decline ? "VOLTAR À GARAGEM" : "PREPARAR A VIAGEM";
     case Key::Back:
         return "VOLTAR";
     case Key::None:
