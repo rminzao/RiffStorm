@@ -172,6 +172,10 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, b
         else if (v.warning)
             c.instruction = "SÓ VALE CARGA LIVRE";
     }
+    // A missed cut leaves only a block, even with another charge and
+    // automatic reversal enabled. The next round keeps the user's setting.
+    if (v.phase == Phase::Guard && v.cut == CutResult::Failed)
+        c.instruction = incoming ? "SÓ BLOQUEIO   /   2 DE 3" : "JÔ SÓ BLOQUEIA   /   2 DE 3";
     if (v.paused) {
         c.title = "PAUSA";
         c.instruction = {};

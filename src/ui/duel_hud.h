@@ -99,7 +99,7 @@ inline void edges(const battle::Cue &c, int now) {
 // canvas leaves x446..1272 above the skyline free of metadata and artwork.
 inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int playerHp, int rivalHp,
                         bool returnPower = true, bool extraAvailable = true, bool stringAvailable = false,
-                        bool stealAvailable = false) {
+                        bool stealAvailable = false, bool cutting = false) {
     using namespace battle;
     const Device device = pad ? Device::DualSense : Device::Keyboard;
     const Cue c = cue(duel, device, selected, stringAvailable, stealAvailable);
@@ -109,7 +109,9 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
     musician(880, "JÔ", rivalHp, duel.view(Side::Rival).charges, yellow);
     tape(732, 21, 136, 46);
     txt(v.round ? "RODADA " + to_string(v.round) : "DUELO", 800, 44, 24, black, true, 109);
-    if (v.paused)
+    // During the two pickups the side card asks for 2 of 2. Delay
+    // the shield's 2 of 3 prompt until we know a block is needed.
+    if (v.paused || v.cut == CutResult::Interrupted || (cutting && v.phase == Phase::Guard))
         return;
     if (v.phase == Phase::Intro) {
         box(464, 80, 672, 106, alpha(black, 234));
