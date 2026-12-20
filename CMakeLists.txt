@@ -43,3 +43,13 @@ include(CTest)
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
+
+# Distribute only the original demo. Never package a player's runtime directory.
+install(TARGETS RiffStorm RiffStormEditor RUNTIME DESTINATION .)
+install(FILES "$<TARGET_FILE:SDL2>" docs/LEIA-ME.txt DESTINATION .)
+install(DIRECTORY third_party/licenses/ DESTINATION .)
+install(DIRECTORY assets/Arte DESTINATION .)
+install(DIRECTORY assets/Asfalto DESTINATION Musicas)
+install(FILES tools/analysis/chart.py tools/analysis/import_song.py
+              tools/analysis/separate.py tools/analysis/requirements.txt
+              tools/analysis/Instalar.cmd DESTINATION IA)
