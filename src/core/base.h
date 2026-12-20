@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <json.hpp>
 #include "guitar.h"
+#include "../rhythm/chart.h"
 namespace fs = std::filesystem;
 using namespace std;
 using J = nlohmann::json;
@@ -24,20 +25,16 @@ constexpr C white{255, 241, 208, 255}, black{12, 11, 12, 255}, yellow{255, 205, 
 constexpr C paint[5] = {
     {36, 248, 96, 255}, {255, 44, 66, 255}, {255, 207, 8, 255}, {25, 168, 255, 255}, {255, 122, 14, 255}};
 const string keyName[] = {"L2", "L1", "R1", "R2", "X"};
-constexpr int levels = 5;
+using rhythm::Chart;
+using rhythm::Difficulty;
+using rhythm::levels;
+using rhythm::Note;
+using rhythm::rules;
 const string diffName[levels] = {"FÁCIL", "NORMAL", "DIFÍCIL", "EXPERT", "INSANO"};
 // Keep existing filenames for earlier installations and custom charts.
 const string diffFile[levels] = {"facil.json", "medio.json", "dificil.json", "especialista.json",
                                  "insano.json"};
 constexpr C levelColor[levels] = {paint[0], paint[3], yellow, red, {210, 123, 255, 255}};
-struct Difficulty {
-    int lanes, window, perfect, scroll, penalty;
-};
-constexpr Difficulty rules[levels] = {{3, 155, 75, 85, 3},
-                                      {4, 130, 55, 100, 4},
-                                      {5, 105, 45, 115, 5},
-                                      {5, 85, 35, 135, 6},
-                                      {5, 65, 26, 160, 7}};
 string scrollLabel(int percent) {
     return to_string(percent / 100) + "," + (percent % 100 < 10 ? "0" : "") + to_string(percent % 100) + "x";
 }
@@ -95,11 +92,6 @@ void saveJson(fs::path f, const J &j) {
               MoveFileExW(tmp.c_str(), f.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH),
           "Não foi possível salvar. Extraia a pasta em um local gravável.");
 }
-struct Note {
-    int t, l, d;
-    auto operator<=>(const Note &) const = default;
-};
-using Chart = vector<Note>;
 // Pick shapes with two hands and at most three simultaneous buttons.
 void chord(Chart &v, int t, int lane, int size) {
     constexpr int second[5] = {2, 3, 4, 1, 1}, third[5] = {4, 4, 0, 0, 2};

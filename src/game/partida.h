@@ -1,113 +1,56 @@
 #pragma once
 #include "palco.h"
 #include "stage_fx.h"
-struct Round {
-    int level = 1, scroll = 100, lanes = 4;
-    bool practice = false, failed = false;
-    int horizon() const { return 175000 / scroll; }
-    Chart notes;
-    vector<int> state;
-    int score = 0, combo = 0, best = 0, hits = 0, perfect = 0, power = 0, boost = -9999, hp = 55, broken = 0;
-    int flash[5]{}, end[5]{}, last = -5000;
-    int attack[5]{};
-    bool held[5]{};
+#include "../rhythm/session.h"
+
+// SDL owns the input snapshot, colours and sound. The portable session only judges timed events.
+struct Round : rhythm::Session {
     string msg;
     C tint = white;
-    int multiplier(int t) { return min(4, 1 + combo / 10) * (boost > t ? 2 : 1); }
-    void reset(Chart c, int difficulty, int speed = 0, bool training = false) {
-        *this = Round();
-        level = difficulty;
-        practice = training;
-        scroll = speed ? clamp(speed, 50, 300) : rules[level].scroll;
-        lanes = rules[level].lanes;
-        for (auto n : c)
-            lanes = max(lanes, n.l + 1);
-        notes = move(c);
-        state.resize(notes.size());
-        for (int i = 0; i < 5; i++) {
-            held[i] = down(i);
-            flash[i] = end[i] = -5000;
-            attack[i] = -5000;
-        }
+
+    void reset(Chart c, int difficulty, int speed = 0, bool training = false, bool assist = false) {
+        rhythm::Session::reset(move(c), difficulty, speed, training, assist);
+        msg.clear();
+        tint = white;
+        for (int l = 0; l < 5; ++l)
+            held[l] = down(l);
     }
-    void miss(int t, string s) {
-        last = t;
-        tint = red;
-        msg = s;
-        combo = 0;
-        int before = hp;
-        hp = max(0, hp - rules[level].penalty);
-        if (!practice && before > 20 && hp <= 20)
-            sound.boo();
-        if (!practice && hp == 0)
-            failed = true;
-        sound.mistake();
-    }
+
     void activate(int t) {
-        if (power >= 50 && t >= boost) {
-            boost = t + power * 80;
-            power = 0;
+        if (rhythm::Session::activate(t))
             sound.cheer();
-        }
     }
-    void press(int l, int t) {
-        int j = -1, gap = rules[level].window + 1;
-        for (int i = 0; i < notes.size(); i++) {
-            auto n = notes[i];
-            if (n.t > t + rules[level].window)
-                break;
-            if (!state[i] && n.l == l && abs(n.t - t) < gap) {
-                j = i;
-                gap = abs(n.t - t);
-            }
-        }
-        if (j < 0) {
-            if (!notes.empty() && t > notes[0].t - 175)
-                miss(t, "FORA DO TEMPO");
+
+    void step(int t, array<bool, 5> keys) {
+        const auto result = rhythm::Session::step(t, keys);
+        if (result.warning)
+            sound.boo();
+        using enum rhythm::Judgement;
+        switch (result.last) {
+        case Idle:
+            return;
+        case Perfect:
+            tint = yellow;
+            msg = "PERFEITO!";
+            break;
+        case Good:
+            tint = cyan;
+            msg = "BOA!";
+            break;
+        case Assisted:
+            tint = paint[0];
+            msg = "QUASE!";
+            break;
+        case Wrong:
+        case Dropped:
+        case Passed:
+            tint = red;
+            msg = result.last == Wrong ? "FORA DO TEMPO" : result.last == Dropped ? "SEGURE!" : "PASSOU";
+            sound.mistake();
             return;
         }
-        state[j] = 1;
-        hits++;
-        combo++;
-        sound.hit(combo);
-        best = max(combo, best);
-        hp = min(100, hp + 2);
-        bool clean = gap <= rules[level].perfect;
-        if (clean)
-            perfect++;
-        score += (clean ? 100 : 70) * multiplier(t);
-        if (boost <= t)
-            power = min(100, power + 3);
-        flash[l] = last = t;
-        attack[l] = t;
-        end[l] = notes[j].d ? notes[j].t + notes[j].d : -5000;
-        tint = clean ? yellow : cyan;
-        msg = clean ? "PERFEITO!" : "BOA!";
+        sound.hit(result.milestone ? result.milestone : combo);
     }
-    void step(int t, array<bool, 5> keys) {
-        for (int l = 0; l < 5; l++) {
-            if (end[l] > -5000) {
-                if (t >= end[l] - 75) {
-                    score += 50 * multiplier(t);
-                    end[l] = -5000;
-                } else if (!keys[l]) {
-                    broken++;
-                    miss(t, "SEGURE!");
-                    end[l] = -5000;
-                } else
-                    flash[l] = t;
-            }
-            if (keys[l] && !held[l])
-                press(l, t);
-            held[l] = keys[l];
-        }
-        for (int i = 0; i < notes.size() && notes[i].t < t - rules[level].window; i++)
-            if (!state[i]) {
-                state[i] = 2;
-                miss(t, "PASSOU");
-            }
-    }
-    int pct() { return notes.empty() ? 0 : 100 * (hits - broken) / int(notes.size()); }
 } game;
 float laneX(float lane, float y) {
     return 800 + (lane - 2) * (36 + .237f * (y - 231));

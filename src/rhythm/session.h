@@ -1,0 +1,234 @@
+#pragma once
+#include "chart.h"
+#include <algorithm>
+#include <array>
+#include <cstdlib>
+#include <stdexcept>
+#include <utility>
+
+namespace rhythm {
+using Keys = std::array<bool, laneCount>;
+enum class Judgement { Idle, Perfect, Good, Assisted, Wrong, Dropped, Passed };
+
+// The host can present the latest result without playing an error for every
+// missing colour. Keep a combo milestone even if two buttons landed together.
+struct Feedback {
+    Judgement last = Judgement::Idle;
+    bool warning = false;
+    int milestone = 0;
+};
+
+class Session {
+  public:
+    int level = 1, scroll = 100, lanes = 4;
+    bool practice = false, assist = false, failed = false;
+    Chart notes;
+    std::vector<int> state; // 0 waiting, 1 hit, 2 passed
+    int score = 0, combo = 0, best = 0, hits = 0, perfect = 0, assisted = 0, mistakes = 0;
+    int power = 0, boost = -9999, hp = 55, broken = 0;
+    int flash[laneCount]{}, end[laneCount]{}, attack[laneCount]{}, last = inactive;
+    Keys held{};
+
+    Session() {
+        for (int l = 0; l < laneCount; ++l)
+            flash[l] = end[l] = attack[l] = inactive;
+    }
+
+    int horizon() const { return 175000 / scroll; }
+    int window() const { return hitWindow(level, assist); }
+    int multiplier(int t) const { return std::min(4, 1 + combo / 10) * (boost > t ? 2 : 1); }
+    int pct() const { return notes.empty() ? 0 : 100 * (hits - broken) / int(notes.size()); }
+
+    void reset(Chart chart, int difficulty, int speed = 0, bool training = false,
+               bool assistEnabled = false) {
+        if (difficulty < 0 || difficulty >= levels)
+            throw std::invalid_argument("Invalid difficulty");
+        *this = Session{};
+        level = difficulty;
+        practice = training;
+        assist = assistEnabled;
+        scroll = speed ? std::clamp(speed, 50, 300) : rules[level].scroll;
+        lanes = rules[level].lanes;
+
+        if (!std::is_sorted(chart.begin(), chart.end()))
+            std::sort(chart.begin(), chart.end());
+        notes = std::move(chart);
+        state.resize(notes.size());
+        for (int i = 0; i < int(notes.size()); ++i) {
+            const auto &n = notes[i];
+            if (n.l < 0 || n.l >= laneCount || n.t < 0 || n.d < 0 || n.t > 900000 || n.d > 900000)
+                throw std::invalid_argument("Invalid rhythm note");
+            lanes = std::max(lanes, n.l + 1);
+            if (i == 0 || n.t != notes[i - 1].t)
+                groups.push_back({n.t, n.t + window(), n.t + rules[level].window, i, i});
+            groups.back().past = i + 1;
+        }
+    }
+
+    bool activate(int t) {
+        if (power < 50 || t < boost)
+            return false;
+        boost = t + power * 80;
+        power = 0;
+        return true;
+    }
+
+    // Send every transition in song time, then an unchanged snapshot to advance
+    // misses/holds. A frame may include several independent press/release pairs.
+    Feedback step(int t, const Keys &keys) {
+        Feedback feedback;
+        expire(t, feedback);
+        if (failed)
+            return feedback;
+        finishHolds(t);
+        for (int l = 0; l < laneCount; ++l) {
+            if (end[l] != inactive && !keys[l]) {
+                ++broken;
+                end[l] = inactive;
+                penalize(&groups[sustainGroup[l]], t, Judgement::Dropped, feedback);
+            }
+            if (end[l] != inactive)
+                flash[l] = t;
+        }
+        if (failed)
+            return feedback;
+
+        bool stray = false;
+        for (int l = 0; l < laneCount; ++l)
+            if (keys[l] && !held[l] && !press(l, t, feedback))
+                stray = true;
+        held = keys;
+        // Resolve stray buttons after the whole snapshot. The lane numbering
+        // must not decide whether an incorrect chord keeps its multiplier.
+        if (stray && !groups.empty() && t >= groups.front().time - std::max(175, window()))
+            penalize(nearbyGroup(t), t, Judgement::Wrong, feedback);
+        return feedback;
+    }
+
+  private:
+    static constexpr int inactive = -5000;
+    static constexpr int releaseToleranceMs = 75;
+    struct Group {
+        int time, deadline, strictDeadline, first, past;
+        bool started = false, penalized = false;
+    };
+    std::vector<Group> groups;
+    int firstActive = 0;
+    int sustainGroup[laneCount]{};
+
+    // One charge per musical attack. A missed head, a broken sustain and a
+    // wrong button on the same chord share this record, even across updates.
+    void penalize(Group *group, int t, Judgement reason, Feedback &feedback) {
+        if (group && group->penalized)
+            return;
+        if (group)
+            group->penalized = true;
+        ++mistakes;
+        combo = 0;
+        last = t;
+        feedback.last = reason;
+        const int before = hp;
+        hp = std::max(0, hp - rules[level].penalty);
+        if (!practice && before > 20 && hp <= 20)
+            feedback.warning = true;
+        if (!practice && hp == 0)
+            failed = true;
+    }
+
+    // Include recently expired groups to avoid charging a just-late tap twice.
+    // In long rests stray taps are still mistakes, independent of distant notes.
+    Group *nearbyGroup(int t) {
+        auto it = std::lower_bound(groups.begin(), groups.end(), t,
+                                   [](const Group &g, int time) { return g.time < time; });
+        if (it != groups.begin() && (it == groups.end() || t - (it - 1)->time <= it->time - t))
+            --it;
+        const int span = std::max(175, it->deadline - it->time + chordGraceMs);
+        return std::abs(t - it->time) <= span ? &*it : nullptr;
+    }
+
+    void finishHolds(int t) {
+        for (int l = 0; l < laneCount; ++l) {
+            const int due = end[l] - releaseToleranceMs;
+            if (end[l] != inactive && t >= due) {
+                score += 50 * multiplier(due);
+                end[l] = inactive;
+            }
+        }
+    }
+
+    void expire(int t, Feedback &feedback) {
+        // Scan only the live edge. A chord extension belongs to that chord alone.
+        for (int i = firstActive; !failed && i < int(groups.size()) && groups[i].time + window() < t; ++i) {
+            Group &g = groups[i];
+            if (t <= g.deadline)
+                continue;
+            bool missed = false;
+            for (int j = g.first; j < g.past; ++j) {
+                if (state[j] == 0) {
+                    state[j] = 2;
+                    missed = true;
+                }
+            }
+            if (missed) {
+                finishHolds(g.deadline);
+                penalize(&g, g.deadline + 1, Judgement::Passed, feedback);
+            }
+            if (i == firstActive)
+                ++firstActive;
+        }
+    }
+
+    bool press(int lane, int t, Feedback &feedback) {
+        int selected = -1, groupIndex = -1, gap = window() + chordGraceMs + 1;
+        for (int i = firstActive; i < int(groups.size()) && groups[i].time <= t + window(); ++i) {
+            const Group &g = groups[i];
+            const int distance = std::abs(g.time - t);
+            if (t > g.deadline || distance >= gap)
+                continue;
+            for (int j = g.first; j < g.past; ++j) {
+                if (state[j] == 0 && notes[j].l == lane) {
+                    selected = j;
+                    groupIndex = i;
+                    gap = distance;
+                    break;
+                }
+            }
+        }
+        if (selected < 0)
+            return false;
+
+        Group &g = groups[groupIndex];
+        if (!g.started) {
+            g.started = true;
+            if (g.past - g.first > 1) {
+                g.deadline = std::max(g.deadline, t + chordGraceMs);
+                // A chord which was already Good without assist keeps its full score.
+                if (gap <= rules[level].window)
+                    g.strictDeadline = std::max(g.strictDeadline, t + chordGraceMs);
+            }
+        }
+        const auto &n = notes[selected];
+        state[selected] = 1;
+        ++hits;
+        if (!g.penalized)
+            ++combo;
+        if (combo > 0 && combo % 40 == 0)
+            feedback.milestone = combo;
+        best = std::max(combo, best);
+        hp = std::min(100, hp + 2);
+
+        const bool clean = gap <= rules[level].perfect;
+        const bool helped = assist && (t < g.time - rules[level].window || t > g.strictDeadline);
+        perfect += clean;
+        assisted += helped;
+        feedback.last = clean ? Judgement::Perfect : helped ? Judgement::Assisted : Judgement::Good;
+        score += (clean ? 100 : helped ? 40 : 70) * multiplier(t);
+        if (boost <= t)
+            power = std::min(100, power + 3);
+        flash[lane] = attack[lane] = last = t;
+        end[lane] = n.d ? n.t + n.d : inactive;
+        sustainGroup[lane] = groupIndex;
+        return true;
+    }
+};
+} // namespace rhythm
