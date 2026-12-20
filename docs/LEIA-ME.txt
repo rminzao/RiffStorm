@@ -92,9 +92,16 @@ devolver o ataque por 1 carga. Na inversão, siga os botões nas notas.
 Entre 16 e 24 s e entre 48 e 56 s, acerte 75% da frase para ganhar
 1 carga. Quatro ataques completos seguidos dão mais 1. Limite de 2.
 Use esquerda e direita para escolher inversão, tremor, desafio de
-riff, palhetada extra ou corda rompida. Entre 56 e 58 s, aperte P ou
-Triângulo para atacar com 1 carga. Quadrado ou E continua ativando
-o poder da guitarra.
+riff, roubo de carga, palhetada extra ou corda rompida. Entre 56 e
+58 s, aperte P ou Triângulo para atacar com 1 carga. Quadrado ou E
+continua ativando o poder da guitarra.
+
+Partindo de Tremor, duas vezes para a direita selecionam Roubo de
+carga. Três vezes escolhem Palhetada extra. No roubo, confira os
+dois saldos antes de confirmar. Se a defesa falhar, você leva uma
+carga livre de Jô aos 66 s. Se ela devolver o ataque, você pode
+perder a sua última carga. Se não houver carga livre para roubar,
+cada um recupera o que gastou. Bloqueio simples consome o ataque.
 
 Se Jô devolver a palhetada extra, toque o botão marcado com + na
 hora em que a nota passar pelo alvo. Não precisa segurar. No Fácil
