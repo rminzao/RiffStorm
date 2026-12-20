@@ -18,7 +18,8 @@ struct CutCue {
 // input binding or charge change belongs here. The central shield keeps all
 // three ordinary guard marks; release this slot before their first onset.
 [[nodiscard]] inline CutCue cutCue(const battle::CutAttempt &attempt, const battle::Duel &duel,
-                                   bool enabled = false, int alreadyReserved = 0, bool gamepad = false) {
+                                   bool enabled = false, int alreadyReserved = 0, bool gamepad = false,
+                                   bool improvising = false) {
     using namespace battle;
     if (!enabled || attempt.paused())
         return {};
@@ -37,6 +38,19 @@ struct CutCue {
         // an expired note. A delayed draw must not predict a later frame.
         if (attempt.resolvedAt() < 0 || attempt.resolvedAt() > now || attempt.hits() + attempt.misses() != 2)
             return {};
+        // A successful cut clears View::power. The live recovery observer
+        // identifies the phrase, and View::cut confirms the charge outcome.
+        if (improvising) {
+            if (state == CutState::Interrupted && view.cut == CutResult::Interrupted)
+                return {"CORTE CERTO", "2 DE 2 ACERTOS",
+                        player ? "Você cortou o improviso de Jô." : "Jô cortou seu improviso.",
+                        player ? "Você manteve a carga." : "Jô manteve a carga.", player};
+            if (state == CutState::Failed && view.cut == CutResult::Failed)
+                return {"CORTE FALHOU", player ? "VOCÊ GASTOU 1 CARGA" : "JÔ GASTOU 1 CARGA",
+                        player ? "O improviso de Jô continua." : "Seu improviso continua.",
+                        "O bônus depende dos acertos.", player};
+            return {};
+        }
         if (state == CutState::Interrupted)
             return {"CORTE CERTO", "2 DE 2 ACERTOS",
                     player ? "Você interrompeu o ataque de Jô." : "Jô interrompeu seu ataque.",
@@ -48,8 +62,8 @@ struct CutCue {
 
     // Never show the rival's unannounced plan or consume the space used by
     // the player's steal preview. Late arming cannot reopen a closed offer.
-    if (!player || !view.warning || view.target != plan.defender || view.power == Power::None ||
-        state == CutState::Expired)
+    if (improvising || !player || !view.warning || view.target != plan.defender ||
+        view.power == Power::None || state == CutState::Expired)
         return {};
 
     if (state == CutState::Ready) {

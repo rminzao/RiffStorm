@@ -61,6 +61,16 @@ inline void symbol(battle::CueIcon icon, float x, float y, C tint) {
         line(-16, 0, -6, -10);
         line(-16, 0, -6, 10);
         break;
+    case CueIcon::Improv:
+        // The open ring matches the four-note recovery card.
+        line(16, 0, 11, 11);
+        line(11, 11, 0, 16);
+        line(0, 16, -11, 11);
+        line(-11, 11, -16, 0);
+        line(-16, 0, -11, -11);
+        line(-11, -11, 0, -16);
+        line(0, -16, 11, -11);
+        break;
     case CueIcon::Shield:
         for (float sign : {-1.f, 1.f}) {
             line(0, -16, sign * 14, -10);
@@ -99,10 +109,10 @@ inline void edges(const battle::Cue &c, int now) {
 // canvas leaves x446..1272 above the skyline free of metadata and artwork.
 inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int playerHp, int rivalHp,
                         bool returnPower = true, bool extraAvailable = true, bool stringAvailable = false,
-                        bool stealAvailable = false, bool cutting = false) {
+                        bool stealAvailable = false, bool cutting = false, bool improvAvailable = false) {
     using namespace battle;
     const Device device = pad ? Device::DualSense : Device::Keyboard;
-    const Cue c = cue(duel, device, selected, stringAvailable, stealAvailable);
+    const Cue c = cue(duel, device, selected, stringAvailable, stealAvailable, improvAvailable);
     const auto &v = c.view;
     box(464, 12, 672, 64, alpha(black, 230));
     musician(478, "VOCÊ", playerHp, v.charges, cyan);
@@ -123,15 +133,26 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
                               : "Devolução desligada. Ative com P na pausa.",
                   800, 158, 20, white, true, 636);
         } else {
-            if (stealAvailable) {
-                // Read left to right in Match selector order. Keep the two
-                // optional endings in the same order when either is absent.
-                txt("INVERSÃO   /   TREMOR   /   DESAFIO DE RIFF", 800, 99, 21, yellow, true, 636);
-                string rest = "ROUBO DE CARGA";
+            if (improvAvailable || stealAvailable) {
+                // Preserve the existing attack shortcuts on either side of Tremor.
+                string first = "INVERSÃO   /   TREMOR   /   DESAFIO DE RIFF";
+                if (improvAvailable && stealAvailable)
+                    first += "   /   ROUBO DE CARGA";
+                txt(first, 800, 99, 21, yellow, true, 636);
+                string rest;
+                auto append = [&](const char *name) {
+                    if (!rest.empty())
+                        rest += "   /   ";
+                    rest += name;
+                };
+                if (!improvAvailable)
+                    append("ROUBO DE CARGA");
                 if (extraAvailable)
-                    rest += "   /   PALHETADA EXTRA";
+                    append("PALHETADA EXTRA");
+                if (improvAvailable)
+                    append("IMPROVISO");
                 if (stringAvailable)
-                    rest += "   /   CORDA ROMPIDA";
+                    append("CORDA ROMPIDA");
                 txt(rest, 800, 128, 21, yellow, true, 636);
             } else if (stringAvailable && extraAvailable)
                 txt("INVERSÃO / TREMOR / DESAFIO DE RIFF / PALHETADA EXTRA / CORDA ROMPIDA", 800, 111, 19,
@@ -144,16 +165,21 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
                     true, 636);
             else
                 txt("INVERSÃO    /    TREMOR    /    DESAFIO DE RIFF", 800, 111, 28, yellow, true, 636);
-            small(pad ? "Escolha com esquerda ou direita e arme com Triângulo."
-                      : "Use as setas para escolher e P para armar.",
-                  800, stealAvailable ? 162 : 158, 20, white, true, 636);
+            if (improvAvailable && duel.time() >= 12000)
+                small("Improviso recupera por acertos. Só o corte interrompe.", 800, 162, 20, white, true,
+                      636);
+            else
+                small(pad ? "Escolha com esquerda ou direita e arme com Triângulo."
+                          : "Use as setas para escolher e P para armar.",
+                      800, (stealAvailable || improvAvailable) ? 162 : 158, 20, white, true, 636);
         }
         return;
     }
     if (c.title.empty())
         return;
     edges(c, duel.time());
-    const C tint = v.target == Side::Rival ? yellow : cyan;
+    const auto subject = c.icon == CueIcon::Improv ? v.attacker : v.target;
+    const C tint = subject == Side::Rival ? yellow : cyan;
     if (c.name.empty()) {
         box(634, 80, 332, 54, alpha(black, 234));
         symbol(c.icon, 666, 107, tint);
@@ -179,7 +205,7 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
 
     if (!c.target.empty())
         small("ALVO   " + string(c.target), 566, 158, 19, white, true, 172);
-    const bool guard = v.phase == Phase::Guard;
+    const bool guard = v.phase == Phase::Guard && c.icon != CueIcon::Improv;
     const bool reply = v.power == Power::Riff && v.phase == Phase::Response;
     if (guard || reply) {
         small(string(c.instruction), 815, 158, 19, white, true, 276);
@@ -202,7 +228,7 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
             txt(string(label), x, 157, 25, black, true, 44);
         }
     } else if (!c.instruction.empty()) {
-        small(string(c.instruction), c.canArm ? 800 : 886, 158, 20, white, true, 446);
+        small(string(c.instruction), c.target.empty() ? 800 : 886, 158, 20, white, true, 446);
     }
 }
 

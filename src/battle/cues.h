@@ -13,7 +13,8 @@ enum class CueIcon {
     Return,
     ExtraPick,
     BrokenString,
-    Steal
+    Steal,
+    Improv
 };
 
 // The banner belongs to the player's highway. Keep the source view for round,
@@ -43,7 +44,7 @@ inline std::string_view buttonLabel(const Duel &duel, Side side, int lane, int n
 }
 
 inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, bool stringAvailable = false,
-               bool stealAvailable = false) {
+               bool stealAvailable = false, bool improvAvailable = false) {
     Cue c;
     c.view = duel.view(Side::Player);
     const auto &v = c.view;
@@ -59,7 +60,8 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, b
 
     // Match exposes each optional power independently. A stale cursor must
     // never advertise one, but the opponent's committed attack still matters.
-    if ((selected == Power::String && !stringAvailable) || (selected == Power::Steal && !stealAvailable))
+    if ((selected == Power::String && !stringAvailable) || (selected == Power::Steal && !stealAvailable) ||
+        (selected == Power::Improv && !improvAvailable))
         selected = Power::None;
     const auto shown = choosing && mine && v.charges ? selected : v.power;
     switch (shown) {
@@ -87,6 +89,34 @@ inline Cue cue(const Duel &duel, Device device, Power selected = Power::Shake, b
         c.name = "ROUBO DE CARGA";
         c.icon = CueIcon::Steal;
         break;
+    case Power::Improv: {
+        // This is a recovery phrase in place of an attack. It can be cut,
+        // never blocked or reversed. The side card owns bars 12 and 13.
+        c.target = {};
+        c.confirmed = false;
+        if (v.paused) {
+            c.title = "PAUSA";
+            return c;
+        }
+        const int base = Duel::introMs + (v.round - 1) * Duel::roundMs;
+        if (v.cut == CutResult::Interrupted || (!choosing && !v.warning))
+            return c;
+        c.name = "IMPROVISO";
+        c.icon = CueIcon::Improv;
+        if (choosing) {
+            c.canArm = true;
+            c.title = "CURA PRÓPRIA";
+            c.remainingMs = base + Duel::guardAt - now;
+            c.instruction = device == Device::DualSense ? "TRIÂNGULO / 1 CARGA EM VEZ DE ATACAR"
+                                                        : "P   /   1 CARGA EM VEZ DE ATACAR";
+        } else {
+            c.title = mine ? "SUA FRASE" : "FRASE DE JÔ";
+            c.remainingMs = v.startsAt - now;
+            c.instruction = now < base + Duel::previewAt ? "SEM ESCUDO OU DEVOLUÇÃO"
+                                                         : "NO FIM / 3 ACERTOS +6 / 4 ACERTOS +10";
+        }
+        return c;
+    }
     case Power::None:
         break;
     }
