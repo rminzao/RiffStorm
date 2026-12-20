@@ -11,6 +11,7 @@
 namespace battle {
 enum class Arrangement { Rehearsal, Stage };
 enum class Power { None, Invert, Shake, Riff, Difficulty, String, Steal };
+enum class CutResult { None, Interrupted, Failed };
 enum class Phase { Intro, Charge, Arm, Guard, Preview, Impact, Response, Result, Finished, Failed };
 
 struct Options {
@@ -36,6 +37,7 @@ struct View {
     int guardHits = 0, replyHits = 0;
     bool paused = false, warning = false, active = false, staticEdges = false;
     float edgePixels = 0;
+    CutResult cut = CutResult::None;
     bool operator==(const View &) const = default;
 };
 
@@ -114,16 +116,17 @@ class Duel {
                     charges[i] = std::min(maxCharges, charges[i] + reward);
                 }
             }
-            if (crosses(previewAt) && round.power != Power::None)
+            if (crosses(previewAt) && round.power != Power::None && round.cut != CutResult::Interrupted)
                 resolveDefense(round);
             // A late frame may cross defence, impact and the next charge
             // phrase. Commit on the original downbeat, once, in this order.
             if (crosses(impactAt) && round.power == Power::Steal) {
-                transfer = charge_detail::resolve(base + impactAt, turn(index), round.defense, {charges});
+                transfer = charge_detail::resolve(base + impactAt, turn(index), round.defense, {charges},
+                                                  round.cut == CutResult::Interrupted);
                 charges = transfer->after.total;
             }
             if (crosses(replyEnd) && round.power == Power::Riff && round.defense != Defense::Block &&
-                round.reply.hits() >= 3)
+                round.cut != CutResult::Interrupted && round.reply.hits() >= 3)
                 bonus[id(round.target)] += 4;
             now = next;
         }
@@ -147,6 +150,33 @@ class Duel {
                                            : power == Power::Riff  ? replyEnd
                                            : power == Power::Steal ? impactAt
                                                                    : impactEnd);
+        return true;
+    }
+
+    // Match holds the reservation until both picks settle. The defender
+    // cannot spend in the meantime. Only this receipt debits a failed cut.
+    bool settleCut(Side defender, int at, CutResult result) {
+        if (phase() != Phase::Guard || paused || !valid(defender) || at > now ||
+            (result != CutResult::Interrupted && result != CutResult::Failed))
+            return false;
+        auto &round = history[current()];
+        const int i = id(defender), base = start(current());
+        const int lastPick = base + guardAt + 500;
+        const int firstGuard = base + (settings[i].level ? 12000 : 11500);
+        const int deadline =
+            lastPick + rhythm::hitWindow(settings[i].level, true) + int(result == CutResult::Failed);
+        if (round.target != defender || round.cut != CutResult::None || !charges[i] || at < lastPick ||
+            at > deadline || now >= firstGuard)
+            return false;
+        round.cut = result;
+        if (result == CutResult::Failed) {
+            --charges[i];
+        } else {
+            // Keep the original power for the steal receipt at impact, but
+            // remove its target before guard, mapping or reply can use it.
+            round.target = Side::None;
+            round.endsAt = at;
+        }
         return true;
     }
 
@@ -249,6 +279,7 @@ class Duel {
         v.round = index + 1;
         v.attacker = turn(index);
         v.defense = round.defense;
+        v.cut = round.cut;
         v.guardHits = round.guard.hits();
         v.replyHits = round.reply.hits();
         if (round.defense == Defense::Block || now >= round.endsAt)
@@ -296,6 +327,7 @@ class Duel {
         Power power = Power::None;
         Side target = Side::None;
         Defense defense = Defense::None;
+        CutResult cut = CutResult::None;
         int endsAt = 0;
         bool lastPerfect = false;
     };
@@ -366,7 +398,8 @@ class Duel {
         if (round.guard.hits() < 2)
             return;
         const int i = id(round.target);
-        if (round.guard.hits() == 3 && round.lastPerfect && settings[i].reverse && charges[i] > 0) {
+        if (round.cut == CutResult::None && round.guard.hits() == 3 && round.lastPerfect &&
+            settings[i].reverse && charges[i] > 0) {
             --charges[i];
             round.defense = Defense::Reverse;
             round.target = other(round.target);

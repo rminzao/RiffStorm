@@ -1,4 +1,5 @@
 #pragma once
+#include "cut_attempt.h"
 #include "groups.h"
 #include "steal_preview.h"
 #include "string_effect.h"
@@ -28,10 +29,11 @@ template <class Player> class Match {
 
     explicit Match(Player &game, int shakePercent = 100, std::uint32_t seed = 2006, bool reverse = true,
                    Arrangement version = Arrangement::Rehearsal, bool enableString = false,
-                   bool enableSteal = false)
+                   bool enableSteal = false, bool enableCut = false)
         : duel({game.level, shakePercent, reverse}, {game.level, shakePercent, true}, Duel::rounds(version)),
           player(game), rival(game.notes, game.level, seed), groups(duel, game.notes, rival.music().notes),
-          strings(game.notes, game.level, version), stringEnabled(enableString), stealEnabled(enableSteal) {
+          strings(game.notes, game.level, version), stringEnabled(enableString), stealEnabled(enableSteal),
+          cutEnabled(enableCut), arrangement(version) {
         if (version == Arrangement::Stage && !game.notes.empty() && game.notes.back().t >= duel.end())
             throw std::invalid_argument("Use roundChart before starting the four-round match");
         // Only the human attacks in the even-numbered rounds. Validate both
@@ -86,6 +88,11 @@ template <class Player> class Match {
     }
     std::optional<TransferReceipt> lastSteal() const { return duel.lastSteal(); }
 
+    // Read the current round only. A valid phrase with zero charges is
+    // still visible, but it cannot accept the arm command.
+    const CutAttempt *cutAttempt() const { return status == Outcome::Playing && cut ? &*cut : nullptr; }
+    bool cutAvailable() const { return cut && cut->available(duel); }
+
     std::optional<rhythm::Note> extraNote(Side side) const {
         if (status == Outcome::Playing)
             for (const auto &call : calls)
@@ -107,10 +114,25 @@ template <class Player> class Match {
         commands.clear();
         duel.pause();
         strings.pause();
+        if (cut)
+            cut->pause();
     }
     void resume() {
         duel.resume();
         strings.resume();
+        if (cut)
+            cut->resume();
+    }
+
+    // A fresh device snapshot is the baseline, not a press. In particular
+    // an Arm in the first batch may advance an internal boundary before
+    // LaneEvents delivers the next actual transition.
+    void resume(const rhythm::Keys &held) {
+        if (!duel.view(Side::Player).paused)
+            return;
+        physical = held;
+        player.held = held;
+        resume();
     }
 
     void enqueue(int stamp, Command command) {
@@ -137,7 +159,11 @@ template <class Player> class Match {
             if (stopped())
                 return;
             if (action.command == Command::Arm) {
-                if (selectable(selected) && duel.attack(Side::Player, selected))
+                // Only an incoming call offers a cut. On the player's
+                // own turn the same command always arms the selected power.
+                if (cut) {
+                    cut->reserve(duel);
+                } else if (selectable(selected) && duel.attack(Side::Player, selected))
                     stringArmed = selected == Power::String;
             } else {
                 // UI order is independent of the stable Power values.
@@ -171,7 +197,9 @@ template <class Player> class Match {
     Opponent rival;
     Groups groups;
     StringEffect strings;
-    const bool stringEnabled, stealEnabled;
+    const bool stringEnabled, stealEnabled, cutEnabled;
+    const Arrangement arrangement;
+    std::optional<CutAttempt> cut;
     bool stringArmed = false;
     std::array<std::optional<Call>, Duel::maxRounds / 2> calls;
     rhythm::Keys physical{};
@@ -212,15 +240,27 @@ template <class Player> class Match {
     // lands and a missing note at expiry, even across a very long frame.
     int nextStep() {
         int until = nextCut();
+        auto split = [&](int t) {
+            if (t > duel.time())
+                until = std::min(until, t);
+        };
+        if (cut) {
+            const auto &plan = cut->plan();
+            if (cut->state() == CutState::Ready)
+                split(plan.reserveUntil);
+            if (cut->state() == CutState::Reserved) {
+                const int window = plan.notes.front().t - plan.reserveUntil;
+                for (const auto &pick : plan.notes) {
+                    split(pick.t);
+                    split(pick.t + window + 1);
+                }
+            }
+        }
         for (auto &call : calls) {
             if (!call || !call->input || call->input->result())
                 continue;
             const int stamp = call->plan.extra().t;
             const int expiry = stamp + session(call->target).window() + 1;
-            auto split = [&](int t) {
-                if (t > duel.time())
-                    until = std::min(until, t);
-            };
             split(stamp);
             split(expiry);
             if (call->target == Side::Rival && !call->edges.empty())
@@ -293,6 +333,15 @@ template <class Player> class Match {
         groups.consume(Side::Rival, rival.judge().events);
         const int previous = duel.time();
         groups.advance(t);
+        if (cut) {
+            if (auto receipt = cut->advance(t, groups.resolved())) {
+                const auto result = receipt->interrupted() ? CutResult::Interrupted : CutResult::Failed;
+                if (!duel.settleCut(receipt->defender, receipt->at, result))
+                    throw std::logic_error("Cut receipt outside its defence window");
+            }
+            if (t >= cut->plan().armAt - Duel::armAt + Duel::roundMs)
+                cut.reset();
+        }
         if (stringEnabled) {
             strings.advance(t, groups.resolved());
             const auto effect = duel.view(Side::Player);
@@ -327,8 +376,12 @@ template <class Player> class Match {
         ++next;
         const int round = (t - Duel::introMs) / Duel::roundMs;
         const int at = (t - Duel::introMs) % Duel::roundMs;
-        if (at == Duel::armAt && round % 2 == 0)
-            duel.attack(Side::Rival, round == 0 ? Power::Invert : Power::Riff);
+        if (at == Duel::armAt && round % 2 == 0) {
+            const bool armed = duel.attack(Side::Rival, round == 0 ? Power::Invert : Power::Riff);
+            if (armed && cutEnabled)
+                if (auto plan = planCut(player.notes, player.level, round, arrangement, player.assist))
+                    cut.emplace(*plan);
+        }
         if (at == Duel::previewAt) {
             const int base = t - at;
             const auto preview = duel.view(Side::Player);
