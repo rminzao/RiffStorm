@@ -91,8 +91,9 @@ escolha CONVERSAR COM JÔ. Você pode adiar a ajuda ou confirmar
 a montagem. Ajudar libera a bancada sem gastar dinheiro e mantém
 a passagem que você fez com Lia.
 
-Em Sete Lagoas o ensaio ainda termina na portaria. A prévia não
-salva o capítulo 2.
+Em Sete Lagoas a prévia termina na portaria. A viagem já foi paga.
+O limite de 200 pessoas indica a capacidade da casa. O público ainda
+está a conferir. Voltar encerra o ensaio. O capítulo 2 não é salvo.
 
 NA BANCADA DE BETIM
 Escolha uma peça para conferir quanto sobra depois da compra e
@@ -126,6 +127,12 @@ Asfalto curta (cerca de 37 s, sem solo) ou integral (1 min 13 s,
 com solo). Na tela de resultado, Quadrado ou R repete a mesma
 versão. X ou Enter troca de versão. Círculo ou Esc sai do ensaio.
 
+Quando completar uma tomada, use Triângulo ou P no resultado para
+ETIQUETAR TOMADA. A primeira opção volta ao placar. A segunda separa
+a versão com Nina. Tentar de novo ou falhar conserva a fita anterior.
+Para substituí-la, termine outra tomada e confirme de novo. A etiqueta
+só dura até sair do ensaio.
+
 O ensaio não grava o microfone, não envia a fita e não paga cachê.
 A seleção de Sabará continua pendente. Se a música parar antes do
 fim, escolha a versão de novo.
@@ -139,6 +146,8 @@ também vale no duelo. Os primeiros 16 s são de aquecimento.
 Jô ataca primeiro. Perto dos 25 s, se tiver carga e quiser cortar
 o ataque, aperte Triângulo ou P enquanto aparecer CURTO-CIRCUITO.
 Acerte o verde (L2) aos 26 s e o vermelho (L1) aos 26,5 s.
+Se aparecer “Toque recebido. Aguarde.”, evite apertar a mesma cor
+de novo. O corte ainda está aguardando a batida para confirmar.
 Acertou as duas? A inversão cai e a carga continua sua. Se uma
 passar, você gasta 1 carga e ainda pode bloquear, sem devolver.
 
@@ -162,6 +171,14 @@ De Tremor, aperte uma vez para a direita para o Desafio de riff.
 Na CHAMADA, veja quem responde e os quatro comandos. Se a vez for
 sua, repita a frase de 70 a 74 s. Acerte 3 de 4 para recuperar
 até 4 de desempenho. Se aparecer JÔ RESPONDE, a vez é dela.
+TRÊS VAZIO marca a pausa. TOQUE PENDENTE indica uma tecla recebida
+antes da batida. A meta pode ser atingida antes da última nota.
+O bônus só é aplicado aos 74 s. Se perder a meta, siga tocando.
+As notas ainda valem pontos.
+
+Se Jô devolver o Tremor no Insano, acerte os dois primeiros ataques
+do efeito, R2 aos 66 s e L1 aos 66,5 s. Eles encerram o tremor mais
+cedo. Se errar um, siga a música. O efeito acaba aos 67 s.
 
 Os atalhos abaixo valem para os mapas originais de Betim. Ao editar
 um mapa, o seletor pula poderes que deixaram de ser compatíveis.
@@ -281,7 +298,8 @@ até 45 ms além dos limites de acerto da tabela. BOA vale 70 pontos.
 PERFEITO vale 100. Todos mantêm o combo e recebem o multiplicador.
 Os recordes com e sem ajuda são separados.
 
-Tente tocar juntas as cores de um acorde. O primeiro acerto garante
+Tente tocar juntas as cores de um acorde. ACORDE 1/2 indica que
+você acertou uma das duas cores. O primeiro acerto garante
 pelo menos 70 ms para completar as outras cores. Se a janela da
 nota durar mais, ela continua valendo. O segundo dedo não renova o
 prazo. Uma cor esquecida quebra o combo uma vez. Você mantém os

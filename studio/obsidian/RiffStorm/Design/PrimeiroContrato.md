@@ -151,3 +151,11 @@ O programa da viagem informa de quem é o amplificador contratado. A bancada inf
 No domingo em Betim, um exemplo de conta é R$ 569 depois do transporte, mais R$ 220 de cachê e menos R$ 115 na bancada. Voltar mostra os R$ 674 e conserva o compromisso com a próxima cidade.
 
 Em Sabará depois de BH, **Falar com Dário** leva à segunda via. Ouvir traz a proposta de recuperar o solo na próxima casa. Dispensar encerra a conversa com Nina guardando o carbono. Dá para desistir durante a revisão. O contrato anterior, o pedido de ajuda de Jô e a situação do cabo continuam valendo. A escolha é local à visita. A contratação para outra praça continua em aberto.
+
+## O que fica em Contagem
+
+Com a proposta recusada, toque uma das versões de Asfalto. No placar de uma tomada concluída, **Triângulo** ou **P** abre a etiqueta. Voltar mantém o resultado. Separar a fita deixa Nina marcar a versão. A fala muda com o solo. Uma tomada nova exige confirmar de novo, mesmo ao repetir o arranjo. Até lá, a anterior fica reservada. Sair descarta a escolha local.
+
+## O que falta em Sete Lagoas
+
+A placa de portaria mostra a capacidade contratada e o público por conferir. Antecipada e porta compartilham a contagem dos canhotos. A cortesia ocupa lugar sem gerar renda. Quem voltar encerra a visita. A conferência não foi liberada no cliente.

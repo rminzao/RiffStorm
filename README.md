@@ -37,7 +37,7 @@ O segundo executável, `build\bin\Release\RiffStormEditor.exe`, abre o editor. D
 
 Em **Configurações**, faça a calibração de áudio e vídeo com o equipamento da partida. O menu **DualSense** controla inclinação, luzes, gatilhos e modo Showman. A resposta tátil por USB é experimental. O microfone começa desligado. Consulte o [manual](docs/LEIA-ME.txt) para os requisitos de cada efeito.
 
-Use **L2, L1, R1, R2 e X** ou **A, S, D, F e G**. A ajuda de ritmo vem ligada e tem recordes separados. No Expert ela aceita até 130 ms de diferença. Em um acorde, o primeiro acerto garante pelo menos 70 ms para completar as outras cores. Se faltar uma, você perde o combo e conserva os pontos das cores acertadas. Em músicas com introdução longa, Triângulo ou P avança para perto do primeiro ataque.
+Use **L2, L1, R1, R2 e X** ou **A, S, D, F e G**. A ajuda de ritmo vem ligada e tem recordes separados. No Expert ela aceita até 130 ms de diferença. Se aparecer **ACORDE 1/2**, ainda falta uma cor. O primeiro acerto garante pelo menos 70 ms para completar as outras cores. Se faltar uma, você perde o combo e conserva os pontos das cores acertadas. Em músicas com introdução longa, Triângulo ou P avança para perto do primeiro ataque.
 
 ## Campanha e duelo
 
@@ -61,7 +61,7 @@ Em Betim, responda a Jô, dispute a vaga de sábado e toque **Asfalto** para rec
 - **Belo Horizonte** tem duas músicas curtas e a comissão de Dário. Em Sabará, decida se quer ouvir a próxima proposta ou dispensar o empresário.
 - **Sabará** retoma decisões da viagem. Se reformou o cabo, você pode emprestá-lo. Se ainda deve a Jô, decida se vai carregar as caixas. A passagem extra com Lia libera seis segundos para ouvir o baixo, a pausa no três e a entrada da guitarra no quatro. F8 alterna a animação da mão.
 
-Recusou todas as datas na mesa de sinuca? Em Contagem, escolha **Ensaiar a fita**. Toque **Asfalto** em cerca de 37 segundos sem solo ou em 1 minuto e 13 segundos com solo. No resultado, **Quadrado** ou **R** repete, **X** ou **Enter** troca a versão e **Círculo** ou **Esc** sai. É um ensaio local. A banda não recebe cachê nem envia a fita para Sabará.
+Recusou todas as datas na mesa de sinuca? Em Contagem, escolha **Ensaiar a fita**. Toque **Asfalto** em cerca de 37 segundos sem solo ou em 1 minuto e 13 segundos com solo. No resultado, **Quadrado** ou **R** repete, **X** ou **Enter** troca a versão e **Círculo** ou **Esc** sai. Depois de concluir uma tomada, **Triângulo** ou **P** abre a etiqueta de Nina. Você pode separar a versão que prefere ou substituí-la depois de tocar outra. A escolha só dura até sair do ensaio. A banda não recebe cachê nem envia a fita para Sabará.
 
 </details>
 

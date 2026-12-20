@@ -67,6 +67,12 @@
 - [x] C26 · Economia. Separar o dinheiro na chegada, o cachê e as peças no recibo de Betim.
 - [x] P08 · Palco. Acompanhar os ataques do baixo e o silêncio do três na passagem de Divinópolis. Preservar a leitura do rodapé com F8.
 - [x] C27 · Roteiro. Ouvir ou dispensar Dário em Sabará depois de conferir o contrato de BH. Manter acessíveis o cabo e o favor de Jô.
+- [x] B18 · Duelo. Dar a meta do Desafio de riff pelos quatro ataques julgados, com a pausa real de cada nível.
+- [x] B19 · Duelo. Reconhecer o toque antecipado do corte e manter a carga pendente até a batida.
+- [x] C28 · Carreira. Etiquetar a versão concluída de Asfalto com Nina e poder substituí-la em Contagem.
+- [x] B20 · Duelo. Explicar os ataques que encurtam o Tremor e liberar a instrução ao perder a chance.
+- [x] R04 · Ritmo. Mostrar quantas cores de um acorde já entraram sem mudar o som, o julgamento ou o prazo.
+- [x] C29 · Carreira. Distinguir o limite da casa da quantidade de ingressos por conferir na portaria de Sete.
 - [ ] B01 · Duelo. Dois músicos fictícios, ganho de ataque por frase e defesa legível. Inversão com penalidade reduzida, tremor acessível, aumento de nível e demais efeitos do caderno. Testar em todas as dificuldades.
 - [ ] P03 · Direção. Criar passagem de som, camarim, entrada no palco e pós-show com atuação e continuidade da guitarra.
 

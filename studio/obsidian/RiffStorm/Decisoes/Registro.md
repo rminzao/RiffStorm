@@ -461,3 +461,35 @@ A guitarra de fundo sozinha não dizia quando o baixo parava. O detalhe das cord
 2026-12-20 · C27
 
 BH terminou e Nina mostrou o limite da comissão. Dário ainda quer representar a banda. O jogador pode dispensá-lo ou ouvir a ideia de procurar uma casa onde caiba o solo cortado. A confirmação começa em Voltar para que uma segunda pressão não decida por engano. O diálogo depende do recibo e de um gesto no resumo. A proposta não movimenta caixa nem assina data. O pedido de Jô ou da outra banda continua em seguida quando couber.
+
+## D075 · Usar os julgamentos do duelo para orientar a resposta
+2026-12-20 · B18
+
+No Insano a resposta podia perder duas notas e continuar pedindo três acertos até o fim. A primeira proposta consultava apenas as cores tocadas. Uma tecla indevida pode encerrar um ataque no duelo mesmo quando o dedo certo ainda não chegou. O painel passou a consultar os ataques já julgados da resposta do jogador. O relógio da música indica o três vazio e o último instante em que ainda vale esperar. A janela adiantada do toque seguinte encerra esse aviso. Os pontos de desempenho continuam sujeitos ao fechamento da frase aos 74 s.
+
+## D076 · Evitar que o próprio aviso induza um segundo toque
+2026-12-20 · B19
+
+Ao acertar L1 com antecedência, o visor ainda pedia a segunda nota. Insistir antes da batida podia anular o corte, com perda de carga. Durante a espera a mensagem confirma apenas que o comando chegou. A tela não pode saber de antemão se o ataque sobreviverá a outro botão indevido. Nenhum detalhe da reserva da rival aparece antes da hora.
+
+## D077 · Deixar Nina separar a tomada
+2026-12-20 · C28
+
+Na garagem o jogador já podia comparar os dois arranjos, mas não conseguia dizer qual queria guardar. A etiqueta usa a versão da última tentativa concluída naquela sala. Recomeçar a curta, trocar para a integral ou interromper outra tomada preserva a escolha anterior. Só a segunda linha da revisão permite substituí-la. O primeiro teste de integração mostrou que o indicador de gravação ainda recebia o menu. Corrigimos o acesso para que ele use a tentativa do controlador que acompanha a música.
+
+A etiqueta pertence ao ensaio. Nenhum arquivo é gravado ou enviado. A seleção da banda continua em aberto. Ao entrar na revisão ou voltar ao placar, a segunda confirmação do mesmo lote de comandos é descartada. A entrada na música permanece livre para a primeira nota.
+
+## D078 · Nomear os ataques que encerram o Tremor
+2026-12-20 · B20
+
+A pista sinaliza o efeito nas bordas. A instrução anterior pedia notas marcadas que não existiam. Depois de conhecer o alvo, a prévia informa quantos ataques iniciais encurtam o efeito. O próprio julgamento decide se a meta ainda pode ser atingida. Se a primeira nota passar, o pedido vira **Siga a música**. O comportamento vale também com a força em zero.
+
+## D079 · Distinguir o primeiro dedo do acorde completo
+2026-12-20 · R04
+
+Um Perfeito no primeiro dedo podia dar a impressão de que o acorde inteiro já tinha entrado. A indicação de progresso usa o espaço do último acerto enquanto houver uma única interpretação possível. Optamos por informar a contagem de cores. Duas notas próximas podem disputar o mesmo botão, o que tornaria uma sugestão de cor enganosa. O toque, o som, a pontuação individual e a penalidade por grupo continuam iguais. Ao compilar o teste de escudos, o nome escolhido para a função entrou em conflito com a simulação de palco. A função passou para o espaço de nomes da pista.
+
+## D080 · Deixar claro o que falta na portaria
+2026-12-20 · C29
+
+O contrato informa o limite de 200 pessoas. A quantidade real depende dos canhotos. Entregar um lote vazio ao repertório equivaleria a confirmar que ninguém pagou. A prévia termina com Nina explicando a conferência, as cortesias e a versão integral de Asfalto. A viagem já foi paga e a saída encerra a visita. C19 continua aberto até que a origem da bilheteria e o vínculo com a data estejam definidos.

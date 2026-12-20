@@ -207,3 +207,10 @@ Para desafiar Jô, parta de Tremor e vá uma vez para a direita. Após a defesa,
 Um botão estranho no mesmo ataque anula o escudo e quebra o combo. A cor certa conserva os pontos. Acertar a primeira cor de um acorde garante pelo menos mais 70 ms para as outras. Vale o último instante entre o fim da janela normal, já ajustada pela ajuda, e o primeiro acerto mais 70 ms. A terceira cor não ganha 70 ms novos a partir da segunda.
 
 Quando o desempenho zera antes da recompensa de uma Palhetada extra, o placar mostra a eliminação. Confira [[Qualidade/Evidencias]] para o caso de 67,5 s em que a devolução de Jô e um erro coincidem.
+
+## Instruções que acompanham o julgamento
+
+- Ao reservar o corte, aguarde a batida se o visor confirmar que recebeu o toque. Insistir pode anular o grupo.
+- No Desafio de riff, a chamada antecipa o alvo. Na resposta, o terceiro tempo vazio dá espaço à próxima nota assim que o juiz passa a aceitá-la. O visor distingue o toque recebido, a meta de três ataques completos e a perda da meta. Os pontos da música continuam valendo.
+- Quando Jô devolve o Tremor no Insano, a nota de R2 aos 66 s e a de L1 aos 66,5 s permitem encerrar o efeito cedo. Em 0% as bordas permanecem estáticas e a regra é a mesma.
+- Na abertura de Betim no Difícil, segure L1 e some R2 logo depois. A primeira indicação é **ACORDE 1/2**. Os dois botões na mesma leitura já produzem o julgamento completo.

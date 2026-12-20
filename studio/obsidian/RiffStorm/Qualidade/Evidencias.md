@@ -4,7 +4,7 @@
 
 ## Windows x64, configuração Release
 
-Os 222 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
+Os 234 testes do CTest passaram em Release, incluindo a síntese de áudio com o ambiente científico local. O jogo e o editor passaram pelo teste de abertura e interação com áudio simulado. O teste de controle usou um dispositivo SDL virtual. O teste de entrada preservou um toque de 2 ms entre dois quadros. A simulação de eventos devolveu o mesmo resultado de 24 a 240 FPS. O teste de áudio em memória usou sinais sintéticos, publicou ganhos graduais, distinguiu os erros e verificou recuperação. O importador do editor carregou o modelo de separação já em cache e reconheceu CUDA.
 
 O teste de carreira cobriu as duas escolhas e o banco reaberto, repetição de pagamento entre conexões, rollback, versão futura e arquivo inválido. O teste da interface percorreu derrota, nova tentativa, compra, retorno ao menu e os dois resultados, injetando 100% em cada vitória. A conta terminou em R$ 675 nesse cenário.
 
@@ -287,3 +287,26 @@ O ensaio com os arquivos locais incluiu 75 capturas de visita na revisão com D�
 ![[Qualidade/Quadros/SoloEmBH.png]]
 
 Os testes de frases conferem a volta da mão e o fim da sustentação em Sunshine e o contorno de três respostas em Like a Stone. Continuam aceitas as duas articulações em discussão aos 147.969 ms. A prova lê os mapas sem decidir por audição entre as variantes.
+
+## Indicações de ataque e decisões de Contagem
+
+A revisão com os instrumentais locais gerou 53 capturas de duelo e 81 de visita, com o dispositivo SDL virtual e o áudio de saída simulado. No Insano, em 26.430 ms, o jogo reconheceu a chegada de L1 e aguardou o tempo do corte. No Tremor devolvido, após a falta de R2, as bordas estáticas continuaram até o fim do efeito e a instrução deixou de exigir um ataque impossível.
+
+![[Qualidade/Quadros/CorteRecebido.png]]
+![[Qualidade/Quadros/TremorParcial.png]]
+
+No Desafio de riff a semente 2019 devolveu a resposta ao jogador. O relógio mostrou a pausa do três em 71.100 ms, a meta atingida em 72.175 e o bônus apenas em 74.000. No segundo percurso os dois primeiros ataques expiraram e o aviso de meta perdida apareceu em 70.750. A banda ainda podia ganhar pontos nas notas restantes.
+
+![[Qualidade/Quadros/MetaRiff.png]]
+![[Qualidade/Quadros/RiffPerdido.png]]
+
+Na abertura do Difícil, L1 em 2.000 e R2 em 2.040 ms produziram os quadros de 2.020 e 2.060 ms. A primeira indicação mostrou uma cor de duas e 100 pontos. A segunda confirmou os dois dedos e 200 pontos. Nos mapas instalados de Fácil e Normal não há acordes. A prova das três cores nesses níveis usa exemplos sintéticos para verificar os limites do juiz.
+
+![[Qualidade/Quadros/FaltaR2.png]]
+![[Qualidade/Quadros/AcordeInteiro.png]]
+
+A etiqueta de Nina passou por cancelamento, confirmação, nova tentativa interrompida e substituição pela versão com solo, mantendo o caixa em R$ 674. O teste também enviou duas confirmações no mesmo lote de eventos e verificou que a escolha não foi pulada. Em outro percurso a chegada a Sete manteve os R$ 909 depois do deslocamento. O número 200 é o limite de pessoas. O cliente não confirmou vendas.
+
+![[Qualidade/Quadros/EtiquetaPlacar.png]]
+![[Qualidade/Quadros/TrocarFita.png]]
+![[Qualidade/Quadros/PortariaPendente.png]]

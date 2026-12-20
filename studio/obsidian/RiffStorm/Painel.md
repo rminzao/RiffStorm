@@ -4,10 +4,16 @@
 
 Gerado por tools/studio/vault.py a partir do roteiro e do registro de decisões.
 
-**53 de 63 tarefas concluídas** · 74 decisões registradas
+**59 de 69 tarefas concluídas** · 80 decisões registradas
 
 ## Decisões recentes
 
+- [[Decisoes/Registro#D080 · Deixar claro o que falta na portaria|D080 · Deixar claro o que falta na portaria]]
+- [[Decisoes/Registro#D079 · Distinguir o primeiro dedo do acorde completo|D079 · Distinguir o primeiro dedo do acorde completo]]
+- [[Decisoes/Registro#D078 · Nomear os ataques que encerram o Tremor|D078 · Nomear os ataques que encerram o Tremor]]
+- [[Decisoes/Registro#D077 · Deixar Nina separar a tomada|D077 · Deixar Nina separar a tomada]]
+- [[Decisoes/Registro#D076 · Evitar que o próprio aviso induza um segundo toque|D076 · Evitar que o próprio aviso induza um segundo toque]]
+- [[Decisoes/Registro#D075 · Usar os julgamentos do duelo para orientar a resposta|D075 · Usar os julgamentos do duelo para orientar a resposta]]
 - [[Decisoes/Registro#D074 · Dar uma resposta a Dário|D074 · Dar uma resposta a Dário]]
 - [[Decisoes/Registro#D073 · Acompanhar o baixo com os olhos|D073 · Acompanhar o baixo com os olhos]]
 - [[Decisoes/Registro#D072 · Abrir a conta do acerto|D072 · Abrir a conta do acerto]]

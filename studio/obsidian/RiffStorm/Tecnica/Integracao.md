@@ -107,3 +107,11 @@ LaneEvents usa o horário bruto do evento antes de qualquer arredondamento de ve
 Na escuta de Lia os dois recortes vêm das células iniciais da primeira fileira de baixo.png. A posição da mão usa 125 ms em cada ataque, em 0, 500, 1.500, 1.750, 2.000 e 3.500 ms do trecho. A implantação mantém o título e o botão se a arte faltar. A prévia reserva os últimos 56 pixels verticais para avisos.
 
 A conversa de Dário só aceita o histórico de BH com acerto. A confirmação do resumo abre o controlador local. Saída, recusa ou conversa concluída chamam a mesma continuação que consulta o favor e o cabo. Não há escrita de contrato nesta etapa.
+
+## Estados de resposta e de acorde
+
+O indicador da resposta lê replySettled do jogador e replyHits do duelo. Uma tecla indevida pode invalidar um grupo ainda que uma das cores tenha recebido pontos. Match::cutPending apenas observa a janela de um corte reservado. A contagem do Tremor usa a mesma fonte dos ataques efetivamente julgados. As consultas não conhecem as próximas entradas da rival.
+
+Session::partialChord recebe tempo do juiz. A pista aplica o adiantamento visual apenas às notas. O aviso aparece durante um acerto comum e some ao completar, expirar ou perder a interpretação inequívoca do grupo. Som, efeitos de erro e Palhetada extra têm precedência sobre a contagem.
+
+Na garagem, garage::label::Menu mantém o controlador de gravação e o corte separado. O pedido de revisão é elegível somente após o fim lógico de uma execução válida. A revisão não recebe uma tentativa fornecida pela interface. O início de outro trecho exige uma nova execução. A troca de painel em ambos os sentidos consome a confirmação duplicada do lote, preservando o caminho até a primeira nota da música.
