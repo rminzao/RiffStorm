@@ -579,7 +579,7 @@ void test() {
     shot("set");
     for (sel = 0; sel < songs.size(); sel++) {
         auto name = song().dir.filename();
-        if (name != L"Asfalto" && name != L"Pitty")
+        if (name != L"Asfalto" && name != L"Pitty" && name != L"Sunshine")
             continue;
         report << utf(name.wstring()) << "\n";
         screen = Setlist;
@@ -610,7 +610,7 @@ void test() {
                 game.step(t, buttons);
                 if (game.power == 100)
                     game.activate(t);
-                if (diff == 4 && t == (sel == 0 ? 34540 : 67430)) {
+                if (diff == 4 && t == (name==L"Sunshine" ? 153920 : sel == 0 ? 34540 : 67430)) {
                     sound.seek(t);
                     draw();
                     shot("insano-" + utf(name.wstring()));
