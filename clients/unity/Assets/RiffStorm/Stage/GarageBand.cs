@@ -51,7 +51,7 @@ namespace RiffStorm.Stage
             for (int dir=-1;dir<=1;dir+=2)
                 drums.Tube(V(.18f*dir,-.135f,0),V(dir*.26f,-.32f,0),.068f,0xaa6744u);
             drummer=drums.Bake(parent,material,"Bateria");
-            drummer.localPosition=V(0,1.98f,2.375f);
+            drummer.localPosition=V(0,2.12f,2.375f);
             for (int i=0;i<2;i++)
             {
                 var hand = new Geometry();

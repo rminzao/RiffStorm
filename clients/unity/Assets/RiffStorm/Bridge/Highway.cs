@@ -7,7 +7,7 @@ namespace RiffStorm.Bridge
 {
     internal sealed class Highway : IDisposable
     {
-        const float Target = 792, Horizon = 319, Approach = 1780;
+        const float Target = 792, Horizon = 386, Approach = 1780;
         static readonly uint[] Colors = {0x5ff490,0xf44b59,0xffdb49,0x44afff,0xff8724};
         static readonly string[] Keys = {"A","S","D","F","G"};
         readonly NativeSession session;
@@ -25,7 +25,8 @@ namespace RiffStorm.Bridge
         }
 
         Vector3 Point(float x,float y) => V(x / 800 * ratio,1-y/450,0);
-        static float Width(float y) => 42+(y-Horizon)*.184f;
+        // Keep both endpoint widths fixed when moving the horizon to frame the drummer.
+        static float Width(float y) => Mathf.LerpUnclamped(42f,129.032f,(y-Horizon)/(Target-Horizon));
         static float Lane(float lane,float y) => (lane-2)*Width(y);
         static float Project(int delta)
         {

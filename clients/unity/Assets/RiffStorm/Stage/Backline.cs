@@ -146,11 +146,11 @@ namespace RiffStorm.Stage
                 float a=2.094f*i;
                 g.Tube(p+V(0,.156f,0),p+V(.30f*Mathf.Cos(a),.025f,.30f*Mathf.Sin(a)),.015f,Ink);
             }
-            var head=p+V(.67f*side,1.72f,.20f);
+            var head=p+V(.41f*side,1.625f,.20f);
             g.Tube(p,p+V(0,1.48f,0),.018f,Steel,Chrome);
             g.Tube(p+V(-.23f*side,1.37f,-.08f),head,.015f,Ink);
             g.Tube(head-V(.21f*side,.07f,.04f),head,.042f,Ink);
-            g.Orb(head,V(.063f,.063f,.073f),Steel,Chrome);
+            g.Orb(head,V(.046f,.046f,.054f),Steel,Chrome);
             g.Chain(.012f,Ink,head,p+V(.20f*side,1.01f,0),p+V(0,.01f,0),p+V(.41f*side,.01f,-.30f),
                 p+V(1.17f*side,.02f,-.44f),p+V(1.58f*side,.02f,-.35f),p+V(1.98f*side,.02f,-.01f),p+V(2.01f*side,.02f,2.14f));
         }

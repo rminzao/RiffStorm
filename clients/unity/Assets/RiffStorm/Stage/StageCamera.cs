@@ -14,7 +14,7 @@ namespace RiffStorm.Stage
             float rise = Mathf.Cos(beat * Mathf.PI / 16f);
             float zoom = Mathf.SmoothStep(0, 1, beat % 16 / 16);
             var position = V(.76f*sway, 1.70f+.18f*rise, -8.36f+.4f*zoom);
-            var focus = V(.08f*sway,1.69f,1.85f);
+            var focus = V(.08f*sway,playing ? 1.47f : 1.69f,1.85f);
             float fov = 28.5f;
             if (!playing)
             {
