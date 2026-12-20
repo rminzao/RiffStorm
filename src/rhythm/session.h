@@ -8,6 +8,15 @@
 namespace rhythm {
 enum class Judgement { Idle, Perfect, Good, Assisted, Wrong, Dropped, Passed };
 
+// Optional per-attack details for the battle coordinator. The frame summary
+// alone can hide a missed chord when another attack arrives in the same frame.
+struct HitEvent {
+    int stamp, at;
+    Judgement result;
+    int note;
+    bool operator==(const HitEvent &) const = default;
+};
+
 // The host can present the latest result without playing an error for every
 // missing colour. Keep a combo milestone even if two buttons landed together.
 struct Feedback {
@@ -26,6 +35,46 @@ class Session {
     int power = 0, boost = -9999, hp = 55, broken = 0;
     int flash[laneCount]{}, end[laneCount]{}, attack[laneCount]{}, last = inactive;
     Keys held{};
+
+    std::vector<HitEvent> events;
+    int safeIntro = 0;
+    void observe(bool enabled) {
+        tracing = enabled;
+        events.clear();
+    }
+
+    // Bind each attack to the physical button for its whole lifetime, including
+    // the grace period of a chord and the final frames of a sustain.
+    void mirror(int beginMs, int endMs, int penalty) {
+        if (beginMs >= endMs || penalty < 1 || penalty > rules[level].penalty)
+            throw std::invalid_argument("Invalid mirror window");
+        for (auto &g : groups)
+            if (g.time >= beginMs && g.time < endMs && !g.started && !g.penalized)
+                g.mirrorPenalty = penalty;
+        mirrorBegin = beginMs;
+        mirrorEnd = endMs;
+    }
+
+    int button(int lane, int stamp) const {
+        return lane >= 0 && lane < lanes && stamp >= mirrorBegin && stamp < mirrorEnd ? lanes - 1 - lane
+                                                                                      : lane;
+    }
+
+    // The first inverted note is playable before the visual crossing. Use the
+    // closest live group inside the judgement window, with held tails first.
+    int receptorButton(int lane, int now) const {
+        if (mirrorEnd == 0 || lane < 0 || lane >= lanes)
+            return lane;
+        if (end[lane] != inactive)
+            return physical(groups[sustainGroup[lane]], lane);
+        const Group *closest = nullptr;
+        for (int i = firstActive; i < int(groups.size()) && groups[i].time <= now + window(); ++i) {
+            const auto &g = groups[i];
+            if (now <= g.deadline && (!closest || std::abs(g.time - now) < std::abs(closest->time - now)))
+                closest = &g;
+        }
+        return closest ? physical(*closest, lane) : button(lane, now);
+    }
 
     Session() {
         for (int l = 0; l < laneCount; ++l)
@@ -81,7 +130,7 @@ class Session {
             return feedback;
         finishHolds(t);
         for (int l = 0; l < laneCount; ++l) {
-            if (end[l] != inactive && !keys[l]) {
+            if (end[l] != inactive && !keys[physical(groups[sustainGroup[l]], l)]) {
                 ++broken;
                 end[l] = inactive;
                 penalize(&groups[sustainGroup[l]], t, Judgement::Dropped, feedback);
@@ -129,8 +178,13 @@ class Session {
     struct Group {
         int time, deadline, strictDeadline, first, past;
         bool started = false, penalized = false;
+        int mirrorPenalty = 0;
     };
     std::vector<Group> groups;
+    bool tracing = false;
+    int mirrorBegin = 0, mirrorEnd = 0;
+
+    int physical(const Group &group, int lane) const { return group.mirrorPenalty ? lanes - 1 - lane : lane; }
     Legato phrase;
     int firstActive = 0;
     int sustainGroup[laneCount]{};
@@ -148,7 +202,13 @@ class Session {
         last = t;
         feedback.last = reason;
         const int before = hp;
-        hp = std::max(0, hp - rules[level].penalty);
+        const int damage = group && group->mirrorPenalty                 ? group->mirrorPenalty
+                           : !group && t >= mirrorBegin && t < mirrorEnd ? (rules[level].penalty + 1) / 2
+                                                                         : rules[level].penalty;
+        if (!safeIntro || (group ? group->time : t) >= safeIntro)
+            hp = std::max(0, hp - damage);
+        if (tracing)
+            events.push_back({group ? group->time : t, t, reason, group ? group->first : -1});
         if (!practice && before > 20 && hp <= 20)
             feedback.warning = true;
         if (!practice && hp == 0)
@@ -206,7 +266,7 @@ class Session {
             if (t > g.deadline || distance >= gap)
                 continue;
             for (int j = g.first; j < g.past; ++j) {
-                if (state[j] == 0 && notes[j].l == lane) {
+                if (state[j] == 0 && physical(g, notes[j].l) == lane) {
                     selected = j;
                     groupIndex = i;
                     gap = distance;
@@ -239,13 +299,16 @@ class Session {
         if (combo > 0 && combo % 40 == 0)
             feedback.milestone = combo;
         best = std::max(combo, best);
-        hp = std::min(100, hp + 2);
+        if (!safeIntro || g.time >= safeIntro)
+            hp = std::min(100, hp + 2);
 
         const bool clean = gap <= rules[level].perfect;
         const bool helped = assist && (t < g.time - rules[level].window || t > g.strictDeadline);
         perfect += clean;
         assisted += helped;
         feedback.last = clean ? Judgement::Perfect : helped ? Judgement::Assisted : Judgement::Good;
+        if (tracing)
+            events.push_back({g.time, t, feedback.last, selected});
         score += (clean ? 100 : helped ? 40 : 70) * multiplier(t);
         if (boost <= t)
             power = std::min(100, power + 3);

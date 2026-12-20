@@ -43,10 +43,15 @@ void gem(float x, float y, float r, C c, float visibility = 1,
     }
 }
 
+string fretLabel(int physical) {
+    return pad ? keyName[physical] : string(1, "ASDFG"[physical]);
+}
+
 void receptor(int lane, int t) {
     const float x = laneX(lane, hitY);
     const C c = lane < game.lanes ? paint[lane] : shade(dim, .33f);
-    const bool pressed = lane < game.lanes && game.held[lane];
+    const int physical = game.receptorButton(lane, t);
+    const bool pressed = lane < game.lanes && game.held[physical];
     const float h = pressed ? 24 : 30;
     const int age = t - game.flash[lane];
     if (lane < game.lanes)
@@ -58,7 +63,7 @@ void receptor(int lane, int t) {
     oval(x, hitY, 53, h - 8, pressed ? shade(c, .57f) : C{19, 15, 16, 255});
     if (lane < game.lanes) {
         stroke(x - 46, hitY, x + 46, hitY, 2, alpha(white, pressed ? 190 : 77));
-        txt(pad ? keyName[lane] : string(1, "ASDFG"[lane]), x, hitY + 68, 33, pressed ? c : white, true);
+        txt(fretLabel(physical), x, hitY + 68, 33, pressed ? c : white, true);
     }
 }
 
@@ -149,6 +154,20 @@ void highway(int t, Song &s, int visualLead = 0, float bend = 0) {
             const bool missed = game.state[i] == 2;
             gem(x, y, fretWidth(y) * .323f, missed ? shade(c, .32f) : c, missed ? fade * .45f : fade,
                 n.technique);
+            // Place the physical label just above the head, clear of its legato chevron.
+            const int physical = game.button(n.l, n.t);
+            if (physical != n.l && !missed && y < hitY + 32 && fade > 0) {
+                const float width = fretWidth(y);
+                const int size = width < 58 ? 14 : width < 96 ? 17 : 21;
+                const float h = size * 1.5f, w = min(width * .84f, size * 2.f);
+                // Keep the badge clear of the 30 px receptor even on a late hit.
+                const float top = min(y - width * .16f - 3, hitY - 34) - h;
+                const float center = laneX(n.l, top + h / 2);
+                const float labelFade = clamp((top - skyline) / 25, 0.f, 1.f);
+                box(center - w / 2, top, w, h, alpha(black, int(232 * labelFade)));
+                txt(fretLabel(physical), center, top + h / 2, size, alpha(white, int(255 * labelFade)), true,
+                    w);
+            }
         }
     }
     for (int l = 0; l < game.lanes; l++) {
