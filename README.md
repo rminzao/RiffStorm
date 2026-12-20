@@ -8,6 +8,8 @@ Jogo de ritmo local em C++20 e editor de notas separado para Windows x64. A demo
 
 Use **L2, L1, R1, R2 e X** ou **A, S, D, F e G**. A ajuda de ritmo vem ligada e tem recordes separados. No Expert ela aceita até 130 ms de diferença. O jogo também aceita acordes com os dedos chegando em momentos próximos. Em músicas com introdução longa, Triângulo ou P avança para perto do primeiro ataque.
 
+O instrumental original [Deixa o três vazio](tools/charts/BETIM.md) tem cinco mapas de ensaio. O encontro com Jô ainda está em desenvolvimento.
+
 A [garagem 3D no Unity](tools/unity/README.md) é um cliente experimental com Asfalto, teclado e o mesmo núcleo C++ de ritmo. O aplicativo principal em SDL2 continua responsável pelo DualSense, carreira e biblioteca. O [cofre de produção](studio/obsidian/RiffStorm/Projeto.md) organiza [roteiro, frentes de trabalho](studio/obsidian/RiffStorm/Roadmap.md) e [decisões](studio/obsidian/RiffStorm/Decisoes/Registro.md).
 
 ![RiffStorm no Windows](studio/obsidian/RiffStorm/Qualidade/Quadros/Pista.png)
