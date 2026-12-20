@@ -291,7 +291,15 @@ void handle(Action a) {
     } else if (screen == Results) {
         if (tour::playing) {
             if (a == Back || a == OK || a == Restart) {
-                tour::settle();
+                if (a == Back && tour::pending) {
+                    if (tour::discardArmed)
+                        tour::leave();
+                    else
+                        tour::discardArmed = true;
+                    return;
+                }
+                if (!tour::settle(true))
+                    return;
                 if (game.failed && a != Back)
                     play();
                 else if (a == Back)
@@ -600,9 +608,13 @@ void draw() {
             800, 268, 30, white, true);
         txt(to_string(game.score), 800, 371, 111, white, true);
         if (tour::playing)
-            small(tour::pending ? "Erro ao salvar. Confirme para tentar de novo."
-                                : "Cachê   R$ " + to_string(game.failed ? 0 : tour::band.lastPay) +
-                                      "     /     Caixa   R$ " + to_string(tour::band.cash),
+            small(tour::discardArmed
+                      ? "O cachê ainda não foi salvo. Volte de novo para sair sem este resultado."
+                  : tour::offerRestore
+                      ? "Arquivo ausente. Restaurar a cópia desta etapa e gravar o resultado?"
+                  : tour::pending ? "Erro ao salvar. Confirme para tentar de novo."
+                                  : "Cachê   R$ " + to_string(game.failed ? 0 : tour::band.lastPay) +
+                                        "     /     Caixa   R$ " + to_string(tour::band.cash),
                   800, 618, 22, yellow, true);
         else if (performance::show.points)
             small("SHOWMAN   +" + to_string(performance::show.points) + "   /   Pontos de palco", 800, 618,
@@ -628,9 +640,13 @@ void draw() {
               800, 576, 26, cyan, true);
         if (tour::playing) {
             chip(417, 660, 365, 72,
-                 string(pad ? "X    " : "ENTER    ") + (game.failed ? "TENTAR DE NOVO" : "CONTINUAR"), true,
-                 29);
-            chip(818, 660, 365, 72, pad ? "CÍRCULO    MENU" : "ESC    MENU", false, 30);
+                 string(pad ? "X    " : "ENTER    ") + (tour::offerRestore             ? "RESTAURAR"
+                                                        : tour::pending || game.failed ? "TENTAR DE NOVO"
+                                                                                       : "CONTINUAR"),
+                 true, 29);
+            chip(818, 660, 365, 72,
+                 string(pad ? "CÍRCULO    " : "ESC    ") + (tour::discardArmed ? "SAIR SEM SALVAR" : "MENU"),
+                 false, 30);
             return;
         }
         chip(417, 660, 365, 72, pad ? "X    TOCAR DE NOVO" : "ENTER    TOCAR DE NOVO", true, 30);
@@ -932,6 +948,59 @@ void test() {
           "Fim de capítulo");
     draw();
     shot("capitulo");
+    handle(Triangle);
+    check(tour::profile == 1 && !fs::exists(tour::savePath()) && tour::band.cash == 0, "Vaga nova");
+    handle(Down);
+    handle(OK);
+    check(tour::band.choice == career::Choice::Promote, "Escolha da segunda banda");
+    check(tour::profiles().hasBackup(1), "Cópia de segurança da segunda banda");
+    // Move just the disposable fixture out of the way to exercise explicit recovery.
+    check(testing && tour::savePath().parent_path().parent_path() == fs::path("Teste"), "Pasta de teste");
+    fs::rename(tour::savePath(), tour::savePath().parent_path() / "copia-teste.sqlite3");
+    tour::enter();
+    check(tour::recovery && !fs::exists(tour::savePath()), "Recuperação opcional");
+    check(tour::band.chemistry == 45 && tour::band.reputation == 12, "Prévia da cópia");
+    draw();
+    shot("recuperacao");
+    handle(OK);
+    check(!tour::recovery && tour::band.choice == career::Choice::Promote, "Retomar segunda banda");
+    // A missing primary must never be recreated empty, even between play and payout.
+    auto completeShow = [] {
+        sound.run(false);
+        game.hits = int(game.notes.size());
+        game.state.assign(game.notes.size(), 1);
+        sound.seek(sound.duration());
+        update();
+    };
+    handle(OK);
+    check(screen == Play, "Show da segunda banda");
+    fs::rename(tour::savePath(), tour::savePath().parent_path() / "durante-show.sqlite3");
+    completeShow();
+    check(screen == Results && tour::pending && tour::offerRestore && !fs::exists(tour::savePath()),
+          "Recuperação durante o show");
+    handle(OK);
+    check(screen == Tour && !tour::pending && tour::band.cash == 225, "Cachê após restaurar");
+    check(tour::settle() && tour::profiles().load(1).cash == 225, "Cachê único");
+    // Simulate a persistent storage failure in this disposable database.
+    career::sqlite::Database(tour::savePath())
+        .exec(
+            "CREATE TRIGGER reject_show AFTER INSERT ON career_event BEGIN SELECT RAISE(FAIL,'teste'); END");
+    handle(OK);
+    completeShow();
+    check(tour::pending && tour::profiles().load(1).cash == 225, "Resultado não gravado");
+    handle(Back);
+    check(screen == Results && tour::discardArmed, "Aviso de descarte");
+    handle(OK);
+    check(tour::pending && !tour::discardArmed, "Nova tentativa de gravação");
+    handle(Back);
+    handle(Back);
+    check(screen == Menu && !tour::pending && tour::profiles().load(1).cash == 225, "Saída segura");
+    career::sqlite::Database(tour::savePath()).exec("DROP TRIGGER reject_show");
+    tour::enter();
+    handle(Triangle);
+    check(tour::profile == 2 && !fs::exists(tour::savePath()), "Terceira vaga");
+    handle(Triangle);
+    check(tour::profile == 0 && tour::band.cash == 675, "Isolamento das bandas");
     handle(OK);
     check(screen == Menu, "Voltar");
     report << "Carreira OK\n";

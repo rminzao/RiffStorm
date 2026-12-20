@@ -11,10 +11,12 @@ void draw() {
     tape(88, 71, 480, 57);
     txt("CARREIRA   /   CAPÍTULO 01", 111, 100, 33, black);
     small("CONTAGEM, MG     •     2006", 604, 99, 18, cyan, false, 265);
-    txt(done       ? "A PORTA ABRIU"
-        : decision ? "ANTES DO BARULHO"
-        : garage   ? "GARAGEM DA NINA"
-                   : "BAR DO VIADUTO",
+    txt(!issue.empty() ? "ARQUIVO INDISPONÍVEL"
+        : recovery     ? "DE VOLTA À ESTRADA"
+        : done         ? "A PORTA ABRIU"
+        : decision     ? "ANTES DO BARULHO"
+        : garage       ? "GARAGEM DA NINA"
+                       : "BAR DO VIADUTO",
         93, 196, 76, white, false, 760);
     auto line = [](string text, int y, C c = white) { small(text, 99, y, 24, c, false, 754); };
     auto choice = [](int index, string label) {
@@ -23,13 +25,30 @@ void draw() {
     box(1082, 62, 468, 278, alpha(black, 235));
     tape(1105, 83, 351, 54);
     txt("FITA ISOLANTE", 1126, 110, 37, black);
-    txt("R$ " + to_string(band.cash), 1117, 184, 67, white);
-    small("Reputação   " + to_string(band.reputation) + "     /     Entrosamento   " +
-              to_string(band.chemistry),
-          1119, 247, 20, cyan, false, 406);
-    small(band.guitar == 1 ? "Guitarra 01    •    Seis cordas usadas" : "Guitarra 02    •    Captador duplo",
-          1119, 298, 19, white, false, 405);
-    if (decision) {
+    txt("0" + to_string(profile + 1), 1499, 111, 37, cyan, true);
+    chip(1082, 350, 468, 64, pad ? "TRIÂNGULO    TROCAR CARREIRA" : "P    TROCAR CARREIRA", false, 26);
+    if (!issue.empty()) {
+        small("Dados indisponíveis", 1119, 225, 26, yellow);
+    } else {
+        txt("R$ " + to_string(band.cash), 1117, 184, 67, white);
+        small("Reputação   " + to_string(band.reputation) + "     /     Entrosamento   " +
+                  to_string(band.chemistry),
+              1119, 247, 20, cyan, false, 406);
+        small(band.guitar == 1 ? "Guitarra 01    •    Seis cordas usadas"
+                               : "Guitarra 02    •    Captador duplo",
+              1119, 298, 19, white, false, 405);
+    }
+    if (!issue.empty()) {
+        line("Não foi possível abrir esta carreira.", 294, yellow);
+        line(issue, 358);
+        line("Seu arquivo foi preservado. Você pode usar outra carreira.", 434);
+        choice(0, "TROCAR CARREIRA");
+    } else if (recovery) {
+        line("O arquivo principal está ausente.", 294, cyan);
+        line("Encontramos uma cópia de segurança válida desta banda.", 358);
+        line("A restauração recupera o último marco disponível.", 434);
+        choice(0, "RESTAURAR CARREIRA");
+    } else if (decision) {
         line("NINA   /   BATERIA", 285, cyan);
         line("“A gente tem meia hora antes do meu pai chegar.", 336);
         line("Passa o refrão ou sai colando cartaz nessa porra?”", 375);
