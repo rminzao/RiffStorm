@@ -1,5 +1,6 @@
 #pragma once
 #include "../battle/cues.h"
+#include "../battle/riff_preview.h"
 
 // Include after partida.h. The stage, highway and menu overlays belong to the host.
 namespace showduel {
@@ -105,14 +106,43 @@ inline void edges(const battle::Cue &c, int now) {
     }
 }
 
+// These are the chart's four answer notes, never the rival's replay.
+// A stale call or an unavailable button leaves the regular ALVO line intact.
+inline bool drawRiffCall(const battle::Duel &duel, const battle::View &v, battle::Device device,
+                         const battle::RiffPreview &riff) {
+    using namespace battle;
+    if (v.power != Power::Riff || v.phase != Phase::Impact || !v.active || v.target != riff.target ||
+        v.endsAt != riff.endsAt || riff.startsAt != v.startsAt + Duel::impactEnd - Duel::impactAt)
+        return false;
+    std::array<std::string_view, 4> riffButtons;
+    for (int i = 0; i < 4; ++i) {
+        const auto &n = riff.notes[i];
+        riffButtons[i] = buttonLabel(duel, v.target, n.l, n.t, device);
+        if (riffButtons[i].empty())
+            return false;
+    }
+    const bool mine = v.target == Side::Player;
+    txt(mine ? "VOCÊ RESPONDE" : "JÔ RESPONDE", 570, 158, 24, mine ? cyan : yellow, true, 182);
+    for (int i = 0; i < 4; ++i) {
+        const int x = 700 + 64 * i;
+        box(x - 24, 140, 48, 35, paint[riff.notes[i].l]);
+        txt(string(riffButtons[i]), x, 157, 25, black, true, 44);
+    }
+    if (riff.restOnThree)
+        small("PAUSA NO TRÊS", 1024, 158, 18, white, true, 184);
+    return true;
+}
+
 // The host calls this after highway() and before its pause menu. The 1600x900
 // canvas leaves x446..1272 above the skyline free of metadata and artwork.
 inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int playerHp, int rivalHp,
                         bool returnPower = true, bool extraAvailable = true, bool stringAvailable = false,
-                        bool stealAvailable = false, bool cutting = false, bool improvAvailable = false) {
+                        bool stealAvailable = false, bool cutting = false, bool improvAvailable = false,
+                        const std::optional<battle::RiffPreview> &riff = std::nullopt,
+                        bool guardLost = false) {
     using namespace battle;
     const Device device = pad ? Device::DualSense : Device::Keyboard;
-    const Cue c = cue(duel, device, selected, stringAvailable, stealAvailable, improvAvailable);
+    const Cue c = cue(duel, device, selected, stringAvailable, stealAvailable, improvAvailable, guardLost);
     const auto &v = c.view;
     box(464, 12, 672, 64, alpha(black, 230));
     musician(478, "VOCÊ", playerHp, v.charges, cyan);
@@ -203,6 +233,8 @@ inline void drawDuelHud(const battle::Duel &duel, battle::Power selected, int pl
     if (c.seconds())
         txt(to_string(c.seconds()) + " s", 1092, 111, 32, tint, true, 67);
 
+    if (riff && drawRiffCall(duel, v, device, *riff))
+        return;
     if (!c.target.empty())
         small("ALVO   " + string(c.target), 566, 158, 19, white, true, 172);
     const bool guard = v.phase == Phase::Guard && c.icon != CueIcon::Improv;
