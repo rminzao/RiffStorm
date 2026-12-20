@@ -110,7 +110,14 @@ Em Jogar, selecione Deixa o três vazio e aperte Espaço ou Options.
 Enter ou X toca a faixa normalmente. A Ajuda de ritmo configurada
 também vale no duelo. Os primeiros 16 s são de aquecimento.
 
-Jô ataca primeiro. Quando vir o escudo, acerte 2 de 3 para bloquear.
+Jô ataca primeiro. Perto dos 25 s, se tiver carga e quiser cortar
+o ataque, aperte Triângulo ou P enquanto aparecer CURTO-CIRCUITO.
+Acerte o verde (L2) aos 26 s e o vermelho (L1) aos 26,5 s.
+Acertou as duas? A inversão cai e a carga continua sua. Se uma
+passar, você gasta 1 carga e ainda pode bloquear, sem devolver.
+
+Se preferir guardar a carga, deixe o aviso passar sem apertar nada.
+Quando vir o escudo, acerte 2 de 3 para bloquear.
 Com a devolução ligada, acerte os 3 com um PERFEITO no último para
 devolver o ataque por 1 carga. Na inversão, siga os botões nas notas.
 
@@ -139,6 +146,10 @@ duas primeiras palhetadas do riff para recuperar o som. Os botões
 continuam nos mesmos lugares. Se errar, o efeito termina sozinho
 aos 70 s. Se Jô for o alvo, acompanhe o reparo dela no painel.
 A guitarra que você ouve continua sendo a sua.
+
+Na carreira, repare nas baquetas na entrada do duelo. O terceiro
+tempo fica vazio e a bateria volta no quarto. Use F8 para alternar
+o palco. A contagem também aparece por escrito no modo estático.
 
 Pause com Espaço ou Options. Em Tremor, use esquerda e direita para
 ajustar de 0 a 100% em passos de 25%. Em 0%, as bordas ficam fixas.
